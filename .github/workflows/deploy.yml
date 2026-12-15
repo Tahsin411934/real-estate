@@ -1,0 +1,62 @@
+name: Deploy real estate
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: real-estate-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: mbstring, dom, xml, zip, bcmath, gd, intl, pdo_mysql, pdo_sqlite
+          coverage: none
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Test application
+        run: |
+          composer install --prefer-dist --no-interaction --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          php artisan test --no-ansi
+      - name: Build deployment package
+        run: |
+          npm ci
+          npm run build
+          composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+          tar --exclude=public/storage --exclude=public/hot -czf /tmp/real-estate.tar.gz app bootstrap config database Modules public resources routes vendor \
+            artisan composer.json composer.lock modules_statuses.json deploy.sh deploy
+      - name: Upload and activate release
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_USERNAME: ${{ secrets.EC2_USERNAME }}
+          EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$EC2_HOST" && test -n "$EC2_USERNAME" && test -n "$EC2_SSH_KEY"
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$EC2_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          cp deploy/known_hosts ~/.ssh/known_hosts
+          trap 'rm -f ~/.ssh/deploy_key' EXIT
+          remote="$EC2_USERNAME@$EC2_HOST"
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes "$remote" \
+            'mkdir -p /var/www/real-estate/incoming'
+          scp -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes \
+            /tmp/real-estate.tar.gz "$remote:/var/www/real-estate/incoming/$GITHUB_SHA.tar.gz"
+          ssh -i ~/.ssh/deploy_key -o BatchMode=yes -o StrictHostKeyChecking=yes "$remote" \
+            "tar -xOf /var/www/real-estate/incoming/$GITHUB_SHA.tar.gz deploy.sh | bash -s -- $GITHUB_SHA"
