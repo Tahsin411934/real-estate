@@ -27,16 +27,16 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-      - name: Test application
+      - name: Build assets and test application
         run: |
           composer install --prefer-dist --no-interaction --no-progress
           cp .env.example .env
           php artisan key:generate
+          npm ci
+          npm run build
           php artisan test --no-ansi
       - name: Build deployment package
         run: |
-          npm ci
-          npm run build
           composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
           tar --exclude=public/storage --exclude=public/hot -czf /tmp/real-estate.tar.gz app bootstrap config database Modules public resources routes vendor \
             artisan composer.json composer.lock modules_statuses.json deploy.sh deploy
