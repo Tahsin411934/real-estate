@@ -1,0 +1,77 @@
+.site-masthead {
+    background: #102b50 url('./apartments-at-dusk.png') center 22% / cover no-repeat;
+}
+
+.site-masthead::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    background: linear-gradient(90deg, #0e284e 0%, #12335bf0 23%, #14345abf 37%, #17376336 60%, transparent 77%),
+        linear-gradient(180deg, #0d254d8c, transparent 30%, #0a204435);
+}
+
+.brand-mark,
+.sign-in-brand-mark {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    padding: 0 6px 6px;
+    transform: skewY(-12deg);
+    border-bottom: 2px solid var(--brand-gold, #ffc85c);
+}
+
+.brand-mark i,
+.sign-in-brand-mark i {
+    width: 8px;
+    height: 22px;
+    border: 2px solid currentcolor;
+    border-bottom: 0;
+}
+
+.brand-mark i:nth-child(2),
+.sign-in-brand-mark i:nth-child(2) {
+    height: 38px;
+    border-color: var(--brand-gold, #ffc85c);
+    background: var(--brand-gold, #ffc85c);
+}
+
+.brand-mark i:nth-child(3),
+.sign-in-brand-mark i:nth-child(3) {
+    height: 30px;
+}
+
+.masthead-edge {
+    position: absolute;
+    z-index: -1;
+    inset: auto 0 -1px;
+    height: clamp(38px, 5.5vw, 90px);
+    pointer-events: none;
+}
+
+.masthead-edge::before,
+.masthead-edge::after {
+    position: absolute;
+    inset: 0;
+    content: "";
+}
+
+.masthead-edge::before {
+    background: linear-gradient(110deg, #ffe2a3, #d79b39 22%, #f9d78c 79%, #ffe6aa);
+    clip-path: polygon(0 66%, 10% 80%, 22% 92%, 36% 84%, 52% 76%, 66% 77%, 78% 67%, 89% 42%, 100% 0, 100% 100%, 0 100%);
+}
+
+.masthead-edge::after {
+    background: #f2f6fb;
+    clip-path: polygon(0 90%, 10% 94%, 22% 94%, 36% 86%, 52% 80%, 66% 84%, 80% 92%, 91% 92%, 100% 87%, 100% 100%, 0 100%);
+}
+
+@media (max-width: 1120px) {
+    .site-masthead { background-position: 68% center; }
+}
+
+@media (max-width: 630px) {
+    .site-masthead::before {
+        background: linear-gradient(90deg, #0b2347f5, #102d54dd 55%, #102d5470);
+    }
+}

@@ -1,0 +1,37 @@
+<header class="site-header z-20 w-full text-white {{ request()->routeIs('website.home') ? 'absolute inset-x-0 top-0 bg-transparent' : 'relative bg-[#102b50]' }}" data-menu-root>
+    <div class="mx-auto flex min-h-[75px] w-[90%] max-w-[1460px] items-center justify-between gap-7.5">
+        <a class="inline-flex items-center gap-2.5 whitespace-nowrap" href="{{ route('website.home') }}">
+            <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>
+                <strong class="block text-[clamp(1.65rem,2.5vw,2.15rem)] leading-none font-extrabold tracking-[-.055em]">Build<span class="text-[#ffc85c]">Self</span></strong>
+                <small class="mt-1.5 block text-[.72rem] max-[630px]:hidden">Real Estate Business Management System</small>
+            </span>
+        </a>
+
+        <button type="button" class="inline-flex items-center gap-2 rounded-lg border border-white bg-[#102d54] px-3 py-2 min-[1121px]:hidden" data-menu-toggle
+                aria-controls="public-navigation" aria-expanded="false">
+            Menu <span aria-hidden="true">☰</span>
+        </button>
+
+        <nav class="items-center gap-[clamp(18px,3vw,50px)] min-[1121px]:flex max-[1120px]:absolute max-[1120px]:inset-x-[5%] max-[1120px]:top-full max-[1120px]:grid max-[1120px]:gap-4 max-[1120px]:rounded-xl max-[1120px]:bg-[#132f53] max-[1120px]:p-4 max-[1120px]:shadow-xl max-[1120px]:[&:not(.is-open)]:hidden" id="public-navigation" aria-label="Main navigation" data-menu-panel>
+            <div class="flex gap-[clamp(12px,2vw,30px)] text-[.94rem] font-semibold whitespace-nowrap max-[1120px]:flex-col max-[1120px]:gap-0 [&>a]:relative [&>a]:hover:text-[#ffcf68] max-[1120px]:[&>a]:px-1 max-[1120px]:[&>a]:py-2.5">
+                <a href="{{ route('website.home') }}" @if (request()->routeIs('website.home')) aria-current="page" @endif class="aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-2 aria-[current=page]:after:h-[3px] aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-[#ffc85c] max-[1120px]:after:bottom-0 max-[1120px]:after:w-8">Home</a>
+                <a href="{{ route('website.home') }}#about">About Us</a>
+                <a href="{{ route('website.projects.index') }}" @if (request()->routeIs('website.projects.index')) aria-current="page" @endif
+                   class="{{ request()->routeIs('website.projects.*') ? 'text-[#ffcf68]' : '' }}">Projects</a>
+                <a href="{{ route('website.home') }}#how-it-works">How It Works</a>
+                <a href="{{ route('website.home') }}#members">For Members</a>
+            </div>
+            <div class="flex items-center gap-3">
+                @auth
+                    <x-primary-button :href="route('dashboard')">Dashboard</x-primary-button>
+                @else
+                    <a class="site-button site-button-outline" href="{{ route('login') }}" @if (request()->routeIs('login')) aria-current="page" @endif>Login</a>
+                    @if (Route::has('register'))
+                        <x-primary-button :href="route('register')" :aria-current="request()->routeIs('register') ? 'page' : null">Join Now</x-primary-button>
+                    @endif
+                @endauth
+            </div>
+        </nav>
+    </div>
+</header>

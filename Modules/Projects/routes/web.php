@@ -1,0 +1,37 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Modules\Projects\Http\Controllers\Admin\ProjectsController as AdminProjectsController;
+use Modules\Projects\Http\Controllers\ProjectsController;
+use Modules\Projects\Http\Controllers\Admin\InventoryController;
+
+Route::prefix('admin/inventory/{kind}')->name('admin.inventory.')
+    ->where(['kind' => 'buildings|floors|properties|availability|history'])
+    ->middleware(['auth', 'can:access-admin', 'can:view-admin-inventory'])
+    ->group(function () {
+        Route::get('/', [InventoryController::class, 'index'])->name('index');
+        Route::get('/data', [InventoryController::class, 'data'])->name('data');
+        Route::get('/options', [InventoryController::class, 'options'])->name('options');
+        Route::get('/create', [InventoryController::class, 'createBuilding'])->name('create');
+        Route::post('/create', [InventoryController::class, 'storeBuilding'])->name('create-store');
+        Route::get('/{record}/edit-page', [InventoryController::class, 'editBuilding'])->whereNumber('record')->name('building-edit');
+        Route::patch('/{record}/save-building', [InventoryController::class, 'updateBuilding'])->whereNumber('record')->name('building-update');
+        Route::post('/', [InventoryController::class, 'store'])->name('store');
+        Route::get('/{record}/edit', [InventoryController::class, 'edit'])->whereNumber('record')->name('edit');
+        Route::patch('/{record}', [InventoryController::class, 'update'])->whereNumber('record')->name('update');
+    });
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::resource('projects', ProjectsController::class)->except(['index', 'show'])->names('projects');
+});
+
+Route::prefix('admin/projects')->name('admin.projects.')
+    ->middleware(['auth', 'can:access-admin', 'can:view-admin-projects'])
+    ->group(function () {
+        Route::get('/', [AdminProjectsController::class, 'index'])->name('index');
+        Route::get('/data', [AdminProjectsController::class, 'data'])->name('data');
+        Route::post('/', [AdminProjectsController::class, 'store'])->name('store');
+        Route::get('/{project}/edit-data', [AdminProjectsController::class, 'edit'])->whereNumber('project')->name('edit');
+        Route::get('/{project}/images/{image}', [AdminProjectsController::class, 'image'])->whereNumber(['project', 'image'])->name('image');
+        Route::patch('/{project}', [AdminProjectsController::class, 'update'])->whereNumber('project')->name('update');
+    });

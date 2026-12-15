@@ -1,0 +1,101 @@
+<?php
+
+return [
+    [
+        'label' => 'Executive',
+        'icon' => 'chart',
+        'items' => [
+            ['label' => 'All Projects', 'icon' => 'globe', 'route' => 'admin.projects.index', 'active' => 'admin.projects.*', 'ability' => 'view-admin-projects'],
+            ['label' => 'Project Overview', 'icon' => 'chart', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'ability' => 'access-admin'],
+        ],
+    ],
+    [
+        'label' => 'Property Inventory',
+        'icon' => 'building',
+        'items' => [
+            ['label' => 'Buildings', 'route' => 'admin.inventory.index', 'parameters' => ['kind' => 'buildings'], 'active' => 'admin.inventory.*', 'inventory_kind' => 'buildings', 'ability' => 'view-admin-inventory', 'icon' => 'building'],
+            ['label' => 'Properties', 'route' => 'admin.inventory.index', 'parameters' => ['kind' => 'properties'], 'active' => 'admin.inventory.*', 'inventory_kind' => 'properties', 'ability' => 'view-admin-inventory', 'icon' => 'building'],
+            ['label' => 'Land Share Registry', 'route' => 'admin.ownership.index', 'parameters' => ['kind' => 'shares'], 'active' => 'admin.ownership.*', 'inventory_kind' => 'shares', 'ability' => 'view-ownership', 'icon' => 'building'],
+            ['label' => 'Unit Allotments', 'route' => 'admin.ownership.index', 'parameters' => ['kind' => 'allotments'], 'active' => 'admin.ownership.*', 'inventory_kind' => 'allotments', 'ability' => 'view-ownership', 'icon' => 'building'],
+            ['label' => 'Property Availability', 'route' => 'admin.inventory.index', 'parameters' => ['kind' => 'availability'], 'active' => 'admin.inventory.*', 'inventory_kind' => 'availability', 'ability' => 'view-admin-inventory', 'icon' => 'building'],
+            ['label' => 'Property Status History', 'route' => 'admin.inventory.index', 'parameters' => ['kind' => 'history'], 'active' => 'admin.inventory.*', 'inventory_kind' => 'history', 'ability' => 'view-admin-inventory', 'icon' => 'building'],
+        ],
+    ],
+    [
+        'label' => 'Members & Access',
+        'icon' => 'users',
+        'items' => [
+            ['label' => 'Members', 'route' => 'admin.members.index', 'active' => 'admin.members.*', 'ability' => 'view-members', 'icon' => 'users'],
+            ['label' => 'User Accounts'],
+            ['label' => 'Roles & Permissions'],
+            ['label' => 'Project Access'],
+            ['label' => 'Activity Logs'],
+        ],
+    ],
+    [
+        'label' => 'Bookings & Sales',
+        'icon' => 'calendar',
+        'items' => [
+            ['label' => 'Property Inquiries'],
+            ['label' => 'Bookings', 'route' => 'admin.bookings.index', 'active' => 'admin.bookings.index', 'ability' => 'view-bookings', 'icon' => 'calendar'],
+            ['label' => 'Booking Cancellations', 'route' => 'admin.bookings.cancellations', 'active' => 'admin.bookings.cancellations', 'ability' => 'view-bookings', 'icon' => 'calendar'],
+            ['label' => 'Sale Agreements', 'route' => 'admin.agreements.index', 'active' => 'admin.agreements.*', 'ability' => 'view-agreements', 'icon' => 'calendar'],
+        ],
+    ],
+    [
+        'label' => 'Finance',
+        'icon' => 'wallet',
+        'items' => [
+            ['label' => 'Installment Schedules', 'route' => 'admin.installments.index', 'active' => 'admin.installments.*', 'ability' => 'view-installments', 'icon' => 'calendar'],
+            ['label' => 'Payments', 'route' => 'admin.payments.index', 'active' => 'admin.payments.index', 'ability' => 'view-payments', 'icon' => 'wallet'],
+            ['label' => 'Payment Reversals', 'route' => 'admin.payments.reversals', 'active' => 'admin.payments.reversals', 'ability' => 'view-payments', 'icon' => 'wallet'],
+            ['label' => 'Money Receipts', 'route' => 'admin.payments.receipts', 'active' => 'admin.payments.receipts', 'ability' => 'view-payments', 'icon' => 'wallet'],
+            ['label' => 'Expense Vouchers'],
+            ['label' => 'Member Ledger', 'route' => 'admin.ledger.index', 'active' => 'admin.ledger.*', 'ability' => 'view-ledger', 'icon' => 'wallet'],
+        ],
+    ],
+    [
+        'label' => 'Materials & Requisitions',
+        'icon' => 'box',
+        'items' => [
+            ['label' => 'Material Catalog'],
+            ['label' => 'Project Stock'],
+            ['label' => 'Material Requisitions'],
+            ['label' => 'Requisition Approvals'],
+            ['label' => 'Stock Receipts & Issues'],
+            ['label' => 'Stock Movement History'],
+        ],
+    ],
+    [
+        'label' => 'Construction',
+        'icon' => 'building',
+        'items' => [
+            ['label' => 'Construction Milestones'],
+            ['label' => 'Site Updates'],
+        ],
+    ],
+    [
+        'label' => 'Website & CMS',
+        'icon' => 'globe',
+        'items' => [
+            ['label' => 'Pages & Homepage Sections'],
+            ['label' => 'Project Listings'],
+            ['label' => 'Property Listings'],
+            ['label' => 'Media Library'],
+            ['label' => 'Contact Inbox'],
+            ['label' => 'Site Settings'],
+        ],
+    ],
+    [
+        'label' => 'Reports & Exports',
+        'icon' => 'chart',
+        'items' => [
+            ['label' => 'Project Reports'],
+            ['label' => 'Collection Reports'],
+            ['label' => 'Outstanding & Overdue'],
+            ['label' => 'Ledger & Receipt Reports'],
+            ['label' => 'Saved Report Filters'],
+            ['label' => 'PDF & Excel Exports'],
+        ],
+    ],
+];

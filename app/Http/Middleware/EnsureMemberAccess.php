@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class EnsureMemberAccess
+{
+    public function handle(Request $request, Closure $next): Response
+    {
+        if ($request->user()?->member_portal_status === 'invited') {
+            \Illuminate\Support\Facades\Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+        if ($request->user()?->member_portal_status === 'suspended' && ! $request->routeIs('logout')) {
+            abort(403, 'Portal access is suspended. Contact the office.');
+        }
+
+        return $next($request);
+    }
+}

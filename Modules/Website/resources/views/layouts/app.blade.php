@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Plan, finance and build cooperative residential projects with BuildSelf.">
+    <title>@yield('title', 'BuildSelf | Cooperative Real Estate')</title>
+    <link rel="stylesheet" href="{{ asset('website/home.css') }}">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('styles')
+</head>
+<body class="buildself-site flex min-h-svh flex-col bg-[#f2f6fb] font-sans text-[#0a1b33] @yield('body-class')" id="home">
+    @include('website::partials.navbar')
+    <div class="flex flex-1 flex-col">
+        @yield('content')
+    </div>
+    @include('website::partials.footer')
+</body>
+</html>
