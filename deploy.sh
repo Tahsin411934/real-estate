@@ -9,7 +9,11 @@ exec 9>"$ROOT/.deploy.lock"
 flock -w 120 9
 ARCHIVE="$ROOT/incoming/$SHA.tar.gz"
 RELEASE="$ROOT/releases/$SHA-$(date -u +%Y%m%d%H%M%S)"
-PREVIOUS="$(readlink -f "$ROOT/current" || true)"
+PREVIOUS=""
+if [[ -L "$ROOT/current" || -d "$ROOT/current" ]]; then
+    PREVIOUS="$(readlink -f "$ROOT/current" || true)"
+fi
+[[ "$PREVIOUS" == "$ROOT/releases/"* ]] || PREVIOUS=""
 SWITCHED=0
 DOWN=0
 test -s "$ROOT/shared/.env"
@@ -37,11 +41,17 @@ tar -xzf "$ARCHIVE" -C "$RELEASE"
 ln -s "$ROOT/shared/.env" "$RELEASE/.env"
 ln -s "$ROOT/shared/storage" "$RELEASE/storage"
 mkdir -p "$RELEASE/bootstrap/cache"
-chmod -R g+rwX "$RELEASE/bootstrap/cache" "$ROOT/shared/storage"
-find "$ROOT/shared/storage" -type d -exec chmod g+s {} +
+chmod -R g+rwX "$RELEASE/bootstrap/cache"
+sudo chgrp -R www-data "$ROOT/shared/storage"
+sudo chmod -R ug+rwX,o-rwx "$ROOT/shared/storage"
+sudo find "$ROOT/shared/storage" -type d -exec chmod g+s {} +
 cd "$RELEASE"
 composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress
 composer check-platform-reqs --no-dev
+sudo chgrp -R www-data "$RELEASE"
+chmod -R u+rwX,g+rX,o-rwx "$RELEASE"
+chmod -R g+rwX "$RELEASE/bootstrap/cache"
+chmod g+s "$RELEASE/bootstrap/cache"
 php artisan package:discover --no-ansi
 php deploy/backup-database.php
 if [[ -n "$PREVIOUS" && -f "$PREVIOUS/artisan" ]]; then
