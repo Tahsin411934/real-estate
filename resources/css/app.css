@@ -173,3 +173,9 @@ html:has(dialog[data-dialog][open]) {
 }
 
 .admin-data-table td.inquiry-message { min-width: 240px; max-width: 480px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.dashboard-meter { appearance: none; border: 0; border-radius: 4px; background: #e2e8f0; }
+.dashboard-meter::-webkit-meter-bar { border: 0; border-radius: 4px; background: #e2e8f0; height: 8px; }
+.dashboard-meter::-webkit-meter-optimum-value { background: #102b50; border-radius: 4px; }
+.dashboard-meter::-moz-meter-bar { background: #102b50; border-radius: 4px; }
+.dashboard-stat:focus-visible { outline: 3px solid #d99a17; outline-offset: 3px; }
