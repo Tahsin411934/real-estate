@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Plan, finance and build cooperative residential projects with BuildSelf.">
     <title>@yield('title', 'BuildSelf | Cooperative Real Estate')</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <link rel="stylesheet" href="{{ asset('website/home.css') }}?v={{ filemtime(public_path('website/home.css')) }}">
     @stack('styles')

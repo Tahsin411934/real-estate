@@ -10,6 +10,21 @@ export function initializeContactForm() {
         let pending = false;
 
         function notify(message, error = false) {
+            if (typeof window.Toastify === 'function') {
+                window.Toastify({
+                    text: message,
+                    duration: error ? 10000 : 7000,
+                    close: true,
+                    gravity: 'top',
+                    position: 'right',
+                    stopOnFocus: true,
+                    escapeMarkup: true,
+                    ariaLive: error ? 'assertive' : 'polite',
+                    className: error ? 'buildself-toast is-error' : 'buildself-toast',
+                    style: { background: '#102b50' },
+                }).showToast();
+                return;
+            }
             clearTimeout(timer);
             toast.querySelector('[data-contact-toast-message]').textContent = message;
             toast.classList.toggle('is-error', error);
