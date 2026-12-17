@@ -1,4 +1,4 @@
-<header class="site-header z-20 w-full text-white {{ request()->routeIs('website.home', 'website.about') ? 'absolute inset-x-0 top-0 bg-transparent' : 'relative bg-[#102b50]' }}" data-menu-root>
+<header class="site-header z-20 w-full text-white {{ request()->routeIs('website.home', 'website.about', 'website.projects.index') ? 'absolute inset-x-0 top-0 bg-transparent' : 'relative bg-[#102b50]' }}" data-menu-root>
     <div class="site-container flex min-h-[76px] items-center justify-between gap-7.5">
         <a class="inline-flex items-center gap-2.5 whitespace-nowrap" href="{{ route('website.home') }}">
             <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
