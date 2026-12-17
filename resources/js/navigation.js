@@ -12,10 +12,18 @@ export function initializeNavigation() {
             panel.toggleClass('is-open', value);
             if (root.is('nav')) panel.toggleClass('hidden', !value);
             button.attr('aria-expanded', String(value));
+            if (button.attr('aria-label')) {
+                button.attr('aria-label', value ? 'Close navigation menu' : 'Open navigation menu');
+            }
         }
 
         button.on('click', () => setOpen(!open));
         panel.on('click', 'a', () => setOpen(false));
+        $(document).on('click', (event) => {
+            if (open && !panel[0].contains(event.target) && !button[0].contains(event.target)) {
+                setOpen(false);
+            }
+        });
         root.on('keydown', (event) => {
             if (open && event.key === 'Escape') {
                 setOpen(false);

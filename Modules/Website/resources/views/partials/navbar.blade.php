@@ -8,9 +8,9 @@
             </span>
         </a>
 
-        <button type="button" class="inline-flex items-center gap-2 rounded-lg border border-white bg-[#102d54] px-3 py-2 min-[1121px]:hidden" data-menu-toggle
-                aria-controls="public-navigation" aria-expanded="false">
-            Menu <span aria-hidden="true">☰</span>
+        <button type="button" class="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-white bg-[#102d54] px-3 py-2 min-[1121px]:hidden" data-menu-toggle
+                aria-label="Open navigation menu" aria-controls="public-navigation" aria-expanded="false">
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
         </button>
 
         <nav class="items-center gap-[clamp(18px,3vw,50px)] min-[1121px]:flex max-[1120px]:absolute max-[1120px]:inset-x-[5%] max-[1120px]:top-full max-[1120px]:grid max-[1120px]:gap-4 max-[1120px]:rounded-xl max-[1120px]:bg-[#132f53] max-[1120px]:p-4 max-[1120px]:shadow-xl max-[1120px]:[&:not(.is-open)]:hidden" id="public-navigation" aria-label="Main navigation" data-menu-panel>
