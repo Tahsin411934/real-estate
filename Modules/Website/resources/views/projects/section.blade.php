@@ -24,11 +24,11 @@
                     <img src="{{ route('website.projects.image', [$project->slug, $project->cover_id]) }}" alt="{{ $project->cover_alt ?: $project->name }}" loading="lazy" width="960" height="600" class="aspect-[16/10] h-full w-full object-cover">
                     <div class="absolute top-5 left-5">@include('website::projects.status')</div>
                 </a>
-                <div class="flex flex-col justify-center p-6 sm:p-8 lg:p-10">
+                <div class="featured-project-body flex flex-col justify-center p-6 sm:p-8 lg:p-10">
                     <p class="mb-3 text-xs font-extrabold tracking-[.16em] text-[#9a6509] uppercase">Featured project</p>
                     <h3 class="text-3xl font-extrabold tracking-tight text-[#081f48] sm:text-4xl">{{ $project->name }}</h3>
                     <p class="mt-2 text-sm text-[#244570]"><i class="fa-solid fa-location-dot mr-1" aria-hidden="true"></i>{{ implode(', ', array_filter([$project->address, $project->district])) }}</p>
-                    @if ($project->description)<p class="mt-4 mb-5 leading-relaxed text-slate-600">{{ Str::limit($project->description, 190) }}</p>@endif
+                    @if ($project->description)<p class="featured-project-description mt-4 mb-5 leading-relaxed text-slate-600">{{ Str::limit($project->description, 190) }}</p>@endif
                     <div class="mt-3 border-y border-blue-100 py-4">@include('website::projects.metrics')</div>
                     <x-primary-button class="mt-6 self-start" :href="route('website.projects.show', $project->slug)">View project <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></x-primary-button>
                 </div>

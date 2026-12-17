@@ -365,3 +365,35 @@
     .site-masthead, .about-contact-image { background-image: url('./apartments-at-dusk-800.webp'); }
     .about-banner { background-image: linear-gradient(90deg, #0b203cf2, #102b50ab 60%, #102b5033), url('./apartments-at-dusk-800.webp'); }
 }
+
+/* Property cards keep their own compact layout at every grid width. */
+.project-card { border-color: var(--site-border); box-shadow: 0 2px 8px #102b5006; }
+.project-card-media { overflow: hidden; aspect-ratio: 16 / 10; background: #edf2f8; }
+.project-card-media img { display: block; height: 100%; width: 100%; object-fit: cover; }
+.project-card-body { padding: 20px; }
+.project-card-heading { min-width: 0; }
+.project-card-body h3 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 18px; line-height: 1.4; margin: 0; }
+.project-card .project-location { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: var(--site-muted); font-size: 13px; line-height: 1.6; margin-top: 6px; }
+.project-card .project-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding: 16px 0; border-block: 1px solid #edf1f6; }
+.project-card .project-metrics > div { padding: 0; }
+.project-card .project-metrics dt { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 1.5; }
+.project-card .project-metrics dt i { width: 14px; margin: 0; color: #71829a; font-size: 12px; flex-shrink: 0; }
+.project-card .project-metrics dd { font-size: 14px; font-weight: 600; margin-top: 4px; }
+.project-card-action { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-top: 16px; padding: 10px 14px; border: 1px solid #dce4ef; border-radius: 8px; background: #f5f8fc; color: var(--site-navy); font-size: 13px; font-weight: 600; }
+.project-card-link:hover .project-card-action, .project-card-link:focus-visible .project-card-action { border-color: var(--site-navy); background: var(--site-navy); color: white; }
+@media (max-width: 767px) {
+    .project-card-body { padding: 16px; }
+    .project-card-media .absolute { top: 12px; left: 12px; }
+    .project-card-media .absolute > span, .featured-project > a > .absolute > span { font-size: 11px; padding: 5px 10px; box-shadow: none; }
+    .featured-project { border-radius: 12px; }
+    .featured-project > a { aspect-ratio: 16 / 10; overflow: hidden; }
+    .featured-project > a img { height: 100%; object-fit: cover; }
+    .featured-project > a > .absolute { top: 12px; left: 12px; }
+    .featured-project-body { padding: 20px 16px; }
+    .featured-project-body > p:first-child { margin-bottom: 8px; font-size: 11px; }
+    .featured-project-body h3 { font-size: 22px; line-height: 1.3; }
+    .featured-project-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font-size: 14px; line-height: 1.65; margin: 12px 0; }
+    .featured-project-body .project-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .featured-project-body .project-metrics > div { padding: 0; }
+    .featured-project-body .btn-primary { width: 100%; margin-top: 16px; font-size: 14px; }
+}
