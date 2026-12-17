@@ -398,8 +398,8 @@
     .featured-project-body .btn-primary { width: 100%; margin-top: 16px; font-size: 14px; }
 }
 
-.project-card .project-metrics > div, .featured-project .project-metrics > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 0; }
-.project-card .project-metrics dd, .featured-project .project-metrics dd { margin-top: 0; font-size: 13px; line-height: 1.5; }
+.project-card .project-metrics > div, .featured-project .project-metrics > div { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 6px; padding: 0; }
+.project-card .project-metrics dd, .featured-project .project-metrics dd { margin-top: 0; font-size: 12px; line-height: 1.5; white-space: nowrap; }
 .featured-project .project-metrics dt { font-size: 12px; }
 .project-card .project-metrics, .featured-project .project-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
 .project-card .project-metrics dt, .featured-project .project-metrics dt { white-space: nowrap; }

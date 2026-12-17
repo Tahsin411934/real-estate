@@ -2,8 +2,8 @@
     $metrics = [
         ['fa-building', 'Units', $project->unit_count ?: '—'],
         ['fa-layer-group', 'Floors', $project->floor_count ?: '—'],
-        ['fa-bed', 'Unit type', $project->min_beds !== null ? ($project->min_beds == $project->max_beds ? $project->min_beds : $project->min_beds.'–'.$project->max_beds).' Bed' : '—'],
-        ['fa-expand', 'Land (sq ft)', $project->land_sqft ? number_format($project->land_sqft) : '—'],
+        ['fa-bed', 'Beds', $project->min_beds !== null ? ($project->min_beds == $project->max_beds ? $project->min_beds : $project->min_beds.'–'.$project->max_beds) : '—'],
+        ['fa-expand', 'Land', $project->land_sqft ? number_format($project->land_sqft).' ft²' : '—'],
     ];
 @endphp
 <dl class="project-metrics grid grid-cols-2 gap-3 text-[#102b50]">
