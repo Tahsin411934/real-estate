@@ -3,13 +3,14 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class ContactMessageController extends Controller
 {
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $data = $request->validateWithBag('contact', [
             'name' => ['required', 'string', 'max:120'],
@@ -22,6 +23,10 @@ class ContactMessageController extends Controller
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Thank you! Your message has been received. Our team will contact you during office hours.'], 201);
+        }
 
         return redirect(route('website.home').'#contact')
             ->with('contact_success', 'Thank you! Your message has been received. Our team will contact you during office hours.');

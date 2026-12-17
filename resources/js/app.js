@@ -1,4 +1,5 @@
 import './bootstrap';
+import { initializeContactForm } from './contact-form';
 import $ from 'jquery';
 
 import { initializeAdminShell } from './admin/shell';
@@ -16,6 +17,7 @@ import { initializeOwnershipEditor } from './admin/ownership-editor';
 import { createInitialLoader } from './admin/initial-loader';
 
 initializeAdminShell();
+initializeContactForm();
 initializeDialogs();
 initializeNavigation();
 initializeProjectEditor();

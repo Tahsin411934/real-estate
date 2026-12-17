@@ -11,6 +11,21 @@ class ContactMessageTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_ajax_submission_returns_json_without_redirecting(): void
+    {
+        $payload = ['name' => 'AJAX Visitor', 'phone' => '01711796046', 'message' => 'Project enquiry'];
+        $this->postJson(route('website.contact.store'), $payload)
+            ->assertCreated()->assertJsonStructure(['message'])->assertHeaderMissing('Location');
+        $this->assertDatabaseHas('contact_messages', $payload);
+    }
+
+    public function test_ajax_validation_returns_field_errors_without_saving(): void
+    {
+        $this->postJson(route('website.contact.store'), ['name' => '', 'phone' => 'invalid'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['name', 'phone']);
+        $this->assertDatabaseCount('contact_messages', 0);
+    }
+
     public function test_public_enquiry_is_validated_stored_and_acknowledged(): void
     {
         $payload = ['name' => 'Example Visitor', 'phone' => '01711796046', 'email' => 'visitor@example.com', 'message' => 'Please share project details.'];

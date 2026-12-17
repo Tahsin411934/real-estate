@@ -21,7 +21,11 @@
                 @if ($errors->contact->any())
                     <div class="contact-error-summary" role="alert">Please check the highlighted fields and submit again.</div>
                 @endif
-                <form action="{{ route('website.contact.store') }}" method="POST">
+                <div class="contact-toast" data-contact-toast role="status" aria-live="polite" aria-atomic="true" hidden>
+                    <span data-contact-toast-message></span>
+                    <button type="button" data-contact-toast-close aria-label="Dismiss notification">&times;</button>
+                </div>
+                <form action="{{ route('website.contact.store') }}" method="POST" data-contact-form>
                     @csrf
                     <div class="contact-field">
                         <label for="contact-name">Name <span aria-hidden="true">*</span></label>

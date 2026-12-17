@@ -348,3 +348,11 @@
 .contact-form-card .btn-primary { width: 100%; }
 @media (max-width: 1100px) { .home-contact { padding-block: 48px; } .contact-layout { gap: 32px; padding: 24px; } }
 @media (max-width: 767px) { .home-contact { padding-block: 36px; } .contact-layout { grid-template-columns: 1fr; gap: 24px; padding: 20px; } .contact-form-card { padding: 20px; } .contact-field input, .contact-field textarea { font-size: 16px; } .contact-brand { margin-top: 8px; } }
+
+.contact-toast { position: fixed; z-index: 100; top: 24px; right: 24px; width: min(400px, calc(100vw - 32px)); display: flex; align-items: flex-start; gap: 16px; padding: 16px 16px 16px 20px; border: 1px solid #dbe4ef; border-left: 4px solid var(--site-gold); border-radius: 10px; background: var(--site-navy); color: white; box-shadow: 0 8px 28px #102b5033; font-size: 14px; line-height: 1.65; }
+.contact-toast[hidden] { display: none; }
+.contact-toast.is-error { border-left-color: #fca5a5; }
+.contact-toast > span { flex: 1; }
+.contact-toast button { display: grid; place-items: center; min-width: 44px; min-height: 44px; margin: -8px -8px -8px 0; font-size: 24px; color: white; background: transparent; cursor: pointer; }
+.contact-form-card button:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 767px) { .contact-toast { top: 16px; right: 16px; } }
