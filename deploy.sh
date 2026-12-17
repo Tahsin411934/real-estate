@@ -63,12 +63,18 @@ php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 php artisan storage:link
+# Artisan recreates cache files as the deploy user. Check access before switching.
+sudo chgrp -R www-data "$RELEASE/bootstrap/cache"
+chmod -R ug+rwX,o-rwx "$RELEASE/bootstrap/cache"
+sudo -u www-data php artisan route:list --no-ansi > /dev/null
 ln -s "$RELEASE" "$ROOT/.current-next"
 mv -Tf "$ROOT/.current-next" "$ROOT/current"
 SWITCHED=1
 php artisan up
-curl --fail --silent --show-error --max-time 30 http://127.0.0.1:8081/up > /dev/null
-curl --fail --silent --show-error --max-time 30 http://127.0.0.1:8081/ > /dev/null
+for path in /up /; do
+    curl --fail --silent --show-error --max-time 30 --output /dev/null \
+        --write-out "$path HTTP %{http_code}\n" "http://127.0.0.1:8081$path"
+done
 php artisan queue:restart
 rm -f "$ARCHIVE"
 trap - ERR
