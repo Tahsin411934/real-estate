@@ -211,3 +211,6 @@
     @keyframes faq-reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
 }
 @media (prefers-reduced-motion: reduce) { .buildself-site *, .buildself-site *::before, .buildself-site *::after { animation: none; transition: none; scroll-behavior: auto; } }
+
+.footer-address { margin: 0 0 20px; color: #cad7e8; font-style: normal; font-size: 14px; line-height: 1.75; }
+.footer-contact-column .footer-page-name { margin-top: 20px; color: #cad7e8; }

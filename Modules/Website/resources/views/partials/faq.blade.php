@@ -12,7 +12,7 @@
         ['What should I do if I notice an error in my ledger even after making a payment?', 'If you notice any discrepancy in your payment entry or balance, please contact our Accounts Department with your bank deposit slip or submit a query through the portal’s Support/Ticket section for prompt resolution.'],
         ['Can I access and use this website from my mobile phone?', 'Yes, our website is fully mobile-friendly (responsive). You can easily access and use all features from any smartphone, tablet, or computer browser.'],
         ['Can I track the construction progress of my flat or project online?', 'Yes, you can regularly view construction photos and the latest progress updates of your project from the Project Updates section in your portal.'],
-        ['Whom should I contact if I face any technical issues using the website?', 'For login help or any technical assistance, please call our helpline at 01670-501636 during office hours or email us at support.buildself@gmail.com.'],
+        ['Whom should I contact if I face any technical issues using the website?', 'For login help or any technical assistance, please call our helpline at 01711-796046 during office hours or email us at buildselfbd@gmail.com.'],
     ];
 @endphp
 
@@ -38,8 +38,8 @@
         <div class="home-faq-contact">
             <div><h3>Still have a question?</h3><p>Our team is here to help during office hours.</p></div>
             <div class="home-faq-links">
-                <a href="tel:+8801670501636">01670-501636</a>
-                <a href="mailto:support.buildself@gmail.com">support.buildself@gmail.com</a>
+                <a href="tel:+8801711796046">01711-796046</a>
+                <a href="mailto:buildselfbd@gmail.com">buildselfbd@gmail.com</a>
             </div>
         </div>
     </div>

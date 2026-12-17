@@ -30,13 +30,15 @@
                     <a href="{{ route('login') }}">Customer Portal</a>
                     <a href="{{ route('login') }}">Member sign in</a>
                 @endauth
-                <a href="mailto:support.buildself@gmail.com">Get support</a>
+                <a href="mailto:buildselfbd@gmail.com">Get support</a>
             </nav>
             <div class="footer-contact-column">
                 <h3>Let's talk</h3>
                 <p>Have a question? We'd love to help.</p>
-                <a href="tel:+8801670501636">01670-501636</a>
-                <a href="mailto:support.buildself@gmail.com">support.buildself@gmail.com</a>
+                <address class="footer-address">Khulshi Baganbari, Road No# 01, Garden View Housing Society, West Khulshi, Khulshi, Chattogram.</address>
+                <a href="tel:+8801711796046">01711-796046</a>
+                <a href="mailto:buildselfbd@gmail.com">buildselfbd@gmail.com</a>
+                <p class="footer-page-name">Facebook page &middot; BuildSelf</p>
                 <span class="footer-office-note">Contact our team during office hours.</span>
             </div>
         </div>
