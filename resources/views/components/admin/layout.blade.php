@@ -8,7 +8,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} | BuildSelf Admin</title>
     <link rel="preload" as="font" type="font/woff2" crossorigin
-          href="{{ Vite::asset('node_modules/@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2') }}">
+          href="{{ Vite::asset('node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') }}">
     <script>
         try {
             const savedSidebar = JSON.parse(sessionStorage.getItem(@js('buildself.admin.sidebar.'.auth()->id())) ?? '{}');
