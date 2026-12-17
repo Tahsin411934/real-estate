@@ -1,5 +1,5 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/montserrat';
 @import '@fortawesome/fontawesome-free/css/fontawesome.css';
 @import '@fortawesome/fontawesome-free/css/solid.css';
 @import 'select2/dist/css/select2.css' layer(components);
@@ -13,12 +13,12 @@
 @source '../../Modules/Projects/resources/views';
 
 @theme {
-    --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'Montserrat Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 }
 
 @font-face {
-    font-family: 'Inter Sidebar';
-    src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+    font-family: 'Montserrat Sidebar';
+    src: url('@fontsource-variable/montserrat/files/montserrat-latin-wght-normal.woff2') format('woff2');
     font-style: normal;
     font-weight: 100 900;
     font-display: optional;
@@ -26,7 +26,7 @@
 }
 
 #admin-sidebar {
-    font-family: 'Inter Sidebar', ui-sans-serif, system-ui, sans-serif;
+    font-family: 'Montserrat Sidebar', ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
