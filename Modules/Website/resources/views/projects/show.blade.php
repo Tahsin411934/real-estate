@@ -16,6 +16,9 @@
         <img src="{{ route('website.projects.image', [$project->slug, $project->cover_id]) }}"
              alt="{{ $project->cover_alt ?: $project->name }}"
              width="1200" height="600" fetchpriority="high" class="aspect-[16/9] w-full rounded-2xl object-cover sm:aspect-[2/1]">
+        @if (str_starts_with((string) $project->cover_alt, 'Architectural concept'))
+            <p class="mt-3 text-sm text-slate-500">Architectural concept visualization. Actual project design and appearance may differ.</p>
+        @endif
 
         @if ($project->description)
             <section aria-label="Project overview" class="mt-8 max-w-3xl">

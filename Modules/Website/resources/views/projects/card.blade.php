@@ -4,6 +4,7 @@
             <img src="{{ route('website.projects.image', [$project->slug, $project->cover_id]) }}" alt="{{ $project->cover_alt ?: $project->name }}"
                  loading="lazy" width="640" height="400" class="aspect-[16/10] w-full bg-slate-100 object-cover">
             <div class="absolute top-3 left-3">@include('website::projects.status')</div>
+            @include('website::projects.concept-label')
         </div>
         <div class="project-card-body flex flex-1 flex-col p-4 sm:p-5">
             <div class="project-card-heading mb-4">

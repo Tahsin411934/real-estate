@@ -23,6 +23,7 @@
                 <a href="{{ route('website.projects.show', $project->slug) }}" class="relative block">
                     <img src="{{ route('website.projects.image', [$project->slug, $project->cover_id]) }}" alt="{{ $project->cover_alt ?: $project->name }}" loading="lazy" width="960" height="600" class="aspect-[16/10] h-full w-full object-cover">
                     <div class="absolute top-5 left-5">@include('website::projects.status')</div>
+                    @include('website::projects.concept-label')
                 </a>
                 <div class="featured-project-body flex flex-col justify-center p-6 sm:p-8 lg:p-10">
                     <p class="mb-3 text-xs font-extrabold tracking-[.16em] text-[#9a6509] uppercase">Featured project</p>

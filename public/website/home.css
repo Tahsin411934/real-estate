@@ -435,3 +435,5 @@ html:has(.hero-video-dialog[open]) { overflow: hidden; }
 .floating-call { background: var(--site-navy); color: var(--site-gold); font-size: 21px; }
 .floating-call:hover { background: var(--site-deep); }
 @media (max-width: 767px) { .floating-contact { right: max(12px, env(safe-area-inset-right)); gap: 10px; } .floating-contact-button { width: 48px; height: 48px; } }
+
+.project-concept-label { position: absolute; right: 10px; bottom: 10px; padding: 4px 8px; border-radius: 4px; background: #102b50e6; color: white; font-size: 10px; font-weight: 500; line-height: 1.5; letter-spacing: .01em; }
