@@ -7,7 +7,7 @@
             <div class="masthead-edge" aria-hidden="true"></div>
         </div>
 
-        @include('website::partials.promo')
         @include('website::projects.section')
+        @include('website::partials.promo')
     </main>
 @endsection
