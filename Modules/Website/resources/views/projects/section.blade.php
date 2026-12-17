@@ -1,12 +1,12 @@
-<section class="relative isolate overflow-hidden bg-linear-to-b from-[#f3f7ff] via-white to-[#edf4ff] py-12 sm:py-16" id="projects" aria-labelledby="projects-title">
+<section class="project-section relative isolate overflow-hidden bg-linear-to-b from-[#f3f7ff] via-white to-[#edf4ff] py-12 sm:py-16" id="projects" aria-labelledby="projects-title">
     <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-[radial-gradient(ellipse_at_top_right,#cbdfff,transparent_65%)]"></div>
-    <div class="mx-auto w-[90%] max-w-[1460px]">
+    <div class="site-container">
         <header class="mx-auto mb-7 max-w-3xl text-center">
             <p class="mb-2 flex items-center justify-center gap-3 text-xs font-extrabold tracking-[.2em] text-[#102b50] uppercase before:h-0.5 before:w-8 before:bg-amber-500 after:h-0.5 after:w-8 after:bg-amber-500">Our projects</p>
             <h2 id="projects-title" class="text-4xl font-extrabold tracking-tight text-[#081f48] sm:text-5xl">Explore Our <span class="text-[#dfa019]">Projects</span></h2>
             <p class="mt-3 text-sm leading-relaxed text-[#244570] sm:text-base">Discover ongoing, upcoming and completed developments. Find a place to build your future together.</p>
         </header>
-        <nav aria-label="Filter projects by status" class="mb-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <nav aria-label="Filter projects by status" class="project-filters mb-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
             @foreach (['all' => ['All Projects', 'fa-border-all'], 'ongoing' => ['Ongoing', 'fa-play'], 'upcoming' => ['Upcoming', 'fa-calendar-days'], 'completed' => ['Completed', 'fa-circle-check']] as $key => [$label, $icon])
                 <a href="{{ (request()->routeIs('website.home') ? route('website.home', ['status' => $key]) : route('website.projects.index', ['status' => $key])).'#projects' }}"
                    @if ($filter === $key) aria-current="true" @endif
@@ -19,7 +19,7 @@
         </nav>
         @if ($featuredProject && (!method_exists($projects, 'currentPage') || $projects->currentPage() === 1))
             @php($project = $featuredProject)
-            <article class="mb-7 grid overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-xl shadow-blue-950/10 lg:grid-cols-[1.35fr_1fr]">
+            <article class="featured-project mb-7 grid overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-xl shadow-blue-950/10 lg:grid-cols-[1.35fr_1fr]">
                 <a href="{{ route('website.projects.show', $project->slug) }}" class="relative block">
                     <img src="{{ route('website.projects.image', [$project->slug, $project->cover_id]) }}" alt="{{ $project->cover_alt ?: $project->name }}" loading="lazy" width="960" height="600" class="aspect-[16/10] h-full w-full object-cover">
                     <div class="absolute top-5 left-5">@include('website::projects.status')</div>
@@ -35,7 +35,7 @@
             </article>
         @endif
         @if ($projects->isNotEmpty())
-            <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="project-grid grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                 @foreach ($projects as $project) @include('website::projects.card') @endforeach
             </div>
         @elseif (!$featuredProject)

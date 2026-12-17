@@ -1,4 +1,4 @@
-<section class="home-promo" aria-labelledby="promo-heading">
+<section id="about" class="home-promo" aria-labelledby="promo-heading">
     <div class="home-promo-grid">
         <div class="home-promo-media">
             <button class="home-promo-play" type="button" aria-label="Play BuildSelf promotional video" data-promo-video="lpzEd8gpWVM">

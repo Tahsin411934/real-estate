@@ -62,3 +62,8 @@ document.addEventListener('click', (event) => {
     button.replaceWith(frame);
     frame.focus();
 });
+
+document.querySelectorAll('.home-faq-item').forEach((item) => {
+    const summary = item.querySelector('summary');
+    item.addEventListener('toggle', () => summary.setAttribute('aria-expanded', String(item.open)));
+});

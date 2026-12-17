@@ -26,12 +26,12 @@
         <div class="home-faq-list">
             @foreach ($faqs as [$question, $answer])
                 <details class="home-faq-item" name="customer-faq">
-                    <summary>
+                    <summary id="faq-question-{{ $loop->iteration }}" aria-expanded="false" aria-controls="faq-answer-{{ $loop->iteration }}">
                         <span class="home-faq-number">{{ str_pad($loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
                         <span>{{ $question }}</span>
                         <span class="home-faq-toggle" aria-hidden="true"></span>
                     </summary>
-                    <div class="home-faq-answer"><p>{{ $answer }}</p></div>
+                    <div class="home-faq-answer" id="faq-answer-{{ $loop->iteration }}" role="region" aria-labelledby="faq-question-{{ $loop->iteration }}"><p>{{ $answer }}</p></div>
                 </details>
             @endforeach
         </div>

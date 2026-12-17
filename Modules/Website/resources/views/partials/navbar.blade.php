@@ -1,5 +1,5 @@
 <header class="site-header z-20 w-full text-white {{ request()->routeIs('website.home') ? 'absolute inset-x-0 top-0 bg-transparent' : 'relative bg-[#102b50]' }}" data-menu-root>
-    <div class="mx-auto flex min-h-[75px] w-[90%] max-w-[1460px] items-center justify-between gap-7.5">
+    <div class="site-container flex min-h-[76px] items-center justify-between gap-7.5">
         <a class="inline-flex items-center gap-2.5 whitespace-nowrap" href="{{ route('website.home') }}">
             <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
             <span>
@@ -19,8 +19,8 @@
                 <a href="{{ route('website.home') }}#about">About Us</a>
                 <a href="{{ route('website.projects.index') }}" @if (request()->routeIs('website.projects.index')) aria-current="page" @endif
                    class="{{ request()->routeIs('website.projects.*') ? 'text-[#ffcf68]' : '' }}">Projects</a>
-                <a href="{{ route('website.home') }}#how-it-works">How It Works</a>
-                <a href="{{ route('website.home') }}#members">For Members</a>
+                <a href="{{ route('website.home') }}#about">How It Works</a>
+                <a href="{{ route('website.home') }}#faq">For Members</a>
             </div>
             <div class="flex items-center gap-3">
                 @auth
