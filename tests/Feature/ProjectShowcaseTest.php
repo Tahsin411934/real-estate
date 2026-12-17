@@ -34,7 +34,8 @@ class ProjectShowcaseTest extends TestCase
         $this->get($listing.'?status=upcoming')->assertOk()->assertDontSee('href="'.$details.'"', false)->assertSee('Upcoming (0)');
         $this->get($listing.'?status=invalid')->assertNotFound();
         $this->get($details)->assertOk()->assertSee('Gallery')->assertSee($photo)->assertSee($listing);
-        $this->get($photo)->assertOk();
+        $imageResponse = $this->get($photo)->assertOk()->assertHeader('ETag');
+        $this->get($photo, ['If-None-Match' => $imageResponse->headers->get('ETag')])->assertStatus(304);
 
         DB::table('projects')->where('id', $project->id)->update(['published_at' => null]);
 

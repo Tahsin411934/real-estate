@@ -48,7 +48,7 @@ class PublicProjectsController
         return view('website::projects.show', compact('project', 'images'));
     }
 
-    public function image(string $slug, int $image): StreamedResponse
+    public function image(string $slug, int $image, Request $request): StreamedResponse
     {
         $path = $this->published()->where('projects.slug', $slug)
             ->join('project_images as photo', 'photo.project_id', '=', 'projects.id')
@@ -56,7 +56,13 @@ class PublicProjectsController
         $disk = Storage::disk('local');
         abort_unless($path && $disk->exists($path), 404);
 
-        return $disk->response($path, null, ['Cache-Control' => 'no-cache, private']);
+        $modified = $disk->lastModified($path);
+        $response = $disk->response($path, null, ['Cache-Control' => 'private, max-age=300, must-revalidate']);
+        $response->setEtag(sha1($path.'|'.$modified.'|'.$disk->size($path)));
+        $response->setLastModified(new \DateTimeImmutable('@'.$modified));
+        $response->isNotModified($request);
+
+        return $response;
     }
 
     private function published(): Builder

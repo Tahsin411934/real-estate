@@ -10,7 +10,7 @@
     --site-shadow: 0 3px 12px #102b5008;
 }
 .site-masthead {
-    background: #102b50 url('./apartments-at-dusk.png') center 22% / cover no-repeat;
+    background: #102b50 url('./apartments-at-dusk-1600.webp') center 22% / cover no-repeat;
 }
 
 .site-masthead::before {
@@ -217,7 +217,7 @@
 
 /* About BuildSelf */
 .about-page { background: var(--site-light); }
-.about-banner { position: relative; isolation: isolate; color: white; padding: 132px 0 80px; background: linear-gradient(90deg, #0b203cf2, #102b50ab 60%, #102b5033), url('./apartments-at-dusk.png') center 40% / cover; }
+.about-banner { position: relative; isolation: isolate; color: white; padding: 132px 0 80px; background: linear-gradient(90deg, #0b203cf2, #102b50ab 60%, #102b5033), url('./apartments-at-dusk-1600.webp') center 40% / cover; }
 .about-banner .masthead-edge { height: 52px; }
 .about-banner h1 { font-size: clamp(36px, 4vw, 52px); line-height: 1.15; font-weight: 800; letter-spacing: -.04em; margin: 12px 0; }
 .about-banner h1 span, .about-contact-panel h2 span { color: var(--site-gold); }
@@ -260,7 +260,7 @@
 .about-support-grid a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; font-weight: 700; margin-top: auto; color: var(--site-navy); }
 .about-contact { padding-block: 48px; }
 .about-contact-panel { display: grid; grid-template-columns: 1fr 2fr; background: var(--site-navy); color: white; border-radius: 16px; overflow: hidden; }
-.about-contact-image { background: url('./apartments-at-dusk.png') center / cover; min-height: 240px; }
+.about-contact-image { background: url('./apartments-at-dusk-1600.webp') center / cover; min-height: 240px; }
 .about-contact-panel > div:last-child { padding: 36px; }
 .about-contact-panel h2 { font-size: 28px; font-weight: 750; line-height: 1.25; margin-bottom: 12px; }
 .about-contact-panel p { color: #dce6f3; margin-bottom: 24px; }
@@ -360,3 +360,8 @@
 .buildself-toast { max-width: min(400px, calc(100vw - 32px)); padding: 16px 20px; border-left: 4px solid var(--site-gold); border-radius: 8px; font-family: inherit; font-size: 14px; line-height: 1.65; box-shadow: 0 8px 28px #102b5033; }
 .buildself-toast.is-error { border-left-color: #fca5a5; }
 .buildself-toast .toast-close { opacity: 1; min-width: 32px; min-height: 32px; }
+
+@media (max-width: 767px) {
+    .site-masthead, .about-contact-image { background-image: url('./apartments-at-dusk-800.webp'); }
+    .about-banner { background-image: linear-gradient(90deg, #0b203cf2, #102b50ab 60%, #102b5033), url('./apartments-at-dusk-800.webp'); }
+}

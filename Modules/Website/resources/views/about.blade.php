@@ -16,7 +16,7 @@
     <section class="about-intro site-container" aria-labelledby="who-heading">
         <div class="home-promo-media">
             <button class="home-promo-play" type="button" aria-label="Play the BuildSelf story" data-promo-video="lpzEd8gpWVM">
-                <img src="{{ asset('website/apartments-at-dusk.png') }}" alt="Modern residential apartments surrounded by greenery" width="960" height="540" loading="lazy">
+                <img src="{{ asset('website/apartments-at-dusk-1600.webp') }}" alt="Modern residential apartments surrounded by greenery" width="960" height="540" decoding="async" loading="lazy">
                 <span class="home-promo-play-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.75a.75.75 0 0 1 1.14-.64l10 6.25a.75.75 0 0 1 0 1.28l-10 6.25A.75.75 0 0 1 8 18.25z"/></svg></span>
                 <span class="home-promo-caption">Watch our story</span>
             </button>
