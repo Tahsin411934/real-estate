@@ -38,14 +38,16 @@ class PublicProjectsController
 
     public function show(string $slug): View
     {
-        $project = $this->published()->where('projects.slug', $slug)
-            ->first(['projects.*', 'cover.id as cover_id', 'cover.alt_text as cover_alt']);
+        $project = $this->cards()->where('projects.slug', $slug)
+            ->addSelect('projects.code', 'projects.public_details')->first();
         abort_if($project === null, 404);
 
         $images = DB::table('project_images')->where('project_id', $project->id)
             ->orderByDesc('is_cover')->orderBy('sort_order')->orderBy('id')->get(['id', 'alt_text']);
 
-        return view('website::projects.show', compact('project', 'images'));
+        $details = json_decode($project->public_details ?? '{}', true) ?: [];
+
+        return view('website::projects.show', compact('project', 'images', 'details'));
     }
 
     public function image(string $slug, int $image, Request $request): StreamedResponse

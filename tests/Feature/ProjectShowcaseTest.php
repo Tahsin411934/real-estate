@@ -36,6 +36,16 @@ class ProjectShowcaseTest extends TestCase
         $this->get($details)->assertOk()->assertSee('Gallery')->assertSee($photo)->assertSee($listing);
         $imageResponse = $this->get($photo)->assertOk()->assertHeader('ETag');
         $this->get($photo, ['If-None-Match' => $imageResponse->headers->get('ETag')])->assertStatus(304);
+        DB::table('projects')->where('id', $project->id)->update(['public_details' => json_encode([
+            'headline' => 'A considered residential concept',
+            'concept' => true,
+            'overview' => ['An overview stored in the database.'],
+            'highlights' => ['Planted balcony concept'],
+        ])]);
+        $this->get($details)->assertOk()->assertSee('A considered residential concept')
+            ->assertSee('An overview stored in the database.')->assertSee('Project specifications')
+            ->assertSee('Planted balcony concept')->assertSee('Sample project information')
+            ->assertSee('Send an enquiry');
 
         DB::table('projects')->where('id', $project->id)->update(['published_at' => null]);
 

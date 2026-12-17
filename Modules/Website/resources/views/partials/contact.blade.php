@@ -44,7 +44,7 @@
                     </div>
                     <div class="contact-field">
                         <label for="contact-message">Additional information <span class="contact-optional">(optional)</span></label>
-                        <textarea id="contact-message" name="message" rows="4" maxlength="5000" placeholder="Tell us how we can help you..." @error('message', 'contact') aria-invalid="true" aria-describedby="contact-message-error" @enderror>{{ old('message') }}</textarea>
+                        <textarea id="contact-message" name="message" rows="4" maxlength="5000" placeholder="Tell us how we can help you..." @error('message', 'contact') aria-invalid="true" aria-describedby="contact-message-error" @enderror>{{ old('message', is_string(request('enquiry')) ? 'I am interested in '.Str::limit(request('enquiry'), 200).'. Please share more details.' : '') }}</textarea>
                         @error('message', 'contact')<p class="contact-field-error" id="contact-message-error">{{ $message }}</p>@enderror
                     </div>
                     <p class="contact-form-note">By submitting, you agree that BuildSelf may contact you about this enquiry.</p>
