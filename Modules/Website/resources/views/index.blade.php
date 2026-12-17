@@ -9,5 +9,6 @@
 
         @include('website::projects.section')
         @include('website::partials.promo')
+        @include('website::partials.faq')
     </main>
 @endsection

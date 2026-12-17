@@ -94,3 +94,29 @@
 .home-promo-play:hover .home-promo-play-icon { background: #245dc4; color: white; }
 .home-promo-play:focus-visible { outline: 4px solid #346bd1; outline-offset: -4px; }
 .home-promo-media iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+
+.home-faq { padding: 88px 24px; background: #fff; }
+.home-faq-container { max-width: 1000px; margin: 0 auto; }
+.home-faq-header { text-align: center; max-width: 640px; margin: 0 auto 40px; }
+.home-faq-header h2 { margin: 0 0 16px; color: #102b50; font-size: clamp(28px, 3.5vw, 42px); font-weight: 750; line-height: 1.2; letter-spacing: -.03em; }
+.home-faq-header > p:last-child { color: #59677c; line-height: 1.7; }
+.home-faq-list { border-top: 1px solid #e2e8f0; }
+.home-faq-item { border-bottom: 1px solid #e2e8f0; }
+.home-faq-item summary { display: flex; align-items: center; gap: 18px; padding: 24px 20px; cursor: pointer; list-style: none; color: #102b50; font-size: 16px; font-weight: 650; line-height: 1.6; }
+.home-faq-item summary::-webkit-details-marker { display: none; }
+.home-faq-item summary:focus-visible { outline: 3px solid #346bd1; outline-offset: -3px; border-radius: 8px; }
+.home-faq-item summary:hover { background: #f8faff; }
+.home-faq-number { flex: 0 0 26px; color: #6681a8; font-size: 13px; font-weight: 600; }
+.home-faq-toggle { position: relative; flex: 0 0 24px; height: 24px; margin-left: auto; border-radius: 50%; background: #edf3ff; }
+.home-faq-toggle::before, .home-faq-toggle::after { content: ""; position: absolute; background: #346bd1; inset: 11px 7px; }
+.home-faq-toggle::after { transform: rotate(90deg); }
+.home-faq-item[open] .home-faq-toggle::after { transform: rotate(0); }
+.home-faq-item[open] { background: #f8faff; }
+.home-faq-answer { padding: 0 62px 24px 64px; color: #59677c; line-height: 1.85; font-size: 15px; }
+.home-faq-answer p { margin: 0; }
+.home-faq-contact { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 28px 32px; margin-top: 36px; border: 1px solid #dce6f5; border-radius: 16px; background: #f5f8fc; }
+.home-faq-contact h3 { color: #102b50; font-size: 19px; font-weight: 700; margin: 0 0 6px; }
+.home-faq-contact p { color: #59677c; margin: 0; line-height: 1.6; }
+.home-faq-links { display: flex; flex-direction: column; gap: 8px; }
+.home-faq-links a { color: #245dc4; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+@media (max-width: 767px) { .home-faq { padding: 48px 20px; } .home-faq-item summary { padding: 20px 8px; gap: 10px; font-size: 15px; } .home-faq-answer { padding: 0 14px 22px 44px; } .home-faq-contact { align-items: flex-start; flex-direction: column; padding: 24px; } }
