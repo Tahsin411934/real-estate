@@ -1,8 +1,8 @@
 <section class="site-container hero-content relative flex min-h-[inherit] flex-col items-start justify-center pt-26 pb-20 sm:pt-28 sm:pb-24 lg:pt-27 lg:pb-26" aria-labelledby="hero-title">
     <p class="mb-4 flex items-center gap-3 text-xs leading-relaxed font-bold tracking-[.16em] text-[#eff5ff] uppercase after:h-[3px] after:w-10 after:shrink-0 after:rounded-full after:bg-[#ffc85c]">Build your property, yourself.</p>
-    <h1 id="hero-title" class="max-w-[600px] text-[clamp(2.35rem,4.2vw,3.5rem)] leading-[1.06] font-extrabold tracking-[-.045em]">
-        Manage, Build &amp; Own<br class="max-sm:hidden">
-        Your <em class="text-[#ffc85c] not-italic">Real Estate Together</em>
+    <h1 id="hero-title" class="hero-heading max-w-[640px] font-extrabold">
+        <span class="hero-heading-line">Manage, Build &amp; Own</span>
+        <span class="hero-heading-line">Your <em class="text-[#ffc85c] not-italic">Real Estate Together</em></span>
     </h1>
     <p class="mt-4 max-w-[470px] text-base leading-relaxed text-[#ebf2fc] sm:text-lg">Plan, finance, construct and manage cooperative residential projects transparently with your community.</p>
 

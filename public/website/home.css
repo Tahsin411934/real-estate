@@ -415,3 +415,10 @@
 html:has(.hero-video-dialog[open]) { overflow: hidden; }
 @media (max-width: 1023px) { .hero-video-trigger { top: auto; bottom: 48px; right: 24px; width: 56px; height: 56px; } }
 @media (max-width: 767px) { .hero-video-trigger { bottom: 32px; right: 20px; width: 48px; height: 48px; box-shadow: 0 0 0 5px #ffffff12; } .hero-video-trigger svg { width: 22px; height: 22px; } }
+
+/* Keep the banner composition aligned with the approved reference. */
+.hero-content .hero-heading { max-width: 640px; font-size: 48px; line-height: 1.1; letter-spacing: -.045em; }
+.hero-heading-line { display: block; }
+@media (min-width: 1121px) { .hero-heading-line { white-space: nowrap; } }
+@media (min-width: 768px) and (max-width: 1120px) { .hero-content .hero-heading { max-width: 600px; font-size: 40px; } }
+@media (max-width: 767px) { .hero-content .hero-heading { max-width: 100%; font-size: clamp(28px, 7.5vw, 32px); line-height: 1.15; } }
