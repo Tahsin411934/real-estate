@@ -403,3 +403,15 @@
 .featured-project .project-metrics dt { font-size: 12px; }
 .project-card .project-metrics, .featured-project .project-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
 .project-card .project-metrics dt, .featured-project .project-metrics dt { white-space: nowrap; }
+
+.hero-video-trigger { position: absolute; z-index: 1; top: 48%; right: 22%; display: grid; place-items: center; width: 76px; height: 76px; border: 1px solid #ffffffc9; border-radius: 50%; background: #102b5026; color: #fff; backdrop-filter: blur(3px); cursor: pointer; box-shadow: 0 0 0 8px #ffffff12; }
+.hero-video-trigger svg { transform: translateX(1px); }
+.hero-video-trigger:hover { color: var(--site-gold); border-color: var(--site-gold); background: #102b5059; }
+.hero-video-dialog { position: fixed; inset: 0; width: min(960px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); margin: auto; padding: 0; border: 0; border-radius: 12px; background: #0b203c; color: white; overflow: auto; }
+.hero-video-dialog::backdrop { background: #051426d9; }
+.hero-video-panel { position: relative; padding-top: 48px; }
+.hero-video-close { position: absolute; top: 2px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; color: white; background: transparent; cursor: pointer; }
+.hero-video-panel iframe { display: block; width: 100%; aspect-ratio: 16 / 9; max-height: calc(100dvh - 96px); border: 0; }
+html:has(.hero-video-dialog[open]) { overflow: hidden; }
+@media (max-width: 1023px) { .hero-video-trigger { top: auto; bottom: 48px; right: 24px; width: 56px; height: 56px; } }
+@media (max-width: 767px) { .hero-video-trigger { bottom: 32px; right: 20px; width: 48px; height: 48px; box-shadow: 0 0 0 5px #ffffff12; } .hero-video-trigger svg { width: 22px; height: 22px; } }

@@ -1,4 +1,5 @@
 import './bootstrap';
+import { initializeHeroVideo } from './hero-video';
 import { initializeContactForm } from './contact-form';
 import $ from 'jquery';
 
@@ -17,6 +18,7 @@ import { initializeOwnershipEditor } from './admin/ownership-editor';
 import { createInitialLoader } from './admin/initial-loader';
 
 initializeAdminShell();
+initializeHeroVideo();
 initializeContactForm();
 initializeDialogs();
 initializeNavigation();
