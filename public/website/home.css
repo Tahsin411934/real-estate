@@ -427,3 +427,11 @@ html:has(.hero-video-dialog[open]) { overflow: hidden; }
 .hero-video-trigger:hover .hero-story-icon, .hero-video-trigger:focus-visible .hero-story-icon { color: var(--site-gold); }
 @media (min-width: 768px) { .site-masthead, .hero-content { min-height: 680px; } .hero-content { padding-top: 128px; padding-bottom: 88px; } }
 @media (max-width: 767px) { .hero-video-trigger { gap: 14px; margin-top: 24px; } .hero-story-icon { width: 48px; height: 48px; } .hero-story-label { padding-left: 14px; } .hero-story-label strong { font-size: 14px; } }
+
+.floating-contact { position: fixed; z-index: 30; right: max(20px, env(safe-area-inset-right)); bottom: max(24px, calc(env(safe-area-inset-bottom) + 16px)); display: flex; flex-direction: column; gap: 12px; }
+.floating-contact-button { display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid #ffffffb3; border-radius: 50%; box-shadow: 0 4px 14px #102b5026; text-decoration: none; }
+.floating-whatsapp { background: #128c45; color: white; }
+.floating-whatsapp:hover { background: #0d7037; }
+.floating-call { background: var(--site-navy); color: var(--site-gold); font-size: 21px; }
+.floating-call:hover { background: var(--site-deep); }
+@media (max-width: 767px) { .floating-contact { right: max(12px, env(safe-area-inset-right)); gap: 10px; } .floating-contact-button { width: 48px; height: 48px; } }

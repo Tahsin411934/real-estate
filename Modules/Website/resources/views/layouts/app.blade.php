@@ -21,5 +21,6 @@
         @yield('content')
     </div>
     @include('website::partials.footer')
+    @include('website::partials.floating-contact')
 </body>
 </html>
