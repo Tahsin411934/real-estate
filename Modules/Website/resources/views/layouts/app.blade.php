@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="Plan, finance and build cooperative residential projects with BuildSelf.">
     <title>@yield('title', 'BuildSelf | Cooperative Real Estate')</title>
-    <link rel="stylesheet" href="{{ asset('website/home.css') }}">
+    <link rel="stylesheet" href="{{ asset('website/home.css') }}?v={{ filemtime(public_path('website/home.css')) }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('styles')
 </head>

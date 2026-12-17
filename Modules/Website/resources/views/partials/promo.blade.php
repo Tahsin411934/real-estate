@@ -1,15 +1,11 @@
 <section class="home-promo" aria-labelledby="promo-heading">
     <div class="home-promo-grid">
         <div class="home-promo-media">
-            @if (file_exists(public_path('website/promo.mp4')))
-                <video controls playsinline preload="metadata" poster="{{ asset('website/apartments-at-dusk.png') }}" aria-label="BuildSelf promotional video">
-                    <source src="{{ asset('website/promo.mp4') }}" type="video/mp4">
-                    Your browser does not support video playback.
-                </video>
-            @else
-                <img src="{{ asset('website/apartments-at-dusk.png') }}" alt="Apartment buildings at dusk" loading="lazy" width="960" height="540">
-                <span class="home-promo-caption">Our story · Video coming soon</span>
-            @endif
+            <button class="home-promo-play" type="button" aria-label="Play BuildSelf promotional video" data-promo-video="lpzEd8gpWVM">
+                <img src="https://i.ytimg.com/vi/lpzEd8gpWVM/hqdefault.jpg" alt="BuildSelf promotional video thumbnail" loading="lazy" width="480" height="360">
+                <span class="home-promo-play-icon" aria-hidden="true">&#9654;</span>
+                <span class="home-promo-caption">Watch our story</span>
+            </button>
         </div>
         <div class="home-promo-copy">
             <p class="home-promo-eyebrow">INTRODUCING BUILDSELF</p>

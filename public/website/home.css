@@ -86,5 +86,11 @@
 .home-promo-copy > p:not(.home-promo-eyebrow) { color: #59677c; line-height: 1.8; margin-bottom: 22px; }
 .home-promo-copy ul { list-style: none; padding: 0; margin: 0 0 28px; color: #263c59; }
 .home-promo-copy li { margin: 10px 0; padding-left: 24px; position: relative; }
-.home-promo-copy li::before { content: "?"; color: #346bd1; position: absolute; left: 0; font-weight: bold; }
+.home-promo-copy li::before { content: "\2713"; color: #346bd1; position: absolute; left: 0; font-weight: bold; }
 @media (max-width: 767px) { .home-promo { padding: 48px 20px; } .home-promo-grid { grid-template-columns: 1fr; gap: 32px; } }
+
+.home-promo-play { display: block; position: relative; width: 100%; padding: 0; border: 0; cursor: pointer; background: #102b50; }
+.home-promo-play-icon { position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: #fff; color: #245dc4; font-size: 28px; box-shadow: 0 8px 30px #0003; }
+.home-promo-play:hover .home-promo-play-icon { background: #245dc4; color: white; }
+.home-promo-play:focus-visible { outline: 4px solid #346bd1; outline-offset: -4px; }
+.home-promo-media iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
