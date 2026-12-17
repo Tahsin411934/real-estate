@@ -5,6 +5,7 @@ return [
         'label' => 'Executive',
         'icon' => 'chart',
         'items' => [
+            ['label' => 'Contact Messages', 'icon' => 'users', 'route' => 'admin.contact-messages.index', 'active' => 'admin.contact-messages.*', 'ability' => 'view-contact-messages'],
             ['label' => 'All Projects', 'icon' => 'globe', 'route' => 'admin.projects.index', 'active' => 'admin.projects.*', 'ability' => 'view-admin-projects'],
             ['label' => 'Project Overview', 'icon' => 'chart', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'ability' => 'access-admin'],
         ],

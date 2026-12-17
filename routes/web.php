@@ -11,6 +11,12 @@ use App\Http\Controllers\Admin\InstallmentController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\MemberLedgerController;
 use App\Http\Controllers\Admin\OwnershipController;
+use App\Http\Controllers\ContactMessageController;
+
+Route::post('/contact', [ContactMessageController::class, 'store'])
+    ->middleware('throttle:5,1')->name('website.contact.store');
+Route::get('/admin/contact-messages', [ContactMessageController::class, 'index'])
+    ->middleware(['auth', 'can:access-admin', 'can:view-contact-messages'])->name('admin.contact-messages.index');
 
 Route::prefix('admin/ownership/{kind}')->where(['kind' => 'shares|allotments'])
     ->name('admin.ownership.')->middleware(['auth', 'can:access-admin', 'can:view-ownership'])->group(function () {

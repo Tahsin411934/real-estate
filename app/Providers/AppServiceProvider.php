@@ -23,6 +23,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::define('access-admin', fn (User $user) => app(AdminAccess::class)->canEnter($user));
+        Gate::define('view-contact-messages', fn (User $user) => app(AdminAccess::class)->hasGlobal($user, 'admin.access'));
         Gate::define('view-members', fn (User $user) => app(AdminAccess::class)->hasGlobal($user, 'members.view'));
         Gate::define('manage-members', fn (User $user) => app(AdminAccess::class)->hasGlobal($user, 'members.manage'));
         Gate::define('view-admin-inventory', fn (User $user) => app(AdminAccess::class)->projectIds($user, 'inventory.view') !== []);
