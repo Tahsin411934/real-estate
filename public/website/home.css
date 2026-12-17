@@ -168,7 +168,7 @@
 .site-header #public-navigation a { display: inline-flex; align-items: center; min-height: 44px; }
 .site-masthead { min-height: 620px; }
 .hero-content { min-height: 620px; padding-top: 124px; padding-bottom: 104px; }
-.hero-content h1 { font-size: clamp(48px, 4.2vw, 60px); line-height: 1.12; }
+.hero-content h1 { font-size: clamp(40px, 3.6vw, 48px); line-height: 1.12; }
 .hero-content > p { max-width: 600px; }
 .project-section { padding-block: 56px; background: var(--site-light); }
 .project-section > [aria-hidden] { display: none; }
@@ -196,7 +196,7 @@
     .site-container { padding-inline: 16px; }
     .site-masthead { min-height: 0; background-position: 65% center; }
     .hero-content { min-height: 0; padding-top: 132px; padding-bottom: 88px; }
-    .hero-content h1 { font-size: clamp(32px, 8.5vw, 36px); }
+    .hero-content h1 { font-size: clamp(28px, 7.5vw, 32px); }
     .hero-content > p { font-size: 15px; }
     .site-header > div { gap: 12px; }
     .project-section { padding-block: 36px; }
@@ -311,3 +311,8 @@
 .buildself-site .footer-project-button { font-weight: 600; }
 .buildself-site .home-faq-item summary { font-weight: 600; }
 .buildself-site .buildself-footer { font-weight: 400; }
+
+.hero-content > p:not(:first-child) { font-size: 16px; line-height: 1.65; max-width: 560px; }
+.site-header #public-navigation a { font-size: 14px; }
+.hero-content .btn-primary, .hero-content .site-button { font-size: 14px; }
+@media (max-width: 767px) { .hero-content > p:not(:first-child) { font-size: 14px; } }
