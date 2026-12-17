@@ -11,6 +11,8 @@
             <div class="masthead-edge" aria-hidden="true"></div>
         </section>
 
+        @include('website::projects.section')
+
         <section class="about-intro site-container" aria-labelledby="development-heading">
             <div class="home-promo-media">
                 <button class="home-promo-play" type="button" aria-label="Watch the BuildSelf project story" data-promo-video="lpzEd8gpWVM">
@@ -47,6 +49,6 @@
                 @endforeach
             </div>
         </section>
-        @include('website::projects.section')
+
     </main>
 @endsection
