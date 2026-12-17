@@ -1,0 +1,21 @@
+<?php
+
+namespace TestsFeature;
+
+use TestsTestCase;
+
+class AboutPageTest extends TestCase
+{
+    public function test_about_page_renders_public_navigation_and_contact_details(): void
+    {
+        $this->get(route('website.about'))
+            ->assertOk()
+            ->assertSee('About BuildSelf | Building Better Communities')
+            ->assertSee('Our mission')
+            ->assertSee('lpzEd8gpWVM')
+            ->assertSee('01711-796046')
+            ->assertSee('buildselfbd@gmail.com')
+            ->assertSee(route('website.projects.index'))
+            ->assertDontSee('1,200+');
+    }
+}

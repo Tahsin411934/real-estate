@@ -214,3 +214,72 @@
 
 .footer-address { margin: 0 0 20px; color: #cad7e8; font-style: normal; font-size: 14px; line-height: 1.75; }
 .footer-contact-column .footer-page-name { margin-top: 20px; color: #cad7e8; }
+
+/* About BuildSelf */
+.about-page { background: var(--site-light); }
+.about-banner { position: relative; isolation: isolate; color: white; padding: 132px 0 80px; background: linear-gradient(90deg, #0b203cf2, #102b50ab 60%, #102b5033), url('./apartments-at-dusk.png') center 40% / cover; }
+.about-banner .masthead-edge { height: 52px; }
+.about-banner h1 { font-size: clamp(36px, 4vw, 52px); line-height: 1.15; font-weight: 800; letter-spacing: -.04em; margin: 12px 0; }
+.about-banner h1 span, .about-contact-panel h2 span { color: var(--site-gold); }
+.about-banner p { max-width: 600px; margin: 0; }
+.about-breadcrumb { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.about-breadcrumb a { padding-block: 8px; }
+.about-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding-block: 64px 40px; }
+.about-eyebrow { display: flex; align-items: center; gap: 12px; font-size: 12px; font-weight: 750; letter-spacing: .12em; margin: 0 0 12px; color: var(--site-navy); }
+.about-eyebrow::before { content: ""; width: 28px; height: 2px; background: var(--site-gold); flex-shrink: 0; }
+.about-intro h2, .about-section-heading h2 { font-size: clamp(28px, 3vw, 38px); font-weight: 800; line-height: 1.2; letter-spacing: -.035em; margin: 0 0 16px; color: var(--site-navy); }
+.about-intro h2 span, .about-section-heading h2 span { color: #a56c08; }
+.about-intro-copy > p:not(.about-eyebrow) { color: var(--site-muted); line-height: 1.7; margin-bottom: 16px; }
+.about-principles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.about-principles > div { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 8px; border-right: 1px solid var(--site-border); font-size: 13px; font-weight: 600; }
+.about-principles > div:last-child { border: 0; }
+.about-principles i, .about-icon, .about-step-icon { display: grid; place-items: center; width: 52px; height: 52px; background: white; border-radius: 50%; color: #a56c08; font-size: 24px; }
+.about-purpose-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 20px; border-radius: 16px; background: #eaf1fa; }
+.about-purpose article { display: flex; align-items: flex-start; gap: 16px; padding: 24px; background: #fff; border-radius: 12px; box-shadow: var(--site-shadow); }
+.about-purpose h2 { font-size: 20px; font-weight: 750; margin: 4px 0 12px; }
+.about-purpose p, .about-purpose li { font-size: 14px; line-height: 1.7; color: var(--site-muted); }
+.about-purpose .about-icon { flex-shrink: 0; background: var(--site-light); }
+.about-purpose li { position: relative; padding-left: 20px; margin-bottom: 4px; }
+.about-purpose li::before { content: "\2713"; position: absolute; left: 0; color: #a56c08; }
+.about-journey, .about-team { padding-top: 64px; }
+.about-section-heading { text-align: center; max-width: 760px; margin: 0 auto 40px; }
+.about-section-heading .about-eyebrow { justify-content: center; }
+.about-section-heading .about-eyebrow::after { content: ""; width: 28px; height: 2px; background: var(--site-gold); }
+.about-section-heading > p:last-child { color: var(--site-muted); margin: 0; }
+.about-steps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; list-style: none; padding: 0; margin: 0; }
+.about-steps li { position: relative; background: white; padding: 0 20px 24px; border-radius: 12px; text-align: center; box-shadow: var(--site-shadow); }
+.about-step-icon { margin: -4px auto 12px; border: 1px solid var(--site-border); }
+.about-step-number { font-size: 12px; font-weight: 700; color: var(--site-muted); }
+.about-steps h3 { font-size: 18px; font-weight: 750; margin: 8px 0; }
+.about-steps p, .about-support-grid p { font-size: 14px; color: var(--site-muted); line-height: 1.7; }
+.about-support-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+.about-support-grid article { padding: 28px; background: white; border: 1px solid var(--site-border); border-radius: 12px; display: flex; flex-direction: column; align-items: flex-start; }
+.about-support-grid i { font-size: 26px; color: #a56c08; margin-bottom: 20px; }
+.about-support-grid h3 { font-size: 20px; font-weight: 750; margin-bottom: 12px; }
+.about-support-grid p { margin-bottom: 20px; }
+.about-support-grid a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; font-weight: 700; margin-top: auto; color: var(--site-navy); }
+.about-contact { padding-block: 64px; }
+.about-contact-panel { display: grid; grid-template-columns: 1fr 2fr; background: var(--site-navy); color: white; border-radius: 16px; overflow: hidden; }
+.about-contact-image { background: url('./apartments-at-dusk.png') center / cover; min-height: 240px; }
+.about-contact-panel > div:last-child { padding: 36px; }
+.about-contact-panel h2 { font-size: 28px; font-weight: 750; line-height: 1.25; margin-bottom: 12px; }
+.about-contact-panel p { color: #dce6f3; margin-bottom: 24px; }
+.about-contact-actions { display: flex; flex-wrap: wrap; gap: 16px; }
+.site-header a[aria-current="page"] { color: var(--site-gold); text-decoration: underline; text-underline-offset: 10px; }
+@media (max-width: 1100px) { .about-purpose article { flex-direction: column; padding: 20px; } .about-steps { gap: 16px; } .about-intro { gap: 32px; } }
+@media (max-width: 767px) {
+    .about-banner { padding-top: 124px; padding-bottom: 64px; }
+    .about-intro { grid-template-columns: 1fr; padding-block: 48px 32px; }
+    .about-purpose-grid, .about-support-grid { grid-template-columns: 1fr; gap: 16px; }
+    .about-purpose-grid { padding: 16px; }
+    .about-purpose article { flex-direction: row; }
+    .about-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .about-steps li:last-child { grid-column: 1 / -1; }
+    .about-journey, .about-team { padding-top: 48px; }
+    .about-section-heading { margin-bottom: 32px; }
+    .about-contact { padding-block: 48px; }
+    .about-contact-panel { grid-template-columns: 1fr; }
+    .about-contact-image { min-height: 180px; }
+    .about-contact-panel > div:last-child { padding: 24px; }
+    .about-contact-panel h2 { font-size: 26px; }
+}

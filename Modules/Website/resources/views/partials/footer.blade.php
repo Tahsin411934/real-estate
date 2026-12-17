@@ -19,6 +19,7 @@
             <nav aria-label="Footer explore links">
                 <h3>Explore</h3>
                 <a href="{{ route('website.home') }}">Home</a>
+                <a href="{{ route('website.about') }}">About us</a>
                 <a href="{{ route('website.projects.index') }}">Our projects</a>
                 <a href="{{ route('website.home') }}#faq">Frequently asked questions</a>
             </nav>
