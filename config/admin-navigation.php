@@ -5,7 +5,6 @@ return [
         'label' => 'Executive',
         'icon' => 'chart',
         'items' => [
-            ['label' => 'Contact Messages', 'icon' => 'users', 'route' => 'admin.contact-messages.index', 'active' => 'admin.contact-messages.*', 'ability' => 'view-contact-messages'],
             ['label' => 'All Projects', 'icon' => 'globe', 'route' => 'admin.projects.index', 'active' => 'admin.projects.*', 'ability' => 'view-admin-projects'],
             ['label' => 'Project Overview', 'icon' => 'chart', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'ability' => 'access-admin'],
         ],
@@ -37,7 +36,7 @@ return [
         'label' => 'Bookings & Sales',
         'icon' => 'calendar',
         'items' => [
-            ['label' => 'Property Inquiries'],
+            ['label' => 'Property Inquiries', 'icon' => 'users', 'route' => 'admin.property-inquiries.index', 'active' => 'admin.property-inquiries.*', 'ability' => 'view-contact-messages'],
             ['label' => 'Bookings', 'route' => 'admin.bookings.index', 'active' => 'admin.bookings.index', 'ability' => 'view-bookings', 'icon' => 'calendar'],
             ['label' => 'Booking Cancellations', 'route' => 'admin.bookings.cancellations', 'active' => 'admin.bookings.cancellations', 'ability' => 'view-bookings', 'icon' => 'calendar'],
             ['label' => 'Sale Agreements', 'route' => 'admin.agreements.index', 'active' => 'admin.agreements.*', 'ability' => 'view-agreements', 'icon' => 'calendar'],

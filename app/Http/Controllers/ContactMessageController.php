@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Yajra\DataTables\Facades\DataTables;
 
 class ContactMessageController extends Controller
 {
@@ -34,8 +35,12 @@ class ContactMessageController extends Controller
 
     public function index(): View
     {
-        return view('admin.contact-messages.index', [
-            'messages' => DB::table('contact_messages')->orderByDesc('id')->paginate(20),
-        ]);
+        return view('admin.property-inquiries.index');
+    }
+
+    public function data()
+    {
+        return DataTables::of(DB::table('contact_messages')->select('id', 'name', 'phone', 'email', 'message', 'created_at'))
+            ->toJson();
     }
 }

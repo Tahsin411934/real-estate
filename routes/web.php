@@ -17,6 +17,11 @@ Route::post('/contact', [ContactMessageController::class, 'store'])
     ->middleware('throttle:5,1')->name('website.contact.store');
 Route::get('/admin/contact-messages', [ContactMessageController::class, 'index'])
     ->middleware(['auth', 'can:access-admin', 'can:view-contact-messages'])->name('admin.contact-messages.index');
+Route::prefix('admin/property-inquiries')->name('admin.property-inquiries.')
+    ->middleware(['auth', 'can:access-admin', 'can:view-contact-messages'])->group(function () {
+        Route::get('/', [ContactMessageController::class, 'index'])->name('index');
+        Route::get('/data', [ContactMessageController::class, 'data'])->name('data');
+    });
 
 Route::prefix('admin/ownership/{kind}')->where(['kind' => 'shares|allotments'])
     ->name('admin.ownership.')->middleware(['auth', 'can:access-admin', 'can:view-ownership'])->group(function () {

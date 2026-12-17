@@ -171,3 +171,5 @@ html:has(dialog[data-dialog][open]) {
 .admin-data-table .dt-container .dt-paging button.dt-paging-button.disabled {
     @apply cursor-not-allowed opacity-55 shadow-none;
 }
+
+.admin-data-table td.inquiry-message { min-width: 240px; max-width: 480px; white-space: pre-wrap; overflow-wrap: anywhere; }

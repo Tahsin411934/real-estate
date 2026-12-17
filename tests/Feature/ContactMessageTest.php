@@ -58,9 +58,23 @@ class ContactMessageTest extends TestCase
         $this->post(route('website.contact.store'), ['name' => 'Visitor', 'phone' => '01711796046', 'message' => '<script>alert(1)</script>']);
         $admin = User::factory()->create();
         Gate::before(fn ($user) => $user->id === $admin->id ? true : null);
-        $this->actingAs($admin)->get(route('admin.contact-messages.index'))
-            ->assertOk()->assertSee('Visitor')->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
-            ->assertDontSee('<script>alert(1)</script>', false);
+        $this->actingAs($admin)->get(route('admin.property-inquiries.index'))
+            ->assertOk()->assertSee('Property Inquiries')->assertSee('property-inquiries-table');
+        $response = $this->getJson(route('admin.property-inquiries.data', ['draw' => 1, 'start' => 0, 'length' => 10]))
+            ->assertOk()->assertJsonPath('recordsTotal', 1)
+            ->assertJsonPath('data.0.name', 'Visitor')
+            ->assertJsonPath('data.0.message', '&lt;script&gt;alert(1)&lt;/script&gt;');
+    }
+
+    public function test_inquiry_table_data_is_private_and_searchable(): void
+    {
+        $this->getJson(route('admin.property-inquiries.data'))->assertUnauthorized();
+        $member = User::factory()->create();
+        $this->actingAs($member)->getJson(route('admin.property-inquiries.data'))->assertForbidden();
+        $this->post(route('website.contact.store'), ['name' => 'Searchable Buyer', 'phone' => '01711796046']);
+        Gate::before(fn ($user) => $user->id === $member->id ? true : null);
+        $this->getJson(route('admin.property-inquiries.data', ['draw' => 2, 'start' => 0, 'length' => 10, 'search' => ['value' => 'missing-buyer'], 'columns' => [['data' => 'name', 'name' => 'name', 'searchable' => 'true', 'orderable' => 'true']]]))
+            ->assertOk()->assertJsonPath('recordsFiltered', 0);
     }
 
     public function test_submissions_are_rate_limited(): void
