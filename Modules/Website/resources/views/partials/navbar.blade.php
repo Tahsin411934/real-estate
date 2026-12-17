@@ -15,7 +15,7 @@
 
         <nav class="items-center gap-[clamp(18px,3vw,50px)] min-[1121px]:flex max-[1120px]:absolute max-[1120px]:inset-x-[5%] max-[1120px]:top-full max-[1120px]:grid max-[1120px]:gap-4 max-[1120px]:rounded-xl max-[1120px]:bg-[#132f53] max-[1120px]:p-4 max-[1120px]:shadow-xl max-[1120px]:[&:not(.is-open)]:hidden" id="public-navigation" aria-label="Main navigation" data-menu-panel>
             <div class="flex gap-[clamp(12px,2vw,30px)] text-[.94rem] font-semibold whitespace-nowrap max-[1120px]:flex-col max-[1120px]:gap-0 [&>a]:relative [&>a]:hover:text-[#ffcf68] max-[1120px]:[&>a]:px-1 max-[1120px]:[&>a]:py-2.5">
-                <a href="{{ route('website.home') }}" @if (request()->routeIs('website.home')) aria-current="page" @endif class="aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-0 aria-[current=page]:after:-bottom-2 aria-[current=page]:after:h-[3px] aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-[#ffc85c] max-[1120px]:after:bottom-0 max-[1120px]:after:w-8">Home</a>
+                <a href="{{ route('website.home') }}" @if (request()->routeIs('website.home')) aria-current="page" @endif>Home</a>
                 <a href="{{ route('website.about') }}" @if (request()->routeIs('website.about')) aria-current="page" @endif>About Us</a>
                 <a href="{{ route('website.projects.index') }}" @if (request()->routeIs('website.projects.index')) aria-current="page" @endif
                    class="{{ request()->routeIs('website.projects.*') ? 'text-[#ffcf68]' : '' }}">Projects</a>
