@@ -75,3 +75,16 @@
         background: linear-gradient(90deg, #0b2347f5, #102d54dd 55%, #102d5470);
     }
 }
+
+.home-promo { padding: 88px 24px; background: #f5f8fc; }
+.home-promo-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1.08fr 1fr; gap: 64px; align-items: center; }
+.home-promo-media { position: relative; overflow: hidden; border-radius: 20px; background: #102b50; box-shadow: 0 20px 50px #102b501a; }
+.home-promo-media video, .home-promo-media img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.home-promo-caption { position: absolute; bottom: 16px; left: 16px; padding: 8px 14px; border-radius: 8px; color: white; background: #102b50e6; font-size: 13px; }
+.home-promo-eyebrow { color: #346bd1; font-weight: 700; font-size: 12px; letter-spacing: .14em; margin: 0 0 16px; }
+.home-promo-copy h2 { font-size: clamp(28px, 3.5vw, 44px); font-weight: 750; line-height: 1.18; letter-spacing: -.035em; color: #102b50; margin: 0 0 20px; }
+.home-promo-copy > p:not(.home-promo-eyebrow) { color: #59677c; line-height: 1.8; margin-bottom: 22px; }
+.home-promo-copy ul { list-style: none; padding: 0; margin: 0 0 28px; color: #263c59; }
+.home-promo-copy li { margin: 10px 0; padding-left: 24px; position: relative; }
+.home-promo-copy li::before { content: "?"; color: #346bd1; position: absolute; left: 0; font-weight: bold; }
+@media (max-width: 767px) { .home-promo { padding: 48px 20px; } .home-promo-grid { grid-template-columns: 1fr; gap: 32px; } }
