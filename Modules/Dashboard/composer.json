@@ -1,17 +1,17 @@
 {
-    "name":  "buildself/dashboard",
-    "description":  "Dashboard module for BuildSelf",
-    "type":  "library",
-    "autoload":  {
-                     "psr-4":  {
-                                   "Modules\\Dashboard\\":  "app/",
-                                   "Modules\\Dashboard\\Database\\Seeders\\":  "database/seeders/",
-                                   "Modules\\Dashboard\\Database\\Factories\\":  "database/factories/"
-                               }
-                 },
-    "autoload-dev":  {
-                         "psr-4":  {
-                                       "Modules\\Dashboard\\Tests\\":  "tests/"
-                                   }
-                     }
+    "name": "buildself/dashboard",
+    "description": "Dashboard module for BuildSelf",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Dashboard\\": "app/",
+            "Modules\\Dashboard\\Database\\Seeders\\": "database/seeders/",
+            "Modules\\Dashboard\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Dashboard\\Tests\\": "tests/"
+        }
+    }
 }

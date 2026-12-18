@@ -1,17 +1,17 @@
 {
-    "name":  "buildself/ownership",
-    "description":  "Ownership module for BuildSelf",
-    "type":  "library",
-    "autoload":  {
-                     "psr-4":  {
-                                   "Modules\\Ownership\\":  "app/",
-                                   "Modules\\Ownership\\Database\\Seeders\\":  "database/seeders/",
-                                   "Modules\\Ownership\\Database\\Factories\\":  "database/factories/"
-                               }
-                 },
-    "autoload-dev":  {
-                         "psr-4":  {
-                                       "Modules\\Ownership\\Tests\\":  "tests/"
-                                   }
-                     }
+    "name": "buildself/ownership",
+    "description": "Ownership module for BuildSelf",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Ownership\\": "app/",
+            "Modules\\Ownership\\Database\\Seeders\\": "database/seeders/",
+            "Modules\\Ownership\\Database\\Factories\\": "database/factories/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Modules\\Ownership\\Tests\\": "tests/"
+        }
+    }
 }

@@ -1,6 +1,7 @@
 <?php
 
 namespace Modules\Sales\Services;
+use Modules\Ownership\Services\UnitAllotment;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
