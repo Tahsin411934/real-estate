@@ -10,6 +10,12 @@ class EnsureMemberAccess
 {
     public function handle(Request $request, Closure $next): Response
     {
+        if ($request->user() && $request->user()->account_active === false) {
+            \Illuminate\Support\Facades\Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return redirect()->route('login')->withErrors(['email' => 'Your account is inactive. Contact the office.']);
+        }
         if ($request->user()?->member_portal_status === 'invited') {
             \Illuminate\Support\Facades\Auth::logout();
             $request->session()->invalidate();

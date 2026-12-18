@@ -56,7 +56,7 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
-        if (in_array(Auth::user()->member_portal_status, ['invited', 'suspended'], true)) {
+        if (Auth::user()->account_active === false || in_array(Auth::user()->member_portal_status, ['invited', 'suspended'], true)) {
             Auth::logout();
             throw ValidationException::withMessages(['email' => 'Contact the office to set your password or restore portal access.']);
         }

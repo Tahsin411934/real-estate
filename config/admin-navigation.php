@@ -26,10 +26,10 @@ return [
         'icon' => 'users',
         'items' => [
             ['label' => 'Members', 'route' => 'admin.members.index', 'active' => 'admin.members.*', 'ability' => 'view-members', 'icon' => 'users'],
-            ['label' => 'User Accounts'],
-            ['label' => 'Roles & Permissions'],
-            ['label' => 'Project Access'],
-            ['label' => 'Activity Logs'],
+            ['label' => 'User Accounts', 'route'=>'admin.access.users', 'active'=>'admin.access.users*', 'ability'=>'manage-access', 'icon'=>'users'],
+            ['label' => 'Roles & Permissions', 'route'=>'admin.access.roles', 'active'=>'admin.access.roles*', 'ability'=>'manage-access', 'icon'=>'users'],
+            ['label' => 'Project Access', 'route'=>'admin.access.projects', 'active'=>'admin.access.projects*', 'ability'=>'manage-access', 'icon'=>'building'],
+            ['label' => 'Activity Logs', 'route'=>'admin.access.activity', 'active'=>'admin.access.activity*', 'ability'=>'manage-access', 'icon'=>'calendar'],
         ],
     ],
     [
