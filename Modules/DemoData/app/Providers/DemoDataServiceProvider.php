@@ -10,4 +10,9 @@ class DemoDataServiceProvider extends ModuleServiceProvider
     protected string $nameLower = 'demodata';
     protected array $providers = [RouteServiceProvider::class];
     protected array $commands = [\Modules\DemoData\Console\Commands\RebuildProfessionalDemo::class];
+
+    protected function registerViews(): void
+    {
+        // This module provides CLI commands and seeders, without a web UI.
+    }
 }

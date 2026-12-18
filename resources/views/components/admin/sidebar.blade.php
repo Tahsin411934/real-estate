@@ -1,15 +1,3 @@
-@inject('adminAccess', 'Modules\AccessControl\Services\AdminAccess')
-
-@php
-    $user = auth()->user();
-    $showPlannedPages = $adminAccess->hasGlobal($user, 'access.manage');
-    $activeProject = $adminAccess->visibleProjects($user)
-        ->where('status', 'active')
-        ->orderBy('name')
-        ->orderBy('id')
-        ->first(['name', 'district']);
-@endphp
-
 <button type="button" aria-label="Close navigation" data-sidebar-overlay aria-hidden="true" tabindex="-1"
         class="fixed inset-0 z-30 hidden bg-slate-950/60 lg:!hidden"></button>
 
@@ -33,7 +21,7 @@
     <section aria-label="Active project" class="shrink-0 border-b border-white/8 px-4 py-3.5"
              data-sidebar-expanded>
         <p class="mb-1 text-[.65rem] font-bold tracking-wide text-amber-400 uppercase">Active Project</p>
-        @if ($activeProject)
+        @if ($activeProject ?? null)
             <div class="flex items-center justify-between gap-2">
                 <p class="truncate text-sm font-bold" title="{{ $activeProject->name }}">{{ $activeProject->name }}</p>
                 <span class="shrink-0 rounded-full bg-emerald-400/15 px-2 py-0.5 text-[.65rem] font-bold text-emerald-300">Active</span>
@@ -59,7 +47,7 @@
                     $items = collect($group['items'])->filter(
                         fn ($item) => isset($item['route'])
                             ? Route::has($item['route']) && Gate::allows($item['ability'])
-                            : $showPlannedPages
+                            : ($showPlannedPages ?? false)
                     );
                 @endphp
                 @if ($items->isNotEmpty())

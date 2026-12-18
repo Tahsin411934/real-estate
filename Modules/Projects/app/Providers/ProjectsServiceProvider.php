@@ -14,6 +14,15 @@ class ProjectsServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        \Illuminate\Support\Facades\View::composer('components.admin.sidebar', function ($view) {
+            $user = auth()->user();
+            $access = app(AdminAccess::class);
+            $view->with([
+                'showPlannedPages' => $user && $access->hasGlobal($user, 'access.manage'),
+                'activeProject' => $user ? $access->visibleProjects($user)->where('status', 'active')
+                    ->orderBy('name')->orderBy('id')->first(['name', 'district']) : null,
+            ]);
+        });
 
         Gate::define('view-admin-inventory', fn (User $user) => app(AdminAccess::class)->projectIds($user, 'inventory.view') !== []);
         Gate::define('view-admin-projects', fn (User $user) => app(AdminAccess::class)->projectIds($user, 'projects.view') !== []);
