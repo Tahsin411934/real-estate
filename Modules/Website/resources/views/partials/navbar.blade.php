@@ -4,7 +4,7 @@
             <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
             <span>
                 <strong class="block text-[clamp(1.65rem,2.5vw,2.15rem)] leading-none font-extrabold tracking-[-.055em]">Build<span class="text-[#ffc85c]">Self</span></strong>
-                <small class="mt-1.5 block text-[.72rem] max-[630px]:hidden">Real Estate Business Management System</small>
+                <small class="mt-1.5 block text-[.72rem] max-[630px]:hidden"> Share based Project's Account Management System</small>
             </span>
         </a>
 
