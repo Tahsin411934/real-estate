@@ -32,6 +32,7 @@ class AccessController
     }
     public function saveUser(Request $request, AccessManagement $manager, ?User $user = null)
     {
+        if (is_string($request->input('email'))) $request->merge(['email' => strtolower(trim($request->input('email')))]);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:160'],
             'email' => ['required', 'email', 'max:254', Rule::unique('users')->ignore($user?->id)],
@@ -46,6 +47,7 @@ class AccessController
         $id = $manager->change($request->user(), $user ? 'user.updated' : 'user.created', 'user', $user?->id ?? 0, function () use ($data, $user) {
             $record = $user ? User::whereKey($user->id)->lockForUpdate()->firstOrFail() : new User();
             $record->forceFill(['name' => $data['name'], 'email' => strtolower($data['email']), 'account_active' => (bool) $data['account_active']]);
+            if ($record->isDirty('email')) $record->email_verified_at = null;
             if (!empty($data['password'])) $record->password = $data['password'];
             if (!empty($data['password']) || !$record->account_active) $record->remember_token = Str::random(60);
             $record->save();
