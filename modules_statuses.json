@@ -7,5 +7,6 @@
     "Ownership":  true,
     "Dashboard":  true,
     "Website":  true,
-    "DemoData":  true
+    "DemoData":  true,
+    "Materials": true
 }

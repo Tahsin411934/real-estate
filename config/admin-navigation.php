@@ -58,12 +58,12 @@ return [
         'label' => 'Materials & Requisitions',
         'icon' => 'box',
         'items' => [
-            ['label' => 'Material Catalog'],
-            ['label' => 'Project Stock'],
-            ['label' => 'Material Requisitions'],
-            ['label' => 'Requisition Approvals'],
-            ['label' => 'Stock Receipts & Issues'],
-            ['label' => 'Stock Movement History'],
+            ['label' => 'Material Catalog', 'route' => 'admin.materials.index', 'parameters' => ['kind' => 'catalog'], 'active' => 'admin.materials.*', 'inventory_kind' => 'catalog', 'ability' => 'view-materials'],
+            ['label' => 'Project Stock', 'route' => 'admin.materials.index', 'parameters' => ['kind' => 'stock'], 'active' => 'admin.materials.*', 'inventory_kind' => 'stock', 'ability' => 'view-materials'],
+            ['label' => 'Material Requisitions', 'route' => 'admin.materials.index', 'parameters' => ['kind' => 'requisitions'], 'active' => 'admin.materials.*', 'inventory_kind' => 'requisitions', 'ability' => 'view-materials'],
+            ['label' => 'Requisition Approvals', 'route' => 'admin.materials.index', 'parameters' => ['kind' => 'approvals'], 'active' => 'admin.materials.*', 'inventory_kind' => 'approvals', 'ability' => 'approve-materials'],
+            ['label' => 'Stock Receipts & Issues', 'route' => 'admin.materials.index', 'parameters' => ['kind' => 'transactions'], 'active' => 'admin.materials.*', 'inventory_kind' => 'transactions', 'ability' => 'view-materials'],
+            ['label' => 'Stock Movement History', 'route' => 'admin.materials.index', 'parameters' => ['kind' => 'movements'], 'active' => 'admin.materials.*', 'inventory_kind' => 'movements', 'ability' => 'view-materials'],
         ],
     ],
     [

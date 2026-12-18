@@ -1,0 +1,1 @@
+{"name":"buildself/materials","type":"library","autoload":{"psr-4":{"Modules\\Materials\\":"app/"}},"autoload-dev":{"psr-4":{"Modules\\Materials\\Tests\\":"tests/"}}}

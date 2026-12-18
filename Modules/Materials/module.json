@@ -1,0 +1,1 @@
+{"name":"Materials","alias":"materials","description":"Material inventory and requisition workflow","priority":0,"providers":["Modules\\Materials\\Providers\\MaterialsServiceProvider"],"files":[]}

@@ -9,6 +9,7 @@ import '../../Modules/Members/resources/assets/js/app';
 import '../../Modules/Sales/resources/assets/js/app';
 import '../../Modules/Finance/resources/assets/js/app';
 import '../../Modules/Ownership/resources/assets/js/app';
+import '../../Modules/Materials/resources/assets/js/app';
 import '../../Modules/Website/resources/assets/js/app';
 initializeAdminShell();
 initializeDialogs();

@@ -9,7 +9,7 @@ class ModularStructureTest extends TestCase
     public function test_business_modules_keep_their_own_code_and_shared_resources_stay_generic(): void
     {
         $root = dirname(__DIR__, 2);
-        foreach (['AccessControl','Projects','Members','Sales','Finance','Ownership','Dashboard','Website','DemoData'] as $name) {
+        foreach (['AccessControl','Projects','Members','Sales','Finance','Ownership','Dashboard','Website','DemoData','Materials'] as $name) {
             $this->assertFileExists($root.'/Modules/'.$name.'/module.json');
             $this->assertFileExists($root.'/Modules/'.$name.'/composer.json');
             $this->assertFileExists($root.'/Modules/'.$name.'/app/Providers/'.$name.'ServiceProvider.php');
