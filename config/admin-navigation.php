@@ -75,18 +75,6 @@ return [
         ],
     ],
     [
-        'label' => 'Website & CMS',
-        'icon' => 'globe',
-        'items' => [
-            ['label' => 'Pages & Homepage Sections'],
-            ['label' => 'Project Listings'],
-            ['label' => 'Property Listings'],
-            ['label' => 'Media Library'],
-            ['label' => 'Contact Inbox'],
-            ['label' => 'Site Settings'],
-        ],
-    ],
-    [
         'label' => 'Reports & Exports',
         'icon' => 'chart',
         'items' => [
