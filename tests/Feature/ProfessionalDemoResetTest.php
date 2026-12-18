@@ -36,10 +36,13 @@ class ProfessionalDemoResetTest extends TestCase
         DB::table('project_images')->insert(['project_id'=>$project,'path'=>'keep-original.webp','is_cover'=>true]);
         $before=DB::table('projects')->where('id',$project)->first();
         User::factory()->create(['email'=>'old@example.test']);
+        DB::table('contact_messages')->insert(['name'=>'Old enquiry','phone'=>'01000000000','created_at'=>now(),'updated_at'=>now()]);
         $result=app(ProfessionalDemoReset::class)->run('DemoAdminPassword123');
         $this->assertEquals($before,DB::table('projects')->where('id',$project)->first());
         $this->assertDatabaseHas('project_images',['path'=>'keep-original.webp']);
         $this->assertDatabaseMissing('users',['email'=>'old@example.test']);
+        $this->assertDatabaseMissing('contact_messages',['name'=>'Old enquiry']);
+        $this->assertDatabaseCount('contact_messages',1);
         $this->assertTrue(Hash::check('DemoAdminPassword123',User::where('email','superadmin@gmail.com')->first()->password));
         $this->assertSame(12,$result['flats']);$this->assertSame(4,$result['members']);$this->assertSame(2,$result['agreements']);
         foreach(DB::table('properties')->where('type','flat')->get() as $flat) $this->assertSame(PropertyPricing::total((string)$flat->area_sqft,(string)$flat->price_per_sqft),number_format((float)$flat->asking_price,2,'.',''));
