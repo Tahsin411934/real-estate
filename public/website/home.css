@@ -484,3 +484,8 @@ html:has(.hero-video-dialog[open]) { overflow: hidden; }
 .project-detail-steps ol { list-style: decimal; padding-left: 20px; font-size: 13px; color: var(--site-muted); line-height: 1.8; }
 @media (max-width: 900px) { .project-detail-layout { grid-template-columns: 1fr; } .project-detail-sidebar { position: static; } }
 @media (max-width: 767px) { .project-detail-page { padding-block: 20px 36px; } .project-detail-header { align-items: flex-start; flex-direction: column; gap: 12px; } .project-detail-header h1 { font-size: 28px; } .project-detail-code strong { display: inline; margin-left: 8px; } .project-detail-cover img { aspect-ratio: 16 / 10; border-radius: 12px; } .project-detail-panel, .project-detail-enquiry { padding: 20px 16px; } .project-detail-panel h2 { font-size: 21px; } .project-detail-considerations, .project-detail-gallery { grid-template-columns: 1fr; } .project-detail-panel > p:not(.about-eyebrow) { font-size: 14px; } }
+
+.project-detail-rate { display: grid; gap: 8px; padding: 18px; margin-top: 20px; border: 1px solid #e8dfc7; border-radius: 8px; background: #fffaf0; }
+.project-detail-rate strong { font-size: 13px; font-weight: 600; color: #825b14; }
+.project-detail-rate > span { font-size: 20px; font-weight: 700; color: #102b50; }
+.project-detail-rate p { font-size: 12px; line-height: 1.7; color: #59677c; }

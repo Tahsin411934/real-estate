@@ -82,6 +82,8 @@ class PublicProjectsController
             'projects.id', 'projects.status', 'projects.address', 'projects.name', 'projects.slug', 'projects.district', 'projects.description',
             'projects.featured_rank', 'cover.id as cover_id', 'cover.alt_text as cover_alt',
         ])->selectSub(DB::table('properties')->selectRaw('COUNT(*)')->whereColumn('project_id', 'projects.id')->where('type', 'flat'), 'unit_count')
+            ->selectSub(DB::table('properties')->selectRaw('MIN(price_per_sqft)')->whereColumn('project_id', 'projects.id')->where('type', 'flat'), 'min_sqft_rate')
+            ->selectSub(DB::table('properties')->selectRaw('MAX(price_per_sqft)')->whereColumn('project_id', 'projects.id')->where('type', 'flat'), 'max_sqft_rate')
             ->selectSub(DB::table('building_floors')->selectRaw('COUNT(*)')->whereColumn('project_id', 'projects.id')->where('level', '>', 0), 'floor_count')
             ->selectSub(DB::table('properties')->selectRaw('MIN(bedrooms)')->whereColumn('project_id', 'projects.id')->where('type', 'flat'), 'min_beds')
             ->selectSub(DB::table('properties')->selectRaw('MAX(bedrooms)')->whereColumn('project_id', 'projects.id')->where('type', 'flat'), 'max_beds')

@@ -15,6 +15,22 @@ class PropertyInventoryTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_flat_rate_overrides_client_total_and_recalculates_on_area_edit(): void
+    {
+        $this->authorizeInventory();
+        $project = $this->project('RATE');
+        $building = DB::table('buildings')->insertGetId(['project_id'=>$project,'code'=>'RATE-A','name'=>'Rate Building']);
+        $floor = DB::table('building_floors')->insertGetId(['project_id'=>$project,'building_id'=>$building,'level'=>1,'label'=>'First floor']);
+        $fields = ['project_id'=>$project,'building_floor_id'=>$floor,'code'=>'RATE-101','type'=>'flat','area_sqft'=>'1450','price_per_sqft'=>'6500','asking_price'=>'1'];
+        $id = $this->postJson('/admin/inventory/properties',$fields)->assertOk()->json('id');
+        $this->assertDatabaseHas('properties',['id'=>$id,'asking_price'=>'9425000.00','price_per_sqft'=>'6500.00']);
+        $record = $this->getJson('/admin/inventory/properties/'.$id.'/edit')->assertOk()->json();
+        unset($fields['price_per_sqft']);
+        $fields['area_sqft'] = '1500'; $fields['version'] = $record['version'];
+        $this->patchJson('/admin/inventory/properties/'.$id,$fields)->assertOk();
+        $this->assertDatabaseHas('properties',['id'=>$id,'asking_price'=>'9750000.00']);
+    }
+
     private function authorizeInventory(?array $ids = null): void
     {
         $this->actingAs(User::factory()->create());

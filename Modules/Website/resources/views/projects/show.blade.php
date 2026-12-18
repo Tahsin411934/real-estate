@@ -36,6 +36,13 @@
                     <h2 id="project-specifications">Project specifications</h2>
                     <p>Figures from the current project inventory.</p>
                     @include('website::projects.metrics')
+                    @if ($project->min_sqft_rate !== null)
+                        <div class="project-detail-rate">
+                            <strong>{{ !empty($details['concept']) ? 'Illustrative demo rate' : 'Base asking rate' }}</strong>
+                            <span>BDT {{ number_format($project->min_sqft_rate, 0) }}@if ($project->max_sqft_rate != $project->min_sqft_rate)–{{ number_format($project->max_sqft_rate, 0) }}@endif / sq ft</span>
+                            <p>Flat base price = area × rate per sq ft. Parking, registration and other charges are excluded. Confirm final pricing with BuildSelf.</p>
+                        </div>
+                    @endif
                 </section>
                 @if (!empty($details['highlights']))
                     <section class="project-detail-panel" aria-labelledby="project-highlights">
