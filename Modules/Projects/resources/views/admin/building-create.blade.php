@@ -45,12 +45,13 @@
                     <table class="w-full text-left text-sm">
                         <caption class="sr-only">Unit templates for each floor</caption>
                         <thead class="bg-slate-50 text-slate-600"><tr>
-                            @foreach (['Suffix', 'Area (sq ft)', 'Bedrooms', 'Bathrooms', 'Price (BDT)', 'Land shares', ''] as $label)<th class="px-2 py-3 font-semibold">{{ $label }}</th>@endforeach
+                            @foreach (['Suffix', 'Area (sq ft)', 'Bedrooms', 'Bathrooms', 'Rate / sq ft (BDT)', 'Base price (BDT)', 'Land shares', ''] as $label)<th class="px-2 py-3 font-semibold">{{ $label }}</th>@endforeach
                         </tr></thead>
                         <tbody data-unit-templates></tbody>
                     </table>
                 </div>
                 <p class="mt-3 text-xs text-slate-600">Land shares are optional share quantities per flat, not square feet or a percentage. Set the project total in Land Share Registry. Member allocation is recorded after the agreement.</p>
+                <p class="mt-2 text-xs text-slate-600">For flats with a rate, base price is calculated as area × rate per sq ft. The server verifies the total. Parking, registration and other charges are not included.</p>
                 <div class="mt-4 flex flex-wrap gap-3">
                     <x-secondary-button data-add-template>Add unit template</x-secondary-button>
                     <x-primary-button type="button" data-generate-building>{{ isset($initial) ? 'Add generated floors' : 'Generate preview' }}</x-primary-button>

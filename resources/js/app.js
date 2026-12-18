@@ -1,4 +1,5 @@
 import './bootstrap';
+import { initializePropertyPricing } from './property-pricing';
 import { initializeHeroVideo } from './hero-video';
 import { initializeContactForm } from './contact-form';
 import $ from 'jquery';
@@ -18,6 +19,7 @@ import { initializeOwnershipEditor } from './admin/ownership-editor';
 import { createInitialLoader } from './admin/initial-loader';
 
 initializeAdminShell();
+initializePropertyPricing();
 initializeHeroVideo();
 initializeContactForm();
 initializeDialogs();

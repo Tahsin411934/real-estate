@@ -50,7 +50,7 @@ class InventoryController
                 'id' => $floor->id, 'level' => $floor->level, 'label' => $floor->label,
                 'units' => $state['units']->where('building_floor_id', $floor->id)->map(fn ($unit) => [
                     'id' => $unit->id, 'code' => $unit->code, 'area_sqft' => $unit->area_sqft,
-                    'bedrooms' => $unit->bedrooms, 'bathrooms' => $unit->bathrooms, 'asking_price' => $unit->asking_price,
+                    'bedrooms' => $unit->bedrooms, 'bathrooms' => $unit->bathrooms, 'asking_price' => $unit->asking_price, 'price_per_sqft' => $unit->price_per_sqft,
                     'land_share_quantity' => $unit->land_share_quantity,
                     'land_share_locked' => in_array($unit->id, $allocatedPropertyIds, true),
                 ])->values(),
@@ -90,7 +90,8 @@ class InventoryController
             'floors.*.level' => ['required', 'integer', 'between:-20,200', 'distinct'],
             'floors.*.label' => ['required', 'string', 'max:80'],
             'floors.*.units' => ['present', 'array', 'list', 'min:'.($record === null ? 1 : 0), 'max:'.($record === null ? 12 : 100)],
-            'floors.*.units.*' => ['required', 'array:id,code,area_sqft,bedrooms,bathrooms,asking_price,land_share_quantity'],
+            'floors.*.units.*' => ['required', 'array:id,code,area_sqft,bedrooms,bathrooms,asking_price,price_per_sqft,land_share_quantity'],
+            'floors.*.units.*.price_per_sqft' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99', 'decimal:0,2'],
             'floors.*.units.*.id' => [$record === null ? 'prohibited' : 'nullable', 'integer', 'min:1', 'distinct'],
             'floors.*.units.*.code' => ['required', 'string', 'max:40', 'distinct'],
             'floors.*.units.*.area_sqft' => ['required', 'numeric', 'min:0.01', 'max:9999999999.99'],
@@ -140,8 +141,11 @@ class InventoryController
                         $floorId = DB::table('building_floors')->insertGetId($floorFields + ['created_at' => $now]);
                     }
                     foreach ($floor['units'] as $unit) {
+                        $unit = \App\Support\PropertyPricing::apply($unit);
                         if (isset($unit['id'])) {
                             $original = $state['units']->firstWhere('id', $unit['id']);
+                            if (!array_key_exists('price_per_sqft', $unit)) $unit['price_per_sqft'] = $original->price_per_sqft;
+                            $unit = \App\Support\PropertyPricing::apply($unit);
                             if (array_key_exists('land_share_quantity', $unit)
                                 && DB::table('land_share_allocations as allocation')->join('property_sales as sale', 'sale.id', '=', 'allocation.sale_id')
                                     ->where('sale.property_id', $original->id)->exists()) {
@@ -288,6 +292,7 @@ class InventoryController
         $data = $request->validate($this->rules($kind, $request, $id));
         abort_unless($this->canManage($request, (int) $data['project_id']), 403);
         $fields = array_intersect_key($data, array_flip($definition['fields']));
+        if ($kind === 'properties') $fields = \App\Support\PropertyPricing::apply($fields);
         if ($kind === 'properties' && $fields['type'] === 'land') {
             $fields['building_floor_id'] = $fields['bedrooms'] = $fields['bathrooms'] = null;
         }
@@ -307,6 +312,8 @@ class InventoryController
                     }
                     if ($kind === 'properties') {
                         abort_if($row->type !== $fields['type'], 422, 'The property type cannot be changed.');
+                        if (!array_key_exists('price_per_sqft', $fields)) $fields['price_per_sqft'] = $row->price_per_sqft;
+                        $fields = \App\Support\PropertyPricing::apply($fields);
                     }
                     $query->where('id', $id)->update($fields + ['updated_at' => now()]);
                 } else {
@@ -352,6 +359,7 @@ class InventoryController
                 'level' => ['required', 'integer', 'between:-20,200'], 'label' => ['required', 'string', 'max:80'],
             ],
             'properties' => [
+                'price_per_sqft' => ['nullable', 'numeric', 'min:0', 'max:9999999999.99', 'decimal:0,2'],
                 'code' => ['required', 'string', 'max:40'], 'type' => ['required', Rule::in(['land', 'flat'])],
                 'building_floor_id' => ['required_if:type,flat', 'nullable', 'integer', Rule::exists('building_floors', 'id')->where('project_id', $request->integer('project_id'))],
                 'area_sqft' => ['required', 'numeric', 'min:0.01', 'max:9999999999.99'],

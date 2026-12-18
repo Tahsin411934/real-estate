@@ -24,6 +24,8 @@
             ['label' => 'Building', 'data' => 'building_name', 'name' => 'building.name', 'defaultContent' => '—'],
             ['label' => 'Floor', 'data' => 'floor_label', 'name' => 'floor.label', 'defaultContent' => '—'],
             ['label' => 'Area (sq ft)', 'data' => 'area_sqft', 'name' => 'stock.area_sqft'],
+            ['label'=>'Rate / sq ft (BDT)', 'data'=>'price_per_sqft', 'name'=>'stock.price_per_sqft', 'defaultContent'=>'Not set'],
+            ['label'=>'Base price (BDT)', 'data'=>'asking_price', 'name'=>'stock.asking_price', 'defaultContent'=>'Not set'],
             ['label' => 'Beds', 'data' => 'bedrooms', 'name' => 'stock.bedrooms', 'defaultContent' => '—'],
             ['label' => 'Status', 'data' => 'status', 'name' => 'stock.status'],
         ],
@@ -87,14 +89,14 @@
                         @foreach (match ($kind) {
                             'buildings' => [['code', 'Building code', 'text', 32], ['name', 'Building name', 'text', 160]],
                             'floors' => [['level', 'Floor level (ground = 0)', 'number', null], ['label', 'Floor label', 'text', 80]],
-                            default => [['code', 'Property code', 'text', 40], ['area_sqft', 'Area (sq ft)', 'number', null], ['bedrooms', 'Bedrooms', 'number', null], ['bathrooms', 'Bathrooms', 'number', null], ['asking_price', 'Asking price (BDT)', 'number', null]],
+                            default => [['code', 'Property code', 'text', 40], ['area_sqft', 'Area (sq ft)', 'number', null], ['bedrooms', 'Bedrooms', 'number', null], ['bathrooms', 'Bathrooms', 'number', null], ['price_per_sqft', 'Rate / sq ft (BDT)', 'number', null], ['asking_price', 'Base asking price (BDT)', 'number', null]],
                         } as [$field, $label, $type, $max])
                             <div class="grid gap-1" @if (in_array($field, ['bedrooms', 'bathrooms'])) data-flat-field @endif>
                                 <label for="inventory-{{ $field }}" class="text-sm font-semibold">{{ $label }}</label>
                                 <input id="inventory-{{ $field }}" name="{{ $field }}" type="{{ $type }}" class="project-form-input"
                                        @if ($max) maxlength="{{ $max }}" @endif
-                                       @if (!in_array($field, ['bedrooms', 'bathrooms', 'asking_price'])) required @endif
-                                       @if ($type === 'number') step="{{ in_array($field, ['area_sqft', 'asking_price']) ? '0.01' : '1' }}" min="{{ $field === 'level' ? '-20' : ($field === 'area_sqft' ? '0.01' : '0') }}" @endif>
+                                       @if (!in_array($field, ['bedrooms', 'bathrooms', 'asking_price', 'price_per_sqft'])) required @endif
+                                       @if ($type === 'number') step="{{ in_array($field, ['area_sqft', 'asking_price', 'price_per_sqft']) ? '0.01' : '1' }}" min="{{ $field === 'level' ? '-20' : ($field === 'area_sqft' ? '0.01' : '0') }}" @endif>
                             </div>
                         @endforeach
                     </fieldset>

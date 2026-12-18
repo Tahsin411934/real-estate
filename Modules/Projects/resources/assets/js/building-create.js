@@ -15,7 +15,8 @@ export function initializeBuildingCreate() {
         ['area_sqft', 'Area (sq ft)', 'number', '0.01'],
         ['bedrooms', 'Bedrooms', 'number', '1'],
         ['bathrooms', 'Bathrooms', 'number', '1'],
-        ['asking_price', 'Price (BDT)', 'number', '0.01'],
+        ['price_per_sqft', 'Rate / sq ft (BDT)', 'number', '0.01'],
+        ['asking_price', 'Base price (BDT)', 'number', '0.01'],
         ['land_share_quantity', 'Land shares', 'number', '0.0001'],
     ];
     let floors = [];
@@ -47,7 +48,7 @@ export function initializeBuildingCreate() {
     function addTemplate() {
         if (templates.children().length >= 12) return;
         const row = $('<tr>');
-        const defaults = [String.fromCharCode(65 + templates.children().length), '', 3, 2, '', ''];
+        const defaults = [String.fromCharCode(65 + templates.children().length), '', 3, 2, '', '', ''];
         fields.forEach(([field, label, type, step, max], index) => {
             row.append($('<td>').addClass('p-2').append(input(field, label, type, step, max, defaults[index], true)));
         });
@@ -216,7 +217,7 @@ export function initializeBuildingCreate() {
         while (codes.has(prefix + suffix)) suffix++;
         floor.units.push({
             code: prefix + suffix,
-            area_sqft: '', bedrooms: 3, bathrooms: 2, asking_price: null, land_share_quantity: null,
+            area_sqft: '', bedrooms: 3, bathrooms: 2, price_per_sqft: null, asking_price: null, land_share_quantity: null,
         });
         renderPreview();
     });
