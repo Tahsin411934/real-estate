@@ -4,13 +4,17 @@
 @import '@fortawesome/fontawesome-free/css/solid.css';
 @import 'select2/dist/css/select2.css' layer(components);
 
+@import '../../Modules/Sales/resources/assets/css/app.css';
+@import '../../Modules/AccessControl/resources/assets/css/app.css';
+@import '../../Modules/Dashboard/resources/assets/css/app.css';
+@import '../../Modules/Website/resources/assets/css/app.css';
 @plugin '@tailwindcss/forms';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
-@source '../../Modules/Website/resources/views';
-@source '../../Modules/Projects/resources/views';
+@source '../../Modules';
+
 
 @theme {
     --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
@@ -29,50 +33,27 @@
     font-family: 'Plus Jakarta Sans Sidebar', ui-sans-serif, system-ui, sans-serif;
 }
 
-@layer base {
-    .buildself-site :focus-visible { @apply outline-2 outline-offset-4 outline-[#b67e25]; }
-}
+
 
 @layer components {
-    .booking-select .select2-container {
-        @apply w-full min-w-0 max-w-full;
-    }
-
-    .booking-select .select2-container .select2-selection--single {
-        @apply flex h-11 min-w-0 items-center rounded-lg border-slate-300 bg-white;
-    }
-
-    .booking-select .select2-container .select2-selection__rendered {
-        @apply block min-w-0 w-full truncate pl-3 pr-8 text-sm text-slate-900;
-    }
-
-    .booking-select .select2-container .select2-selection__arrow {
-        @apply top-2 right-2;
-    }
 
     .row-action-btn {
         @apply inline-flex size-9 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current;
     }
 
-    .project-form-input {
+    .admin-form-input {
         @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 aria-invalid:border-red-600;
     }
 
-    .site-button {
-        @apply inline-flex min-h-11 items-center justify-center gap-2.5 rounded-[10px] border-[1.5px] border-transparent px-5 py-2 text-[.94rem] font-bold whitespace-nowrap;
-    }
+
 
     .btn-primary {
         @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2.5 rounded-[10px] bg-linear-to-br from-[#eaaa35] to-[#ffd478] px-5 py-2 text-[.94rem] font-bold whitespace-nowrap text-[#101a2a] hover:from-[#ffcb62] hover:to-[#ffcb62] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#b67e25] disabled:cursor-not-allowed disabled:opacity-50;
     }
 
-    .site-button-outline {
-        @apply border-[#e9f0ff] bg-[#142f5654] hover:bg-[#244671];
-    }
 
-    .sign-in-input {
-        @apply min-h-[49px] w-full rounded-[10px] border border-[#cbd4e0] bg-[#fbfcff] px-3.5 py-2.5 text-base font-normal text-[#142238] aria-invalid:border-[#b72b35];
-    }
+
+
 }
 
 .admin-drawer::backdrop,
@@ -171,19 +152,3 @@ html:has(dialog[data-dialog][open]) {
 .admin-data-table .dt-container .dt-paging button.dt-paging-button.disabled {
     @apply cursor-not-allowed opacity-55 shadow-none;
 }
-
-.admin-data-table td.inquiry-message { min-width: 240px; max-width: 480px; white-space: pre-wrap; overflow-wrap: anywhere; }
-
-.dashboard-meter { appearance: none; border: 0; border-radius: 4px; background: #e2e8f0; }
-.dashboard-meter::-webkit-meter-bar { border: 0; border-radius: 4px; background: #e2e8f0; height: 8px; }
-.dashboard-meter::-webkit-meter-optimum-value { background: #102b50; border-radius: 4px; }
-.dashboard-meter::-moz-meter-bar { background: #102b50; border-radius: 4px; }
-.dashboard-stat:focus-visible { outline: 3px solid #d99a17; outline-offset: 3px; }
-
-.access-form label:not(.access-choice) { display: block; font-size: 14px; font-weight: 600; color: #102b50; }
-.access-form input:not([type=checkbox]):not([type=hidden]), .access-form select { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: white; font-size: 14px; font-weight: 400; }
-.access-choice { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px; border-radius: 6px; font-size: 14px; cursor: pointer; }
-.access-choice:hover { background: #f8fafc; }
-.access-choice input { margin-top: 3px; flex-shrink: 0; }
-.access-form :focus-visible { outline: 2px solid #b67e25; outline-offset: 3px; }
-.access-form input:disabled { opacity: .4; cursor: not-allowed; }

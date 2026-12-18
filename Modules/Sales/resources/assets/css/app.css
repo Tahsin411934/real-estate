@@ -1,0 +1,23 @@
+@layer components {
+    .booking-select .select2-container {
+        @apply w-full min-w-0 max-w-full;
+    }
+    .booking-select .select2-container .select2-selection--single {
+        @apply flex h-11 min-w-0 items-center rounded-lg border-slate-300 bg-white;
+    }
+    .booking-select .select2-container .select2-selection__rendered {
+        @apply block min-w-0 w-full truncate pl-3 pr-8 text-sm text-slate-900;
+    }
+    .booking-select .select2-container .select2-selection__arrow {
+        @apply top-2 right-2;
+    }
+}
+
+@layer components {
+.booking-select .select2-container .select2-selection--single {
+        @apply flex h-11 min-w-0 items-center rounded-lg border-slate-300 bg-white;
+    }
+.booking-select .select2-container .select2-selection__arrow {
+        @apply top-2 right-2;
+    }
+}

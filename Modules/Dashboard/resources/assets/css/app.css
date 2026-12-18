@@ -1,0 +1,5 @@
+.dashboard-meter { appearance: none; border: 0; border-radius: 4px; background: #e2e8f0; }
+.dashboard-meter::-webkit-meter-bar { border: 0; border-radius: 4px; background: #e2e8f0; height: 8px; }
+.dashboard-meter::-webkit-meter-optimum-value { background: #102b50; border-radius: 4px; }
+.dashboard-meter::-moz-meter-bar { background: #102b50; border-radius: 4px; }
+.dashboard-stat:focus-visible { outline: 3px solid #d99a17; outline-offset: 3px; }

@@ -1,0 +1,31 @@
+.sign-in-hero {
+    background: #142e54 url('/website/apartments-at-dusk.png') 72% center / cover no-repeat;
+}
+
+.sign-in-hero::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    content: "";
+    background: linear-gradient(90deg, #10294dfc 0%, #102b52ed 28%, #16375fa6 51%, #10294d0d 88%),
+        linear-gradient(0deg, #10294d8c, transparent 40%);
+}
+
+.sign-in-hero::after {
+    position: absolute;
+    z-index: -1;
+    left: -17%;
+    bottom: -70px;
+    width: 68%;
+    height: 153px;
+    transform: rotate(14deg);
+    border-top: 10px solid #f0bf64;
+    border-radius: 72% 92% 0 0 / 38% 52% 0 0;
+    background: #10294d;
+    content: "";
+}
+
+@media (max-width: 640px) {
+    .sign-in-hero { background-position: 70% center; }
+    .sign-in-hero::after { display: none; }
+}

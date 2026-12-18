@@ -37,7 +37,7 @@ export function initializeBuildingCreate() {
 
     function input(field, label, type, step, max, value, template = false) {
         const element = $('<input>', { type, value, 'aria-label': label })
-            .attr('data-unit-field', field).addClass('project-form-input min-w-24');
+            .attr('data-unit-field', field).addClass('admin-form-input min-w-24');
         if (max) element.attr('maxlength', max);
         if (step) element.attr({ step, min: field === 'area_sqft' ? '0.01' : field === 'land_share_quantity' ? '0.0001' : '0' });
         if (['code', 'area_sqft'].includes(field) && !(initial && template)) element.prop('required', true);
@@ -108,7 +108,7 @@ export function initializeBuildingCreate() {
             const group = $('<div>').attr('data-preview-floor', index);
             const label = $('<label>').addClass('mb-3 grid max-w-sm gap-1 text-sm font-semibold').text('Floor label · level ' + floor.level);
             label.append($('<input>', { value: floor.label, maxlength: 80, required: true })
-                .attr('data-floor-label', '').addClass('project-form-input'));
+                .attr('data-floor-label', '').addClass('admin-form-input'));
             const table = $('<table>').addClass('w-full text-left text-sm');
             const heading = $('<tr>');
             fields.forEach(([, title]) => heading.append($('<th>').addClass('p-2 font-semibold').text(title)));

@@ -1,0 +1,17 @@
+{
+    "name":  "buildself/members",
+    "description":  "Members module for BuildSelf",
+    "type":  "library",
+    "autoload":  {
+                     "psr-4":  {
+                                   "Modules\\Members\\":  "app/",
+                                   "Modules\\Members\\Database\\Seeders\\":  "database/seeders/",
+                                   "Modules\\Members\\Database\\Factories\\":  "database/factories/"
+                               }
+                 },
+    "autoload-dev":  {
+                         "psr-4":  {
+                                       "Modules\\Members\\Tests\\":  "tests/"
+                                   }
+                     }
+}

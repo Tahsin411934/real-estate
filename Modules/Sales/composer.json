@@ -1,0 +1,17 @@
+{
+    "name":  "buildself/sales",
+    "description":  "Sales module for BuildSelf",
+    "type":  "library",
+    "autoload":  {
+                     "psr-4":  {
+                                   "Modules\\Sales\\":  "app/",
+                                   "Modules\\Sales\\Database\\Seeders\\":  "database/seeders/",
+                                   "Modules\\Sales\\Database\\Factories\\":  "database/factories/"
+                               }
+                 },
+    "autoload-dev":  {
+                         "psr-4":  {
+                                       "Modules\\Sales\\Tests\\":  "tests/"
+                                   }
+                     }
+}

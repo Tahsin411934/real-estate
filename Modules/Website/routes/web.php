@@ -1,4 +1,5 @@
 <?php
+use Modules\Website\Http\Controllers\ContactMessageController;
 
 use Illuminate\Support\Facades\Route;
 use Modules\Website\Http\Controllers\PublicProjectsController;
@@ -15,3 +16,6 @@ Route::get('/projects/{slug}/images/{image}', [PublicProjectsController::class, 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::resource('websites', WebsiteController::class)->names('website');
 });
+
+Route::post('/contact', [ContactMessageController::class, 'store'])
+    ->middleware('throttle:5,1')->name('website.contact.store');

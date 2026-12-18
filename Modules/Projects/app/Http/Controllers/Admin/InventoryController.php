@@ -2,7 +2,7 @@
 
 namespace Modules\Projects\Http\Controllers\Admin;
 
-use App\Support\AdminAccess;
+use Modules\AccessControl\Services\AdminAccess;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -141,18 +141,18 @@ class InventoryController
                         $floorId = DB::table('building_floors')->insertGetId($floorFields + ['created_at' => $now]);
                     }
                     foreach ($floor['units'] as $unit) {
-                        $unit = \App\Support\PropertyPricing::apply($unit);
+                        $unit = \Modules\Projects\Services\PropertyPricing::apply($unit);
                         if (isset($unit['id'])) {
                             $original = $state['units']->firstWhere('id', $unit['id']);
                             if (!array_key_exists('price_per_sqft', $unit)) $unit['price_per_sqft'] = $original->price_per_sqft;
-                            $unit = \App\Support\PropertyPricing::apply($unit);
+                            $unit = \Modules\Projects\Services\PropertyPricing::apply($unit);
                             if (array_key_exists('land_share_quantity', $unit)
                                 && DB::table('land_share_allocations as allocation')->join('property_sales as sale', 'sale.id', '=', 'allocation.sale_id')
                                     ->where('sale.property_id', $original->id)->exists()) {
                                 $before = $original->land_share_quantity;
                                 $after = $unit['land_share_quantity'];
                                 abort_unless(($before === null && $after === null) || ($before !== null && $after !== null
-                                    && \App\Support\PropertyOwnership::units((string) $before) === \App\Support\PropertyOwnership::units((string) $after)), 422,
+                                    && \Modules\Ownership\Services\PropertyOwnership::units((string) $before) === \Modules\Ownership\Services\PropertyOwnership::units((string) $after)), 422,
                                     'A flat with an allocated land share must retain its configured share quantity. Update the registry record separately.');
                             }
                             abort_unless((int) $original->building_floor_id === (int) $floorId, 422, 'Existing units must remain on their original floor.');
@@ -292,7 +292,7 @@ class InventoryController
         $data = $request->validate($this->rules($kind, $request, $id));
         abort_unless($this->canManage($request, (int) $data['project_id']), 403);
         $fields = array_intersect_key($data, array_flip($definition['fields']));
-        if ($kind === 'properties') $fields = \App\Support\PropertyPricing::apply($fields);
+        if ($kind === 'properties') $fields = \Modules\Projects\Services\PropertyPricing::apply($fields);
         if ($kind === 'properties' && $fields['type'] === 'land') {
             $fields['building_floor_id'] = $fields['bedrooms'] = $fields['bathrooms'] = null;
         }
@@ -313,7 +313,7 @@ class InventoryController
                     if ($kind === 'properties') {
                         abort_if($row->type !== $fields['type'], 422, 'The property type cannot be changed.');
                         if (!array_key_exists('price_per_sqft', $fields)) $fields['price_per_sqft'] = $row->price_per_sqft;
-                        $fields = \App\Support\PropertyPricing::apply($fields);
+                        $fields = \Modules\Projects\Services\PropertyPricing::apply($fields);
                     }
                     $query->where('id', $id)->update($fields + ['updated_at' => now()]);
                 } else {

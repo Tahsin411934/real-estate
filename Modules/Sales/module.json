@@ -1,0 +1,12 @@
+{
+    "name":  "Sales",
+    "files":  [
+
+              ],
+    "alias":  "sales",
+    "priority":  0,
+    "description":  "Sales domain",
+    "providers":  [
+                      "Modules\\Sales\\Providers\\SalesServiceProvider"
+                  ]
+}

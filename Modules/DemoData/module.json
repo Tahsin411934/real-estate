@@ -1,0 +1,12 @@
+{
+    "name":  "DemoData",
+    "files":  [
+
+              ],
+    "alias":  "demodata",
+    "priority":  0,
+    "description":  "DemoData domain",
+    "providers":  [
+                      "Modules\\DemoData\\Providers\\DemoDataServiceProvider"
+                  ]
+}

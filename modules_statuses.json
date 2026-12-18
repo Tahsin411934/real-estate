@@ -1,4 +1,11 @@
 {
-    "Projects": true,
-    "Website": true
+    "AccessControl":  true,
+    "Projects":  true,
+    "Members":  true,
+    "Sales":  true,
+    "Finance":  true,
+    "Ownership":  true,
+    "Dashboard":  true,
+    "Website":  true,
+    "DemoData":  true
 }

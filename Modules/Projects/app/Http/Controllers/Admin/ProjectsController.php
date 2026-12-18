@@ -2,7 +2,7 @@
 
 namespace Modules\Projects\Http\Controllers\Admin;
 
-use App\Support\AdminAccess;
+use Modules\AccessControl\Services\AdminAccess;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

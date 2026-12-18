@@ -33,7 +33,7 @@
     if ($definition['fields']) {
         $columns[] = ['label' => 'Actions', 'data' => 'actions', 'className' => 'no-export whitespace-nowrap', 'width' => '90px', 'defaultContent' => '', 'orderable' => false, 'searchable' => false];
     }
-    $manageIds = app(\App\Support\AdminAccess::class)->projectIds(auth()->user(), 'inventory.manage');
+    $manageIds = app(\Modules\AccessControl\Services\AdminAccess::class)->projectIds(auth()->user(), 'inventory.manage');
     $editableProjects = $manageIds === null ? $projects : $projects->whereIn('id', $manageIds);
 @endphp
 <x-admin.layout :title="$definition['title']" loading-table="inventory-table">
@@ -59,7 +59,7 @@
                     <fieldset class="grid gap-4">
                         <div class="grid gap-1">
                             <label for="inventory-project" class="text-sm font-semibold">Project</label>
-                            <select id="inventory-project" name="project_id" required class="project-form-input">
+                            <select id="inventory-project" name="project_id" required class="admin-form-input">
                                 <option value="">Choose project</option>
                                 @foreach ($editableProjects as $project)
                                     <option value="{{ $project->id }}">{{ $project->name }}</option>
@@ -69,7 +69,7 @@
                         @if ($kind === 'floors' || $kind === 'properties')
                             <div data-building-field class="grid gap-1">
                                 <label for="inventory-building" class="text-sm font-semibold">Building</label>
-                                <select id="inventory-building" @if ($kind === 'floors') name="building_id" required @endif class="project-form-input">
+                                <select id="inventory-building" @if ($kind === 'floors') name="building_id" required @endif class="admin-form-input">
                                     <option value="">Choose building</option>
                                 </select>
                             </div>
@@ -77,13 +77,13 @@
                         @if ($kind === 'properties')
                             <div class="grid gap-1">
                                 <label for="inventory-type" class="text-sm font-semibold">Property type</label>
-                                <select id="inventory-type" name="type" class="project-form-input" required>
+                                <select id="inventory-type" name="type" class="admin-form-input" required>
                                     <option value="flat">Flat</option><option value="land">Land / Plot</option>
                                 </select>
                             </div>
                             <div data-floor-field class="grid gap-1">
                                 <label for="inventory-floor" class="text-sm font-semibold">Floor</label>
-                                <select id="inventory-floor" name="building_floor_id" class="project-form-input"><option value="">Choose floor</option></select>
+                                <select id="inventory-floor" name="building_floor_id" class="admin-form-input"><option value="">Choose floor</option></select>
                             </div>
                         @endif
                         @foreach (match ($kind) {
@@ -93,7 +93,7 @@
                         } as [$field, $label, $type, $max])
                             <div class="grid gap-1" @if (in_array($field, ['bedrooms', 'bathrooms'])) data-flat-field @endif>
                                 <label for="inventory-{{ $field }}" class="text-sm font-semibold">{{ $label }}</label>
-                                <input id="inventory-{{ $field }}" name="{{ $field }}" type="{{ $type }}" class="project-form-input"
+                                <input id="inventory-{{ $field }}" name="{{ $field }}" type="{{ $type }}" class="admin-form-input"
                                        @if ($max) maxlength="{{ $max }}" @endif
                                        @if (!in_array($field, ['bedrooms', 'bathrooms', 'asking_price', 'price_per_sqft'])) required @endif
                                        @if ($type === 'number') step="{{ in_array($field, ['area_sqft', 'asking_price', 'price_per_sqft']) ? '0.01' : '1' }}" min="{{ $field === 'level' ? '-20' : ($field === 'area_sqft' ? '0.01' : '0') }}" @endif>

@@ -1,0 +1,12 @@
+{
+    "name":  "Finance",
+    "files":  [
+
+              ],
+    "alias":  "finance",
+    "priority":  0,
+    "description":  "Finance domain",
+    "providers":  [
+                      "Modules\\Finance\\Providers\\FinanceServiceProvider"
+                  ]
+}

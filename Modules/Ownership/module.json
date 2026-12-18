@@ -1,0 +1,12 @@
+{
+    "name":  "Ownership",
+    "files":  [
+
+              ],
+    "alias":  "ownership",
+    "priority":  0,
+    "description":  "Ownership domain",
+    "providers":  [
+                      "Modules\\Ownership\\Providers\\OwnershipServiceProvider"
+                  ]
+}

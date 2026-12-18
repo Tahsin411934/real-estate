@@ -1,0 +1,12 @@
+{
+    "name":  "Members",
+    "files":  [
+
+              ],
+    "alias":  "members",
+    "priority":  0,
+    "description":  "Members domain",
+    "providers":  [
+                      "Modules\\Members\\Providers\\MembersServiceProvider"
+                  ]
+}

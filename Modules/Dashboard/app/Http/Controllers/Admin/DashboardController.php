@@ -1,0 +1,31 @@
+<?php
+
+namespace Modules\Dashboard\Http\Controllers\Admin;
+
+use Modules\AccessControl\Services\AdminAccess;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\View\View;
+
+class DashboardController
+{
+    public function __invoke(Request $request, AdminAccess $access): View
+    {
+        $projects = $access->visibleProjects($request->user());
+        $bookingIds = $access->projectIds($request->user(), 'bookings.view');
+        $bookings = DB::table('property_bookings');
+        if ($bookingIds !== null) $bookings->whereIn('project_id', $bookingIds);
+
+        return view('dashboard::index', [
+            'projectCount' => (clone $projects)->count(),
+            'projectStatuses' => (clone $projects)->select('status')->selectRaw('COUNT(*) as total')->groupBy('status')->pluck('total', 'status'),
+            'recentProjects' => (clone $projects)->orderByDesc('id')->limit(5)->get(['id', 'name', 'district', 'status']),
+            'memberCount' => Gate::allows('view-members') ? DB::table('member_profiles')->count() : null,
+            'bookingCount' => Gate::allows('view-bookings') ? $bookings->count() : null,
+            'inquiryCount' => Gate::allows('view-contact-messages') ? DB::table('contact_messages')->count() : null,
+            'recentInquiries' => Gate::allows('view-contact-messages')
+                ? DB::table('contact_messages')->latest('id')->limit(4)->get(['name', 'phone', 'created_at']) : collect(),
+        ]);
+    }
+}

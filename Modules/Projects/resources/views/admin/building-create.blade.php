@@ -10,18 +10,18 @@
                 <div class="grid gap-4 md:grid-cols-3">
                     <div class="grid gap-1.5">
                         <label for="create-project" class="text-sm font-semibold">Project</label>
-                        <select id="create-project" name="project_id" class="project-form-input" required @isset($initial) disabled @endisset>
+                        <select id="create-project" name="project_id" class="admin-form-input" required @isset($initial) disabled @endisset>
                             <option value="">Choose project</option>
                             @foreach ($projects as $project)<option value="{{ $project->id }}" @selected(isset($initial) && $initial['building']->project_id === $project->id)>{{ $project->name }}</option>@endforeach
                         </select>
                     </div>
                     <div class="grid gap-1.5">
                         <label for="create-building-code" class="text-sm font-semibold">Building code</label>
-                        <input id="create-building-code" name="code" @empty($initial) data-generation-field @endempty value="{{ $initial['building']->code ?? '' }}" required maxlength="32" class="project-form-input" placeholder="A">
+                        <input id="create-building-code" name="code" @empty($initial) data-generation-field @endempty value="{{ $initial['building']->code ?? '' }}" required maxlength="32" class="admin-form-input" placeholder="A">
                     </div>
                     <div class="grid gap-1.5">
                         <label for="create-building-name" class="text-sm font-semibold">Building name</label>
-                        <input id="create-building-name" name="name" value="{{ $initial['building']->name ?? '' }}" required maxlength="160" class="project-form-input" placeholder="Building A">
+                        <input id="create-building-name" name="name" value="{{ $initial['building']->name ?? '' }}" required maxlength="160" class="admin-form-input" placeholder="Building A">
                     </div>
                 </div>
             </section>
@@ -32,12 +32,12 @@
                 <div class="mb-5 grid gap-4 sm:grid-cols-2">
                     <div class="grid content-start gap-1.5">
                         <label for="create-start-level" class="text-sm font-semibold">{{ isset($initial) ? 'Start new floors at level' : 'First floor level' }}</label>
-                        <input id="create-start-level" data-generation-field type="number" required min="-20" max="200" value="1" class="project-form-input">
+                        <input id="create-start-level" data-generation-field type="number" required min="-20" max="200" value="1" class="admin-form-input">
                         <p class="text-xs text-slate-600">Ground = 0, basement = -1.</p>
                     </div>
                     <div class="grid content-start gap-1.5">
                         <label for="create-floor-count" class="text-sm font-semibold">{{ isset($initial) ? 'Number of floors to add' : 'Number of floors' }}</label>
-                        <input id="create-floor-count" data-generation-field type="number" required min="1" max="30" value="3" class="project-form-input">
+                        <input id="create-floor-count" data-generation-field type="number" required min="1" max="30" value="3" class="admin-form-input">
                     </div>
                 </div>
                 <p class="mb-3 text-sm text-slate-600">{{ isset($initial) ? 'Generate additional floors from templates or add flats to an existing floor below.' : 'Each template creates one flat on every floor. Edit individual flats in the preview before saving.' }}</p>

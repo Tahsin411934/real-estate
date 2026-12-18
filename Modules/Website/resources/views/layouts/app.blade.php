@@ -13,7 +13,6 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
     <script defer src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
-    <link rel="stylesheet" href="{{ asset('website/home.css') }}?v={{ filemtime(public_path('website/home.css')) }}">
     @stack('styles')
 </head>
 <body class="buildself-site flex min-h-svh flex-col bg-[#f2f6fb] font-sans text-[#0a1b33] @yield('body-class')" id="home">

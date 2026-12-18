@@ -1,46 +1,39 @@
 <?php
-
 namespace Modules\Projects\Providers;
-
+use Illuminate\Support\Facades\Gate;
+use Modules\AccessControl\Models\User;
+use Modules\AccessControl\Services\AdminAccess;
 use Nwidart\Modules\Support\ModuleServiceProvider;
-use Illuminate\Console\Scheduling\Schedule;
-
 class ProjectsServiceProvider extends ModuleServiceProvider
 {
-    /**
-     * The name of the module.
-     */
     protected string $name = 'Projects';
-
-    /**
-     * The lowercase version of the module name.
-     */
     protected string $nameLower = 'projects';
+    protected array $providers = [RouteServiceProvider::class];
 
-    /**
-     * Command classes to register.
-     *
-     * @var string[]
-     */
-    // protected array $commands = [];
 
-    /**
-     * Provider classes to register.
-     *
-     * @var string[]
-     */
-    protected array $providers = [
-        EventServiceProvider::class,
-        RouteServiceProvider::class,
-    ];
+    public function boot(): void
+    {
+        parent::boot();
 
-    /**
-     * Define module schedules.
-     * 
-     * @param $schedule
-     */
-    // protected function configureSchedules(Schedule $schedule): void
-    // {
-    //     $schedule->command('inspire')->hourly();
-    // }
+        Gate::define('view-admin-inventory', fn (User $user) => app(AdminAccess::class)->projectIds($user, 'inventory.view') !== []);
+        Gate::define('view-admin-projects', fn (User $user) => app(AdminAccess::class)->projectIds($user, 'projects.view') !== []);
+        Gate::define('create-admin-project', function (User $user) {
+            $access = app(AdminAccess::class);
+
+            return $access->projectIds($user, 'projects.view') === null
+                && $access->projectIds($user, 'projects.manage') === null;
+        });
+        Gate::define('update-admin-project', function (User $user, int $project) {
+            $access = app(AdminAccess::class);
+
+            foreach (['projects.view', 'projects.manage'] as $permission) {
+                $ids = $access->projectIds($user, $permission);
+                if ($ids !== null && ! in_array($project, $ids, true)) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+    }
 }

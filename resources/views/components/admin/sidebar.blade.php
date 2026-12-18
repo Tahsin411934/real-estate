@@ -1,4 +1,4 @@
-@inject('adminAccess', 'App\Support\AdminAccess')
+@inject('adminAccess', 'Modules\AccessControl\Services\AdminAccess')
 
 @php
     $user = auth()->user();

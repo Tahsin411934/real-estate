@@ -1,0 +1,12 @@
+{
+    "name":  "Dashboard",
+    "files":  [
+
+              ],
+    "alias":  "dashboard",
+    "priority":  0,
+    "description":  "Dashboard domain",
+    "providers":  [
+                      "Modules\\Dashboard\\Providers\\DashboardServiceProvider"
+                  ]
+}

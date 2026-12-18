@@ -1,0 +1,17 @@
+{
+    "name":  "buildself/accesscontrol",
+    "description":  "AccessControl module for BuildSelf",
+    "type":  "library",
+    "autoload":  {
+                     "psr-4":  {
+                                   "Modules\\AccessControl\\":  "app/",
+                                   "Modules\\AccessControl\\Database\\Seeders\\":  "database/seeders/",
+                                   "Modules\\AccessControl\\Database\\Factories\\":  "database/factories/"
+                               }
+                 },
+    "autoload-dev":  {
+                         "psr-4":  {
+                                       "Modules\\AccessControl\\Tests\\":  "tests/"
+                                   }
+                     }
+}

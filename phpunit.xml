@@ -9,12 +9,21 @@
             <directory>tests/Unit</directory>
         </testsuite>
         <testsuite name="Feature">
-            <directory>tests/Feature</directory>
+            <directory>Modules/AccessControl/tests/Feature</directory>
+            <directory>Modules/Members/tests/Feature</directory>
+            <directory>Modules/Sales/tests/Feature</directory>
+            <directory>Modules/Finance/tests/Feature</directory>
+            <directory>Modules/Ownership/tests/Feature</directory>
+            <directory>Modules/Dashboard/tests/Feature</directory>
+            <directory>Modules/DemoData/tests/Feature</directory>
+            <directory>Modules/Projects/tests/Feature</directory>
+            <directory>Modules/Website/tests/Feature</directory>
         </testsuite>
     </testsuites>
     <source>
         <include>
             <directory>app</directory>
+            <directory>Modules</directory>
         </include>
     </source>
     <php>

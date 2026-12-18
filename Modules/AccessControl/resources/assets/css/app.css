@@ -1,0 +1,11 @@
+@import './sign-in.css';
+@layer components {    .sign-in-input {
+        @apply min-h-[49px] w-full rounded-[10px] border border-[#cbd4e0] bg-[#fbfcff] px-3.5 py-2.5 text-base font-normal text-[#142238] aria-invalid:border-[#b72b35];
+    }}
+.access-form label:not(.access-choice) { display: block; font-size: 14px; font-weight: 600; color: #102b50; }
+.access-form input:not([type=checkbox]):not([type=hidden]), .access-form select { display: block; width: 100%; min-height: 44px; margin-top: 8px; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: white; font-size: 14px; font-weight: 400; }
+.access-choice { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; padding: 10px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+.access-choice:hover { background: #f8fafc; }
+.access-choice input { margin-top: 3px; flex-shrink: 0; }
+.access-form :focus-visible { outline: 2px solid #b67e25; outline-offset: 3px; }
+.access-form input:disabled { opacity: .4; cursor: not-allowed; }

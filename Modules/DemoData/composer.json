@@ -1,0 +1,17 @@
+{
+    "name":  "buildself/demodata",
+    "description":  "DemoData module for BuildSelf",
+    "type":  "library",
+    "autoload":  {
+                     "psr-4":  {
+                                   "Modules\\DemoData\\":  "app/",
+                                   "Modules\\DemoData\\Database\\Seeders\\":  "database/seeders/",
+                                   "Modules\\DemoData\\Database\\Factories\\":  "database/factories/"
+                               }
+                 },
+    "autoload-dev":  {
+                         "psr-4":  {
+                                       "Modules\\DemoData\\Tests\\":  "tests/"
+                                   }
+                     }
+}
