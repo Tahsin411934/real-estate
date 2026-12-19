@@ -1,1 +1,1 @@
-{"name":"buildself/materials","type":"library","autoload":{"psr-4":{"Modules\\Materials\\":"app/"}},"autoload-dev":{"psr-4":{"Modules\\Materials\\Tests\\":"tests/"}}}
+{"name":"buildself/materials","type":"library","autoload":{"psr-4":{"Modules\\Materials\\":"app/","Modules\\Materials\\Database\\Seeders\\":"database/seeders/"}},"autoload-dev":{"psr-4":{"Modules\\Materials\\Tests\\":"tests/"}}}
