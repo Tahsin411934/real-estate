@@ -1,7 +1,7 @@
 @php
     $title = \Modules\Materials\Http\Controllers\MaterialsController::TITLES[$kind];
     $column = fn ($label, $data, $name = null) => ['label'=>$label,'data'=>$data,'name'=>$name ?? $data,'defaultContent'=>'—'];
-    $columns = $kind === 'catalog' ? [$column('Code','code'),$column('Material','name'),$column('Base unit','unit_code'),$column('Active','is_active')] : [$column('Project','project_name','p.name')];
+    $columns = $kind === 'catalog' ? [$column('Code','code'),$column('Material','name'),$column('Base unit','unit_code'),$column('Status','is_active')] : [$column('Project','project_name','p.name')];
     if (in_array($kind, ['requisitions','approvals'])) {
         $columns = array_merge($columns, [$column('Requisition','requisition_number','r.requisition_number'),$column('Status','status','r.status'),$column('Requested by','requester','u.name'),$column('Needed on','needed_on','r.needed_on'),$column('Created','created_at','r.created_at')]);
     } elseif ($kind !== 'catalog') {

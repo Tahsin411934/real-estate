@@ -18,9 +18,9 @@ class AccessController
     public function usersData()
     {
         return DataTables::of(User::query()->select('id', 'name', 'email', 'account_active', 'created_at'))
-            ->editColumn('account_active', fn ($u) => $u->account_active ? 'Active' : 'Inactive')
+            ->editColumn('account_active', fn ($u) => view('components.admin.status-badge', ['active' => $u->account_active])->render())
             ->addColumn('actions', fn ($u) => '<a class="row-action-btn" href="'.e(route('admin.access.users.edit', $u->id)).'">Edit access</a>')
-            ->rawColumns(['actions'])->toJson();
+            ->rawColumns(['actions', 'account_active'])->toJson();
     }
     public function userForm(?User $user = null)
     {

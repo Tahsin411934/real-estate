@@ -37,13 +37,15 @@ class MemberController
             $query->whereNotNull('application.id');
             if ($request->applications !== 'all') $query->where('application.status', $request->applications);
         }
-        return DataTables::of($query)->addColumn('actions', fn ($member) =>
+        return DataTables::of($query)
+            ->editColumn('status', fn ($member) => view('components.admin.status-badge', ['active' => $member->status === 'active'])->render())
+            ->addColumn('actions', fn ($member) =>
             '<a class="row-action-btn" href="'.e(route('admin.members.show', $member->id)).'" aria-label="View member" title="View member"><i class="fa-solid fa-eye" aria-hidden="true"></i></a>'.
             (Gate::allows('manage-members') ? view('components.action-btn', [
                 'editUrl' => route('admin.members.edit', $member->id), 'editLabel' => 'Edit member '.$member->member_code,
                 'editDialog' => 'member-drawer',
             ])->render() : '')
-        )->rawColumns(['actions'])->toJson();
+        )->rawColumns(['actions', 'status'])->toJson();
     }
 
     public function create(): RedirectResponse

@@ -71,11 +71,13 @@ class MaterialsController
         $request->validate(['project' => ['nullable', 'integer', 'min:1']]);
         if ($request->filled('project')) $this->inventory->authorize($request->user(), (int) $request->project, 'view');
         if ($kind === 'catalog') {
-            return DataTables::query(DB::table('materials'))->addColumn('actions', function ($row) use ($request) {
+            return DataTables::query(DB::table('materials'))
+                ->editColumn('is_active', fn ($row) => view('components.admin.status-badge', ['active' => (bool) $row->is_active])->render())
+                ->addColumn('actions', function ($row) use ($request) {
                 if (!$this->access->hasGlobal($request->user(), 'materials.catalog')) return '';
                 return view('components.action-btn', ['editUrl' => route('admin.materials.catalog.edit', $row->id),
                     'editDialog' => 'material-catalog-drawer', 'editLabel' => 'Edit material '.$row->code])->render();
-            })->rawColumns(['actions'])->toJson();
+            })->rawColumns(['actions', 'is_active'])->toJson();
         }
         if (in_array($kind, ['requisitions', 'approvals'])) {
             $query = $this->scope(DB::table('material_requisitions as r'), $request, 'r.project_id', $kind === 'approvals' ? 'approve' : 'view')
