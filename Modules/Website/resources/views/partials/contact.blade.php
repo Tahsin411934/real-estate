@@ -10,7 +10,7 @@
                 <div class="contact-information-item"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><div><h3>Office address</h3><address>Khulshi Baganbari, Road No# 01, Garden View Housing Society, West Khulshi, Khulshi, Chattogram.</address></div></div>
                 <div class="contact-information-item"><i class="fa-solid fa-phone" aria-hidden="true"></i><div><h3>Phone</h3><a href="tel:+8801711796046">01711-796046</a></div></div>
                 <div class="contact-information-item"><i class="fa-solid fa-envelope" aria-hidden="true"></i><div><h3>Email</h3><a href="mailto:buildselfbd@gmail.com">buildselfbd@gmail.com</a></div></div>
-                <div class="contact-information-item"><i class="fa-solid fa-users" aria-hidden="true"></i><div><h3>Find us on Facebook</h3><p>BuildSelf</p></div></div>
+                <div class="contact-information-item"><i class="fa-solid fa-users" aria-hidden="true"></i><div><h3>Find us on Facebook</h3><a href="https://www.facebook.com/share/1CcK6GtU9f/" target="_blank" rel="noopener noreferrer">BuildSelf <span class="sr-only">(opens in a new tab)</span></a></div></div>
                 <div class="contact-brand"><strong>Build<span>Self</span></strong><p>Bringing people, projects and possibilities together through cooperative real estate.</p></div>
             </div>
             <div class="contact-form-card">
