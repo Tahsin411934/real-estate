@@ -105,6 +105,10 @@ html:has(dialog[data-dialog][open]) {
     :root[data-admin-sidebar-compact="true"] #admin-sidebar [data-sidebar-expanded] { @apply hidden; }
 }
 
+[data-sidebar-desktop-icon="expand"] { display: none; }
+:root[data-admin-sidebar-compact="true"] [data-sidebar-desktop-icon="collapse"] { display: none; }
+:root[data-admin-sidebar-compact="true"] [data-sidebar-desktop-icon="expand"] { display: block; }
+
 .admin-data-table .dt-layout-row:not(.dt-layout-table) {
     @apply flex-wrap gap-x-5 gap-y-3;
 }

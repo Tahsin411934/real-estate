@@ -15,7 +15,10 @@
                 <small class="mt-1.5 block text-[.58rem] leading-relaxed font-semibold tracking-[.16em] text-blue-200/80 uppercase">Build your property by yourself</small>
             </span>
         </a>
-        <button type="button" data-sidebar-close class="rounded-md px-2 py-1 text-sm lg:hidden">Close</button>
+        <button type="button" data-sidebar-close aria-label="Close sidebar" title="Close sidebar"
+                class="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-white/15 text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 lg:hidden">
+            <x-admin.sidebar-icon name="close" />
+        </button>
     </div>
 
     <div data-sidebar-scroll class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 [scrollbar-color:#536279_transparent] [scrollbar-width:thin]">

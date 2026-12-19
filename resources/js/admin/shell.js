@@ -38,13 +38,20 @@ export function initializeAdminShell() {
         if (desktop.matches || mobileOpen) scrollArea.scrollTop = scrollTop;
     }
 
+    function renderMobileToggle() {
+        const label = mobileOpen ? 'Close sidebar' : 'Open sidebar';
+        toggle.attr({ 'aria-expanded': String(mobileOpen), 'aria-label': label, title: label });
+        toggle.find('[data-sidebar-mobile-icon="open"]').toggleClass('hidden', mobileOpen);
+        toggle.find('[data-sidebar-mobile-icon="close"]').toggleClass('hidden', !mobileOpen);
+    }
+
     function setMobileOpen(open, restoreFocus = true) {
         if (mobileOpen === open) return;
         mobileOpen = open;
         sidebar.toggleClass('max-lg:flex', open);
         overlay.toggleClass('hidden', !open).attr('aria-hidden', String(!open));
         shell.find('[data-admin-body]').prop('inert', open);
-        toggle.attr('aria-expanded', String(open));
+        renderMobileToggle();
         if (open) restoreScroll();
         if (!restoreFocus) return;
         (open ? sidebar.find('[data-sidebar-close]')[0] : toggle[0])?.focus();
@@ -83,7 +90,8 @@ export function initializeAdminShell() {
 
     function renderCompact() {
         document.documentElement.dataset.adminSidebarCompact = String(compact);
-        collapse.attr('aria-pressed', String(compact));
+        const label = compact ? 'Expand sidebar' : 'Collapse sidebar';
+        collapse.attr({ 'aria-expanded': String(!compact), 'aria-label': label, title: label });
     }
 
     function toggleCompact() {
@@ -119,7 +127,12 @@ export function initializeAdminShell() {
     groups.on('click', '[data-sidebar-group-toggle]', toggleGroup);
     $(document).on('keydown.adminSidebar', handleKeys);
     $(desktop).on('change', () => {
-        if (desktop.matches) setMobileOpen(false, false);
+        const focused = document.activeElement;
+        if (desktop.matches) {
+            setMobileOpen(false, false);
+            if (focused === toggle[0] || focused === sidebar.find('[data-sidebar-close]')[0]) collapse[0]?.focus();
+        } else if (focused === collapse[0] || sidebar[0].contains(focused)) toggle[0]?.focus();
+        renderMobileToggle();
         filterMenu();
         restoreScroll();
     });
@@ -135,6 +148,7 @@ export function initializeAdminShell() {
         saveSidebar();
     });
     renderCompact();
+    renderMobileToggle();
     filterMenu();
     restoreScroll();
 }
