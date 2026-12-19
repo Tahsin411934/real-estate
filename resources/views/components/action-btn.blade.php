@@ -1,8 +1,13 @@
-@props(['editUrl' => null, 'editDialog' => null, 'deleteUrl' => null, 'editLabel' => 'Edit'])
+@props(['editUrl' => null, 'editDialog' => null, 'deleteUrl' => null, 'editLabel' => 'Edit', 'viewUrl' => null, 'viewLabel' => 'View details'])
 
-@if ($editUrl || $deleteUrl || (isset($slot) && $slot->isNotEmpty()))
+@if ($editUrl || $deleteUrl || $viewUrl || (isset($slot) && $slot->isNotEmpty()))
     <div {{ $attributes->class('inline-flex items-center gap-2') }}>
         {{ $slot ?? '' }}
+        @if ($viewUrl)
+            <a href="{{ $viewUrl }}" class="row-action-btn text-[#102b50] hover:bg-slate-100" aria-label="{{ $viewLabel }}" title="{{ $viewLabel }}">
+                <i class="fa-solid fa-eye" aria-hidden="true"></i>
+            </a>
+        @endif
         @if ($editUrl)
             @if ($editDialog)
                 <button type="button" data-action-edit="{{ $editUrl }}" aria-haspopup="dialog" aria-controls="{{ $editDialog }}"

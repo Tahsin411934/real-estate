@@ -89,6 +89,39 @@ class MaterialInventory
         }, 3);
     }
 
+    public function requisitionVersion(object $header): string
+    {
+        $items = DB::table('material_requisition_items')->where('requisition_id', $header->id)->orderBy('id')->get();
+        return hash('sha256', json_encode([$header, $items], JSON_THROW_ON_ERROR));
+    }
+
+    public function updateDraft(int $id, array $data, User $actor): void
+    {
+        DB::transaction(function () use ($id, $data, $actor) {
+            $header = DB::table('material_requisitions')->where('id', $id)->lockForUpdate()->first();
+            abort_unless($header, 404);
+            $this->authorize($actor, (int) $header->project_id, 'view');
+            $this->authorize($actor, (int) $header->project_id, 'request');
+            abort_unless($header->status === 'draft', 409, 'Only draft requisitions can be edited.');
+            abort_unless((int) $data['project_id'] === (int) $header->project_id, 422, 'A requisition cannot be moved to another project.');
+            abort_unless(hash_equals($this->requisitionVersion($header), $data['version']), 409, 'This draft has changed. Close and reopen the drawer before saving.');
+            $current = DB::table('material_requisition_items')->where('requisition_id', $id)->lockForUpdate()->get();
+            abort_if($current->contains(fn ($item) => self::units($item->issued_qty) > 0)
+                || DB::table('material_stock_movements')->whereIn('requisition_item_id', $current->pluck('id'))->exists(), 409, 'Issued requisition items cannot be edited.');
+            $items = collect($data['items'])->sortBy('material_id');
+            if ($items->isEmpty() || $items->pluck('material_id')->duplicates()->isNotEmpty()) throw ValidationException::withMessages(['items' => 'Choose each material only once.']);
+            foreach ($items as $item) {
+                $this->activeMaterial((int) $item['material_id']);
+                $this->positive($item['quantity']);
+            }
+            DB::table('material_requisitions')->where('id', $id)->update(['requisition_number' => $data['requisition_number'],
+                'needed_on' => $data['needed_on'] ?? null, 'notes' => $data['notes'] ?? null, 'updated_at' => now()]);
+            DB::table('material_requisition_items')->where('requisition_id', $id)->delete();
+            foreach ($items as $item) DB::table('material_requisition_items')->insert(['project_id' => $header->project_id,
+                'requisition_id' => $id, 'material_id' => $item['material_id'], 'requested_qty' => self::decimal($this->positive($item['quantity'])), 'issued_qty' => '0.000']);
+        }, 3);
+    }
+
     public function receive(array $data, User $actor): void
     {
         $project = (int) $data['project_id'];

@@ -1,8 +1,9 @@
 <x-admin.layout :title="$header->requisition_number">
+    <div data-materials-page data-materials-refresh data-material-options-url="{{ route('admin.materials.issues.options', ['project'=>$header->project_id, 'requisition'=>$header->id]) }}">
     @include('materials::partials.feedback')
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div><p class="text-sm text-slate-500">{{ $header->project_name }}</p><h2 class="mt-1 text-xl font-bold text-[#102b50]">{{ $header->requisition_number }}</h2></div>
-        <div class="flex items-center gap-3"><span class="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-[#102b50]">{{ str_replace('_', ' ', $header->status) }}</span><a class="row-action-btn" href="{{ route('admin.materials.index', 'requisitions') }}">All requisitions</a></div>
+        <div class="flex flex-wrap items-center gap-3"><span class="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-[#102b50]">{{ str_replace('_', ' ', $header->status) }}</span>@if($header->status === 'draft' && $can('request'))<x-action-btn :edit-url="route('admin.materials.requisitions.edit', $header->id)" edit-dialog="material-requisition-drawer" edit-label="Edit draft" />@endif<a class="text-sm font-semibold text-slate-500" href="{{ route('admin.materials.index', 'requisitions') }}">All requisitions</a></div>
     </div>
     <section class="mb-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
         <dl class="grid gap-5 text-sm sm:grid-cols-2 lg:grid-cols-4">
@@ -28,13 +29,8 @@
         </tbody></table></div>
     </section>
     @if (in_array($header->status, ['approved','partially_issued']) && $can('issue'))
-        <details class="mb-5 rounded-xl border border-slate-200 bg-white p-5"><summary class="cursor-pointer font-bold text-[#102b50]">Issue material from this requisition</summary>
-            <form method="post" action="{{ route('admin.materials.issues.store') }}" class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">@csrf
-                <label class="text-sm font-medium text-slate-700">Material<select class="admin-form-input mt-2" name="requisition_item_id" required>@foreach ($items as $item)@if (\Modules\Materials\Services\MaterialInventory::units($item->requested_qty) > \Modules\Materials\Services\MaterialInventory::units($item->issued_qty))<option value="{{ $item->id }}">{{ $item->name }} ({{ $item->unit_code }})</option>@endif @endforeach</select></label>
-                @include('materials::partials.movement-fields', ['reference'=>'ISS-'.strtoupper(Str::random(12))])
-                <div><x-primary-button>Record issue</x-primary-button></div>
-            </form>
-        </details>
+        <div class="mb-5"><x-primary-button type="button" data-material-add="issue" aria-haspopup="dialog" aria-controls="material-issue-drawer">Issue materials</x-primary-button></div>
+        @include('materials::drawers.issue')
     @endif
     <section class="overflow-hidden rounded-xl border border-slate-200 bg-white">
         <h2 class="border-b border-slate-200 bg-slate-50 px-5 py-4 font-bold text-[#102b50]">Issue history</h2>
@@ -42,4 +38,6 @@
             @forelse ($movements as $movement)<tr><td class="px-5 py-4">{{ $movement->movement_number }}</td><td class="px-5 py-4">{{ $movement->name }}</td><td class="px-5 py-4">{{ $movement->quantity }} {{ $movement->unit_code }}</td><td class="px-5 py-4">{{ $movement->recorded_by }}</td><td class="whitespace-nowrap px-5 py-4">{{ $movement->recorded_at }}</td><td class="px-5 py-4">{{ $movement->note }}</td></tr>@empty<tr><td colspan="6" class="px-5 py-8 text-center text-slate-500">No materials have been issued yet.</td></tr>@endforelse
         </tbody></table></div>
     </section>
+    @if($header->status === 'draft' && $can('request')) @include('materials::drawers.requisition') @endif
+    </div>
 </x-admin.layout>

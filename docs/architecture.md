@@ -20,6 +20,8 @@ Each module owns its HTTP controllers and requests, services, routes, views, ass
 
 Root app contains the base controller, shared layout components and application bootstrap provider. Root resources contain shared layouts, buttons, fields, tables, dialogs, loaders, navigation, font definitions and generic utilities. Domain-specific JavaScript and CSS are imported from module asset entry points by the Vite entry points.
 
+Materials uses the shared action button and admin drawer components for catalog, draft requisitions, receipts and issues. Its drawer content and AJAX editor stay inside Materials. Only draft requisitions can be edited; posted stock movements remain immutable.
+
 Cross-module calls use explicit imports. AccessControl supplies the shared identity and authorization services. Members uses Finance for statements and receipts. Sales coordinates bookings with Ownership allotments. Website submits contact enquiries through the Sales inquiry model and reads project inventory for public presentation. DemoData coordinates domain services for reproducible sample records.
 
 Module view references use their namespace, such as sales::admin.bookings.index and finance::admin.payments.index. Route names and URLs remain unchanged. The shared sidebar configuration aggregates navigation for the enabled modules.
