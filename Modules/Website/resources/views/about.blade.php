@@ -8,7 +8,7 @@
         <div class="site-container">
             <nav class="about-breadcrumb" aria-label="Breadcrumb"><a href="{{ route('website.home') }}">Home</a><span aria-hidden="true">&rsaquo;</span><span aria-current="page">About Us</span></nav>
             <h1 id="about-title">About <span>Us</span></h1>
-            <h2 class="mt-4 max-w-3xl text-xl font-semibold leading-relaxed">Building Dreams Together &mdash; Powered by 100% Financial Transparency &amp; Smart Technology</h2>
+            <h2 class="mt-2 max-w-3xl text-xl font-base leading-relaxed">Building Dreams Together &mdash; Powered by 100% Financial Transparency &amp; Smart Technology</h2>
         </div>
         <div class="masthead-edge" aria-hidden="true"></div>
     </section>
