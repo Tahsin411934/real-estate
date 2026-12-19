@@ -42,7 +42,7 @@
                 <address class="footer-address">Khulshi Baganbari, Road No# 01, Garden View Housing Society, West Khulshi, Khulshi, Chattogram.</address>
                 <a href="tel:+8801711796046">01711-796046</a>
                 <a href="mailto:buildselfbd@gmail.com">buildselfbd@gmail.com</a>
-                <p class="footer-page-name">Facebook page &middot; BuildSelf</p>
+                <a class="footer-page-name" href="https://www.facebook.com/share/1CcK6GtU9f/" target="_blank" rel="noopener noreferrer">Facebook page &middot; BuildSelf <span class="sr-only">(opens in a new tab)</span></a>
                 <span class="footer-office-note">Contact our team during office hours.</span>
             </div>
         </div>
