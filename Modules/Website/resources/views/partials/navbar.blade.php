@@ -20,6 +20,7 @@
                 <a href="{{ route('website.projects.index') }}" @if (request()->routeIs('website.projects.index')) aria-current="page" @endif
                    class="{{ request()->routeIs('website.projects.*') ? 'text-[#ffcf68]' : '' }}">Projects</a>
                 <a href="{{ route('website.about') }}#how-it-works">How It Works</a>
+                <a href="{{ route('website.terms') }}" @if (request()->routeIs('website.terms')) aria-current="page" @endif>Terms &amp; Conditions</a>
                 <a href="{{ route('website.home') }}#contact">Contact Us</a>
             </div>
             <div class="flex items-center gap-3">

@@ -8,7 +8,7 @@
         <div class="site-container">
             <nav class="about-breadcrumb" aria-label="Breadcrumb"><a href="{{ route('website.home') }}">Home</a><span aria-hidden="true">&rsaquo;</span><span aria-current="page">About Us</span></nav>
             <h1 id="about-title">About <span>Us</span></h1>
-            <p>Building Dreams Together &mdash; Powered by 100% Financial Transparency &amp; Smart Technology</p>
+            <h2 class="mt-4 max-w-3xl text-xl font-semibold leading-relaxed">Building Dreams Together &mdash; Powered by 100% Financial Transparency &amp; Smart Technology</h2>
         </div>
         <div class="masthead-edge" aria-hidden="true"></div>
     </section>
@@ -37,5 +37,30 @@
         </div>
     </section>
 
+    <section class="site-container py-10 text-base leading-relaxed [&_h2]:mb-4 [&_h2]:text-2xl [&_h2]:font-bold [&_p]:mb-4" aria-label="Our mission, vision and core values">
+        <div class="grid gap-8 lg:grid-cols-2">
+            <article class="rounded-xl bg-white p-6">
+                <h2>Our Mission</h2>
+                <p class="font-semibold">To empower share-based real estate ventures with zero-error accounting precision, real-time financial transparency, and complete digital accountability.</p>
+                <p>At BuildSelf, our mission is to simplify and automate the complex financial workflows of collaborative property development. We are dedicated to providing both management and shareholders with instant, audit-ready visibility into every land share contribution, construction expense, contractor bill, and installment ledger.</p>
+                <p>Through our purpose-built Share-Based Real Estate Accounting ERP, we strive to eliminate manual discrepancies, enforce disciplined cost control, and build unwavering trust among co-owners—anywhere in the world.</p>
+            </article>
+            <article class="rounded-xl bg-white p-6">
+                <h2>Our Vision</h2>
+                <p class="font-semibold">To set the highest benchmark in share-based real estate accounting through zero-error precision, absolute financial transparency, and digital trust.</p>
+                <p>At BuildSelf, our vision is to eliminate financial ambiguity from collaborative property development. We aspire to build an automated, audit-ready accounting ecosystem where every shareholder’s equity, land share cost, construction expenditure, contractor bill, and installment ledger is tracked in real time—empowering both management and co-owners with complete peace of mind.</p>
+            </article>
+        </div>
+        <article class="mt-8 rounded-xl bg-[#12294b] p-6 text-white">
+            <h2 class="text-[#ffc85c]">Core Values</h2>
+            <ul class="list-disc space-y-4 pl-5">
+                <li><strong>Zero-Error Accounting Precision:</strong> Maintaining accurate, transparent, and fully auditable digital ledgers for every shareholder deposit, voucher, and project cost allocation.</li>
+                <li><strong>Real-Time Shareholder Accountability:</strong> Delivering instant clarity on every financial transaction through live ledgers, QR-verified PDF money receipts, and automated SMS/Email confirmations.</li>
+                <li><strong>Integrity &amp; Bank-Grade Security:</strong> Safeguarding sensitive accounting records and shareholder data with strict approval workflows, audit logs, and role-based access control.</li>
+                <li><strong>Disciplined Cost Control:</strong> Preventing material wastage and budget overruns through digital requisition approvals, live site stock tracking, and verified contractor billing.</li>
+                <li><strong>Simplicity Through Automation:</strong> Transforming complex share-based real estate accounting into an effortless, one-click digital experience accessible anytime from anywhere in the world.</li>
+            </ul>
+        </article>
+    </section>
 </main>
 @endsection
