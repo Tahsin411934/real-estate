@@ -2,7 +2,7 @@
 @section('title', 'Terms & Conditions | BuildSelf')
 @section('content')
 <main class="bg-[#f5f7fb] text-[#142238]">
-    <header class="bg-[#12294b] px-6 py-12 text-white"><div class="site-container"><h1 class="text-3xl font-bold">Terms &amp; Conditions</h1></div></header>
+    @include('website::partials.page-banner', ['title' => 'Terms & Conditions'])
     <article class="site-container py-10 text-base leading-relaxed [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-bold [&_ul]:list-disc [&_ul]:space-y-3 [&_ul]:pl-6">
         <p>Please read these Terms &amp; Conditions carefully before using the online customer portal and website of BuildSelf. By accessing or using this portal, you agree to be bound by these terms.</p>
         <h2>1. Portal Eligibility and Access</h2>

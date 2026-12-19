@@ -217,6 +217,8 @@
 
 /* About BuildSelf */
 .about-page { background: var(--site-light); }
+.project-detail-page:has(> .about-banner), .join-page:has(> .about-banner) { padding-top: 0; }
+.project-detail-page > .about-banner, .join-page > .about-banner { margin-bottom: 32px; }
 .about-banner { position: relative; isolation: isolate; color: white; padding: 132px 0 80px; background: linear-gradient(90deg, #0b203cf2, #102b50ab 60%, #102b5033), url('/website/apartments-at-dusk-1600.webp') center 40% / cover; }
 .about-banner .masthead-edge { height: 52px; }
 .about-banner h1 { font-size: clamp(36px, 4vw, 52px); line-height: 1.15; font-weight: 800; letter-spacing: -.04em; margin: 12px 0; }

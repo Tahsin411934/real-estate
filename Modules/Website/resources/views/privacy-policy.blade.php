@@ -4,9 +4,7 @@
 
 @section('content')
 <main class="bg-[#f5f7fb] text-[#142238]">
-    <header class="bg-[#12294b] px-6 py-12 text-white">
-        <div class="site-container"><h1 class="text-3xl font-bold">Privacy Policy</h1><p class="mt-3 text-sm text-[#ebf2fc]">Last Updated: December 19, 2026</p></div>
-    </header>
+    @include('website::partials.page-banner', ['title' => 'Privacy Policy', 'description' => 'Last Updated: December 19, 2026'])
     <article class="site-container py-10 text-base leading-relaxed [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-xl [&_h2]:font-bold [&_ul]:list-disc [&_ul]:space-y-3 [&_ul]:pl-6 [&_a]:underline [&_a]:underline-offset-4">
         <p>Welcome to the Land Share based Property Accounting ERP Customer Portal of BuildSelf. We are committed to protecting the privacy and security of our valued customers and portal users.</p>
         <h2>1. Information We Collect</h2>

@@ -2,6 +2,7 @@
 @section('title', $project->name.' | BuildSelf')
 @section('content')
 <main class="project-detail-page">
+    @include('website::partials.page-banner', ['title' => $project->name])
     <div class="site-container">
         <nav class="project-detail-breadcrumb" aria-label="Breadcrumb"><a href="{{ route('website.home') }}">Home</a><span aria-hidden="true">/</span><a href="{{ route('website.projects.index') }}">Projects</a><span aria-hidden="true">/</span><span aria-current="page">{{ $project->name }}</span></nav>
         <header class="project-detail-header">

@@ -3,6 +3,7 @@
 
 @section('content')
 <main class="join-page" id="membership">
+    @include('website::partials.page-banner', ['title' => 'Become a Member'])
     <div class="site-container">
         <nav class="join-breadcrumb" aria-label="Breadcrumb"><a href="{{ route('website.home') }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">Become a Member</span></nav>
         <header class="join-heading">
