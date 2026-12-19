@@ -19,6 +19,7 @@ class AccessController
     {
         return DataTables::of(User::query()->select('id', 'name', 'email', 'account_active', 'created_at'))
             ->editColumn('account_active', fn ($u) => view('components.admin.status-badge', ['active' => $u->account_active])->render())
+            ->filterColumn('account_active', fn ($query, $keyword) => $query->whereRaw("CASE WHEN account_active = 1 THEN 'Active' ELSE 'Inactive' END LIKE ?", ['%'.$keyword.'%']))
             ->addColumn('actions', fn ($u) => '<a class="row-action-btn" href="'.e(route('admin.access.users.edit', $u->id)).'">Edit access</a>')
             ->rawColumns(['actions', 'account_active'])->toJson();
     }

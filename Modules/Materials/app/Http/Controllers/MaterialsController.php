@@ -73,6 +73,7 @@ class MaterialsController
         if ($kind === 'catalog') {
             return DataTables::query(DB::table('materials'))
                 ->editColumn('is_active', fn ($row) => view('components.admin.status-badge', ['active' => (bool) $row->is_active])->render())
+                ->filterColumn('is_active', fn ($query, $keyword) => $query->whereRaw("CASE WHEN is_active = 1 THEN 'Active' ELSE 'Inactive' END LIKE ?", ['%'.$keyword.'%']))
                 ->addColumn('actions', function ($row) use ($request) {
                 if (!$this->access->hasGlobal($request->user(), 'materials.catalog')) return '';
                 return view('components.action-btn', ['editUrl' => route('admin.materials.catalog.edit', $row->id),
