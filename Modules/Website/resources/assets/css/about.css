@@ -1,6 +1,5 @@
 .about-refined { background: #f7f9fc; color: #152139; }
-.about-refined .about-banner { padding-bottom: 46px; background-position: center 45%; }
-.about-refined .about-banner .masthead-edge { display: none; }
+.about-refined .about-banner { padding-bottom: 80px; background-position: center 45%; }
 .about-refined .about-banner h1::after { content: ''; display: block; width: 64px; height: 3px; margin-top: 12px; background: #e9b94f; }
 .about-refined .about-banner h2 { max-width: 560px; font-size: 18px; line-height: 1.5; }
 .about-refined .about-intro { padding-block: 36px; gap: 42px; grid-template-columns: .95fr 1.05fr; }
