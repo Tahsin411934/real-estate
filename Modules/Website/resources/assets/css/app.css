@@ -238,6 +238,14 @@
 .about-purpose article { display: flex; align-items: flex-start; gap: 16px; padding: 24px; background: #fff; border-radius: 12px; box-shadow: var(--site-shadow); }
 .about-purpose h2 { font-size: 20px; font-weight: 750; margin: 4px 0 12px; }
 .about-purpose p, .about-purpose li { font-size: 14px; line-height: 1.7; color: var(--site-muted); }
+.about-intro-copy > .about-intro-lead { color: var(--site-navy); font-size: 16px; font-weight: 600; }
+.about-purpose .about-trust-heading h2 { font-size: clamp(24px, 2.6vw, 32px); line-height: 1.35; margin-bottom: 24px; }
+.about-trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.about-trust-grid h3 { margin: 4px 0 12px; color: var(--site-navy); font-size: 18px; font-weight: 700; line-height: 1.5; }
+.about-purpose .about-commitment { grid-column: 1 / -1; background: var(--site-navy); }
+.about-commitment h3 { color: var(--site-gold); }
+.about-commitment p { color: #d8e3f1; }
+.about-purpose .about-commitment .about-icon { color: var(--site-gold); background: #ffffff12; }
 .about-purpose .about-icon { flex-shrink: 0; background: var(--site-light); }
 .about-purpose li { position: relative; padding-left: 20px; margin-bottom: 4px; }
 .about-purpose li::before { content: "\2713"; position: absolute; left: 0; color: #a56c08; }

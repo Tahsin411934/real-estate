@@ -1,6 +1,6 @@
 @extends('website::layouts.app')
 
-@section('title', 'About BuildSelf | Building Better Communities')
+@section('title', 'About BuildSelf | Financial Transparency and Smart Technology')
 
 @section('content')
 <main class="about-page">
@@ -8,7 +8,7 @@
         <div class="site-container">
             <nav class="about-breadcrumb" aria-label="Breadcrumb"><a href="{{ route('website.home') }}">Home</a><span aria-hidden="true">&rsaquo;</span><span aria-current="page">About Us</span></nav>
             <h1 id="about-title">About <span>BuildSelf</span></h1>
-            <p>A shared vision for modern, community-driven real estate.</p>
+            <p>Community-driven, share-based property development powered by financial transparency and smart technology.</p>
         </div>
         <div class="masthead-edge" aria-hidden="true"></div>
     </section>
@@ -23,22 +23,25 @@
         </div>
         <div class="about-intro-copy">
             <p class="about-eyebrow">WHO WE ARE</p>
-            <h2 id="who-heading">Building better <span>communities</span></h2>
-            <p>BuildSelf brings people together around a shared vision for real estate. We connect planning, financing, construction and property management to help communities follow their projects from the first idea to a place they can call home.</p>
-            <p>Our approach puts clear communication, shared participation and visibility at the heart of the property journey.</p>
+            <h2 id="who-heading">Building Dreams <span>Together</span></h2>
+            <p class="about-intro-lead">Powered by 100% Financial Transparency &amp; Smart Technology</p>
+            <p>Welcome to BuildSelf, a pioneer in modern, community-driven Share-Based Property Development Accounts System.</p>
+            <p>In a share-based project, trust is built on absolute financial clarity. To ensure every shareholder has complete visibility into their investment, we have engineered our dedicated Real Estate ERP &amp; Shareholder Portal.</p>
+            <p>Whether you are residing locally or abroad, our platform gives you 24/7 access to your share ledger, construction expenditure tracking, instant QR-verified PDF money receipts, automated SMS alerts, and live site progress updates using the web portal as well as your Android &amp; iOS app.</p>
             <div class="about-principles">
-                @foreach (['fa-building' => 'Thoughtful planning', 'fa-people-group' => 'Community first', 'fa-eye' => 'Clear communication'] as $icon => $label)
+                @foreach (['fa-chart-line' => 'Financial transparency', 'fa-file-invoice' => 'QR-verified receipts', 'fa-mobile-screen-button' => 'Connected access'] as $icon => $label)
                     <div><i class="fa-solid {{ $icon }}" aria-hidden="true"></i><span>{{ $label }}</span></div>
                 @endforeach
             </div>
         </div>
     </section>
 
-    <section class="site-container about-purpose" aria-label="Our mission, vision and values">
-        <div class="about-purpose-grid">
-            <article><span class="about-icon"><i class="fa-solid fa-bullseye" aria-hidden="true"></i></span><div><h2>Our mission</h2><p>To bring people together to plan and build thoughtful real estate projects that support comfortable living and stronger communities.</p></div></article>
-            <article><span class="about-icon"><i class="fa-regular fa-eye" aria-hidden="true"></i></span><div><h2>Our vision</h2><p>To make cooperative property development easier to understand, participate in and follow, from planning to long-term ownership.</p></div></article>
-            <article><span class="about-icon"><i class="fa-regular fa-gem" aria-hidden="true"></i></span><div><h2>Our values</h2><ul><li>Transparency and trust</li><li>Quality and care</li><li>Community first</li><li>Long-term commitment</li></ul></div></article>
+    <section class="site-container about-purpose" aria-labelledby="shareholder-trust-heading">
+        <header class="about-section-heading about-trust-heading"><p class="about-eyebrow">SHAREHOLDER CONFIDENCE</p><h2 id="shareholder-trust-heading">Why Shareholders Trust <span>Our Software/App</span></h2></header>
+        <div class="about-purpose-grid about-trust-grid">
+            <article><span class="about-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span><div><h3>Complete Cost Transparency</h3><p>Real-time digital tracking of land share registration, material procurement, and construction expenses.</p></div></article>
+            <article><span class="about-icon"><i class="fa-solid fa-folder-open" aria-hidden="true"></i></span><div><h3>Dedicated Shareholder Ecosystem</h3><p>Instant PDF receipts, automated payment reminders, and a secure digital document vault at your fingertips.</p></div></article>
+            <article class="about-commitment"><span class="about-icon"><i class="fa-solid fa-handshake" aria-hidden="true"></i></span><div><h3>Our Commitment</h3><p>To redefine share-based real estate in Bangladesh by combining collaborative ownership with enterprise-grade digital transparency—ensuring complete peace of mind for every shareholder.</p></div></article>
         </div>
     </section>
 
@@ -61,7 +64,7 @@
         <header class="about-section-heading"><p class="about-eyebrow">PEOPLE &amp; COMMUNITY</p><h2 id="team-heading">Here for every step of <span>your journey</span></h2><p>Connect with BuildSelf for project information, member assistance and support.</p></header>
         <div class="about-support-grid">
             <article><i class="fa-solid fa-building" aria-hidden="true"></i><h3>Project enquiries</h3><p>Explore the details and discuss the next steps for your preferred project.</p><a href="{{ route('website.projects.index') }}">Explore projects <span aria-hidden="true">&rarr;</span></a></article>
-            <article><i class="fa-solid fa-users" aria-hidden="true"></i><h3>Member assistance</h3><p>Sign in to your Customer Portal or contact our team for help with your account.</p><a href="{{ route('login') }}">Customer Portal <span aria-hidden="true">&rarr;</span></a></article>
+            <article><i class="fa-solid fa-users" aria-hidden="true"></i><h3>Shareholder assistance</h3><p>Sign in to your Shareholder Portal or contact our team for help with your account.</p><a href="{{ route('login') }}">Shareholder Portal <span aria-hidden="true">&rarr;</span></a></article>
             <article><i class="fa-solid fa-headset" aria-hidden="true"></i><h3>Talk to our team</h3><p>Have a question about BuildSelf? Reach us during office hours.</p><a href="tel:+8801711796046">01711-796046 <span aria-hidden="true">&rarr;</span></a></article>
         </div>
     </section>

@@ -10,8 +10,8 @@ class AboutPageTest extends TestCase
     {
         $this->get(route('website.about'))
             ->assertOk()
-            ->assertSee('About BuildSelf | Building Better Communities')
-            ->assertSee('Our mission')
+            ->assertSee('About BuildSelf | Financial Transparency and Smart Technology')
+            ->assertSee('Our Commitment')
             ->assertSee('lpzEd8gpWVM')
             ->assertSee('01711-796046')
             ->assertSee('buildselfbd@gmail.com')
