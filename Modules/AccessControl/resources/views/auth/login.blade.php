@@ -81,6 +81,7 @@
 
                     <x-primary-button class="min-h-[49px] w-full">Sign In</x-primary-button>
                 </form>
+                <p class="mt-5 text-center text-sm text-[#526075]"><a class="rounded-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4" href="{{ route('website.privacy') }}">Privacy Policy</a></p>
 
                 @if (Route::has('register'))
                     <div class="mt-5.5 mb-3.5 flex items-center gap-3 text-xs text-[#526075] before:h-px before:flex-1 before:bg-[#d3dce8] after:h-px after:flex-1 after:bg-[#d3dce8]"><span>New to BuildSelf?</span></div>

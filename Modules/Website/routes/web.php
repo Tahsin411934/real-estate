@@ -7,6 +7,7 @@ use Modules\Website\Http\Controllers\WebsiteController;
 
 Route::get('/', [PublicProjectsController::class, 'home'])->name('website.home');
 Route::view('/about', 'website::about')->name('website.about');
+Route::view('/privacy-policy', 'website::privacy-policy')->name('website.privacy');
 Route::get('/projects', [PublicProjectsController::class, 'index'])->name('website.projects.index');
 Route::get('/projects/{slug}', [PublicProjectsController::class, 'show'])
     ->where('slug', '(?!create$)[a-z0-9]+(?:-[a-z0-9]+)*')->name('website.projects.show');
