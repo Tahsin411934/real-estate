@@ -8,5 +8,6 @@
     "Dashboard":  true,
     "Website":  true,
     "DemoData":  true,
-    "Materials": true
+    "Materials": true,
+    "Construction": true
 }

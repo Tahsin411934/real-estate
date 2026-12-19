@@ -70,8 +70,8 @@ return [
         'label' => 'Construction',
         'icon' => 'building',
         'items' => [
-            ['label' => 'Construction Milestones'],
-            ['label' => 'Site Updates'],
+            ['label' => 'Construction Milestones', 'route' => 'admin.construction.index', 'parameters' => ['kind'=>'milestones'], 'active'=>'admin.construction.*', 'inventory_kind'=>'milestones', 'ability'=>'view-construction'],
+            ['label' => 'Site Updates', 'route' => 'admin.construction.index', 'parameters' => ['kind'=>'updates'], 'active'=>'admin.construction.*', 'inventory_kind'=>'updates', 'ability'=>'view-construction'],
         ],
     ],
     [

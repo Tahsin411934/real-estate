@@ -1,0 +1,1 @@
+{"name":"Construction","alias":"construction","description":"Construction milestones, site updates and member progress","priority":0,"providers":["Modules\\Construction\\Providers\\ConstructionServiceProvider"],"files":[]}

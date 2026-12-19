@@ -11,6 +11,7 @@ BuildSelf uses nwidart Laravel Modules. Business code belongs to its owning modu
 | Finance | Installments, payments, reversals, receipts and member ledger calculations |
 | Ownership | Land share allocations and unit allotments |
 | Materials | Material catalog, project stock, requisitions, approval, stock receipts, issues and movement history |
+| Construction | Construction milestones, private site photos, publication, project progress and member access based on bookings or agreements |
 | Dashboard | Permission-aware administrative overview |
 | Website | Public landing, About and project presentation, public contact form and website interactions |
 | DemoData | Sample data seeders and the explicitly invoked database rebuild command |
