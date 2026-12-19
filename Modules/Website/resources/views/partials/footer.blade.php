@@ -23,6 +23,7 @@
                 <a href="{{ route('website.home') }}#contact">Contact us</a>
                 <a href="{{ route('website.projects.index') }}">Our projects</a>
                 <a href="{{ route('website.home') }}#faq">Frequently asked questions</a>
+                <a href="{{ route('website.terms') }}">Terms &amp; Conditions</a>
             </nav>
             <nav aria-label="Footer member links">
                 <h3>For members</h3>

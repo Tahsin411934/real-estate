@@ -83,10 +83,8 @@
                 </form>
                 <p class="mt-5 text-left text-sm"><a class="inline-flex min-h-11 items-center rounded-sm px-4 font-semibold text-[#c92a36] hover:underline hover:underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-4" href="{{ route('website.privacy') }}">Privacy Policy</a></p>
 
-                @if (Route::has('register'))
                     <div class="mt-5.5 mb-3.5 flex items-center gap-3 text-xs text-[#526075] before:h-px before:flex-1 before:bg-[#d3dce8] after:h-px after:flex-1 after:bg-[#d3dce8]"><span>New to BuildSelf?</span></div>
-                    <a class="flex min-h-[49px] w-full items-center justify-center rounded-[10px] border border-[#cbd4e0] px-4 py-2.5 font-bold text-[#152f54] hover:bg-[#edf2f8]" href="{{ route('register') }}">Create an account</a>
-                @endif
+                    <a class="flex min-h-[49px] w-full items-center justify-center rounded-[10px] border border-[#cbd4e0] px-4 py-2.5 font-bold text-[#152f54] hover:bg-[#edf2f8] focus-visible:outline-2 focus-visible:outline-offset-4" href="{{ route('members.join') }}">Become a Member</a>
             </div>
         </section>
     </main>
