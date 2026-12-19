@@ -75,6 +75,8 @@
 .join-review-note i { margin-top: 4px; color: #a67c24; }
 @media (max-width: 900px) {
     .join-layout { grid-template-columns: minmax(0,1fr); gap: 23px; }
+    .join-card { grid-row: 1; }
+    .join-sidebar { grid-row: 2; }
     .join-sidebar { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
     .join-visual { min-height: 280px; }
     .join-visual > div { padding-top: 150px; }
