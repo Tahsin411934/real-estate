@@ -5,7 +5,7 @@
         <span class="hero-heading-line">every floor &mdash;</span>
         <span class="hero-heading-line text-[#ffc85c]">transparently accounted for.</span>
     </h1>
-    <p class="mt-4 max-w-[570px] text-base leading-relaxed text-[#ebf2fc]">Enterprise Land-Share Real Estate ERP &amp; Member Transparency Portal engineered by <strong>Build Self</strong> under the leadership of CEO <strong>Md. Iqbal Hasan.</strong> Complete control from share installments and flat allocation to site inventory and material requisitions.</p>
+    <p class="mt-4 max-w-[570px] text-base leading-relaxed text-[#ebf2fc]">Enterprise Land-Share Real Estate ERP &amp; Member Transparency Portal engineered by <strong>Build Self.</strong> Complete control from share installments, Transactions and flat allocation to site inventory and material requisitions.</p>
 
     <div class="mt-6 flex flex-wrap items-center gap-3">
         <x-primary-button class="px-6" :href="auth()->check() ? route('dashboard') : route('login')">
