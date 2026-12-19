@@ -42,6 +42,8 @@ class ConstructionController
         return DataTables::query($query)
             ->addColumn('visibility', fn ($row) => $row->published_at ? 'Published' : 'Internal draft')
             ->editColumn('progress', fn ($row) => isset($row->progress) ? $row->progress.'%' : '')
+            ->editColumn('stage', fn ($row) => isset($row->stage) ? ConstructionProgress::STAGES[$row->stage] : '')
+            ->editColumn('status', fn ($row) => isset($row->status) ? ConstructionProgress::STATUSES[$row->status] : '')
             ->addColumn('actions', function ($row) use ($kind, $request) {
                 $view = '<a class="row-action-btn" href="'.e(route('admin.construction.show', [$kind, $row->id])).'" aria-label="View details"><i class="fa-solid fa-eye" aria-hidden="true"></i></a>';
                 if ($this->editable($row, $request)) $view .= ' <a class="row-action-btn" href="'.e(route('admin.construction.edit', [$kind, $row->id])).'" aria-label="Edit record"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>';

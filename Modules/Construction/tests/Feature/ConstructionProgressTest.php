@@ -50,7 +50,7 @@ class ConstructionProgressTest extends TestCase
 
     private function member(int $project, string $status = 'confirmed'): array
     {
-        $user=User::factory()->create(['member_portal_status'=>'active']);
+        $user=User::factory()->create(['member_portal_status'=>'active'])->refresh();
         $member=DB::table('member_profiles')->insertGetId(['member_code'=>'CM-'.$user->id,'full_name'=>'Construction Member','status'=>'active','user_id'=>$user->id]);
         $property=DB::table('properties')->insertGetId(['project_id'=>$project,'type'=>'land','code'=>'CM-P-'.$user->id,'area_sqft'=>1000]);
         $booking=DB::table('property_bookings')->insertGetId(['customer_profile_id'=>$member,'property_id'=>$property,'project_id'=>$project,
