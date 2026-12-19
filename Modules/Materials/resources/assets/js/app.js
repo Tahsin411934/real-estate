@@ -10,8 +10,10 @@ document.querySelectorAll('[data-materials-page]').forEach((root) => {
         const response = await fetch(root.dataset.materialOptionsUrl, {headers: {Accept:'application/json'}, credentials:'same-origin'});
         if (!response.ok) throw new Error('Unable to refresh approved items.');
         const result = await response.json();
+        const selected = select.value;
         select.replaceChildren(new Option('Choose approved item', ''));
         result.items.forEach((item) => select.add(new Option(item.label, item.id)));
+        select.value = result.items.some((item) => String(item.id) === selected) ? selected : '';
         root.querySelectorAll('[data-material-add="issue"]').forEach((button) => { button.disabled = !result.items.length; });
     }
 
