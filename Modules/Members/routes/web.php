@@ -2,11 +2,16 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Members\Http\Controllers\Admin\MemberController;
 use Modules\Members\Http\Controllers\MemberPortalController;
+use Modules\Members\Http\Controllers\MemberEnrollmentController;
+
+Route::get('/join', [MemberEnrollmentController::class, 'create'])->name('members.join');
+Route::post('/join', [MemberEnrollmentController::class, 'store'])->middleware('throttle:5,1')->name('members.join.store');
 
 Route::prefix('admin/members')->name('admin.members.')->middleware(['auth', 'can:access-admin', 'can:view-members'])->group(function () {
     Route::get('/', [MemberController::class, 'index'])->name('index');
     Route::get('/data', [MemberController::class, 'data'])->name('data');
     Route::middleware('can:manage-members')->group(function () {
+        Route::post('/{member}/review', [MemberController::class, 'review'])->whereNumber('member')->name('review');
         Route::get('/create', [MemberController::class, 'create'])->name('create');
         Route::post('/', [MemberController::class, 'store'])->name('store');
         Route::get('/{member}/edit', [MemberController::class, 'edit'])->whereNumber('member')->name('edit');

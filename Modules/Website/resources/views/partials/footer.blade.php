@@ -26,6 +26,7 @@
             </nav>
             <nav aria-label="Footer member links">
                 <h3>For members</h3>
+                <a href="{{ route('members.join') }}">Become a Member</a>
                 @auth
                     <a href="{{ route('dashboard') }}">My dashboard</a>
                 @else

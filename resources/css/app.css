@@ -8,6 +8,7 @@
 @import '../../Modules/AccessControl/resources/assets/css/app.css';
 @import '../../Modules/Dashboard/resources/assets/css/app.css';
 @import '../../Modules/Website/resources/assets/css/app.css';
+@import '../../Modules/Members/resources/assets/css/enrollment.css';
 @plugin '@tailwindcss/forms';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';

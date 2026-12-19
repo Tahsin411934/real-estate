@@ -22,14 +22,22 @@ use Yajra\DataTables\Facades\DataTables;
 
 class MemberController
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('members::admin.members.index');
+        $request->validate(['applications' => ['nullable', Rule::in(['all', 'pending', 'approved', 'rejected'])]]);
+        return view('members::admin.members.index', ['pendingApplications' => DB::table('member_applications')->where('status', 'pending')->count()]);
     }
 
-    public function data()
+    public function data(Request $request)
     {
-        return DataTables::of(DB::table('member_profiles'))->addColumn('actions', fn ($member) =>
+        $request->validate(['applications' => ['nullable', Rule::in(['all', 'pending', 'approved', 'rejected'])]]);
+        $query = DB::table('member_profiles')->leftJoin('member_applications as application', 'application.member_profile_id', '=', 'member_profiles.id')
+            ->select('member_profiles.*', 'application.status as application_status');
+        if ($request->filled('applications')) {
+            $query->whereNotNull('application.id');
+            if ($request->applications !== 'all') $query->where('application.status', $request->applications);
+        }
+        return DataTables::of($query)->addColumn('actions', fn ($member) =>
             '<a class="row-action-btn" href="'.e(route('admin.members.show', $member->id)).'" aria-label="View member" title="View member"><i class="fa-solid fa-eye" aria-hidden="true"></i></a>'.
             (Gate::allows('manage-members') ? view('components.action-btn', [
                 'editUrl' => route('admin.members.edit', $member->id), 'editLabel' => 'Edit member '.$member->member_code,
@@ -82,6 +90,10 @@ class MemberController
                     $member = DB::table('member_profiles')->where('id', $id)->lockForUpdate()->first();
                     abort_if(!$member, 404);
                     abort_unless(hash_equals($this->version($member), $version), 409, 'Member information changed. Reload before saving.');
+                    $application = DB::table('member_applications')->where('member_profile_id', $id)->first();
+                    if ($application && $application->status !== 'approved' && $data['status'] === 'active') {
+                        throw ValidationException::withMessages(['status' => 'Review and approve the membership application in Member details before activating this member.']);
+                    }
                     if ($member->user_id && $data['contact_email'] !== $member->contact_email) {
                         throw ValidationException::withMessages(['contact_email' => 'This member has a linked login. Keep the verified login email or contact an administrator to review the account link.']);
                     }
@@ -111,7 +123,32 @@ class MemberController
         $user = $member->user_id ? User::find($member->user_id) : null;
         return view('members::admin.members.show', [
             'member' => $member, 'portalUser' => $user, 'statement' => $statement->forMember($member->id),
+            'application' => DB::table('member_applications as a')->leftJoin('projects as p', 'p.id', '=', 'a.preferred_project_id')
+                ->leftJoin('users as reviewer', 'reviewer.id', '=', 'a.reviewed_by_user_id')->where('a.member_profile_id', $member->id)
+                ->first(['a.*', 'p.name as project_name', 'reviewer.name as reviewer_name']),
         ]);
+    }
+
+    public function review(int $member, Request $request): RedirectResponse
+    {
+        $data = $request->validate(['decision' => ['required', Rule::in(['approved', 'rejected'])],
+            'review_note' => ['required_if:decision,rejected', 'nullable', 'string', 'max:500']]);
+        DB::transaction(function () use ($member, $request, $data) {
+            $profile = DB::table('member_profiles')->where('id', $member)->lockForUpdate()->first();
+            abort_unless($profile, 404);
+            $application = DB::table('member_applications')->where('member_profile_id', $member)->lockForUpdate()->first();
+            abort_unless($application, 404);
+            abort_unless($application->status === 'pending', 409, 'This application has already been reviewed. Reload to see the decision.');
+            abort_if($profile->user_id !== null, 409, 'Review the existing portal account before processing this application.');
+            DB::table('member_applications')->where('id', $application->id)->update([
+                'status' => $data['decision'], 'reviewed_by_user_id' => $request->user()->id,
+                'reviewed_at' => now(), 'review_note' => $data['review_note'] ?? null,
+            ]);
+            DB::table('member_profiles')->where('id', $member)->update(['status' => $data['decision'] === 'approved' ? 'active' : 'inactive', 'updated_at' => now()]);
+            $this->audit($request, $member, 'member.application.'.$data['decision']);
+        }, 3);
+        return back()->with('status', $data['decision'] === 'approved'
+            ? 'Membership approved. You can now create the member’s portal login below.' : 'Membership application rejected. Portal access remains disabled.');
     }
 
     public function credentials(int $member, Request $request): RedirectResponse
@@ -135,6 +172,10 @@ class MemberController
 
     private function setPortalPassword(object $profile, Request $request): void
     {
+        $application = DB::table('member_applications')->where('member_profile_id', $profile->id)->first();
+        if ($application && $application->status !== 'approved') {
+            throw ValidationException::withMessages(['portal' => 'Approve the membership application before assigning portal access.']);
+        }
         if ($profile->status !== 'active' || !$profile->contact_email) {
             throw ValidationException::withMessages(['contact_email' => 'An active member and email are required to set a portal password.']);
         }

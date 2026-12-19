@@ -6,7 +6,7 @@ BuildSelf uses nwidart Laravel Modules. Business code belongs to its owning modu
 |---|---|
 | AccessControl | User model, login, registration, profile, account middleware, roles, permissions and project access assignments |
 | Projects | Projects, buildings, floors, properties, availability, inventory history and square-foot pricing |
-| Members | Member profiles, member credentials and the customer portal |
+| Members | Member profiles, public membership applications, administrative review, member credentials and the customer portal |
 | Sales | Property inquiries, bookings, cancellations and sale agreements |
 | Finance | Installments, payments, reversals, receipts and member ledger calculations |
 | Ownership | Land share allocations and unit allotments |

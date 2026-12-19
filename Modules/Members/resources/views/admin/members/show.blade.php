@@ -2,6 +2,7 @@
     <div data-member-editor data-member-store="{{ route('admin.members.store') }}" data-member-refresh>
     @if (session('status'))<p role="status" class="mb-4 rounded-lg bg-emerald-50 p-4 text-sm text-emerald-800">{{ session('status') }}</p>@endif
     @if ($errors->any())<div role="alert" class="mb-4 rounded-lg bg-red-50 p-4 text-sm text-red-800">{{ implode(' ', $errors->all()) }}</div>@endif
+    @if($application) @include('members::admin.members.application') @endif
     <div class="mb-6 grid gap-5 lg:grid-cols-2">
         <section aria-labelledby="member-profile-title" class="rounded-xl border border-slate-200 bg-white p-6">
             <div class="mb-4 flex items-center justify-between gap-3">
@@ -19,7 +20,9 @@
             <h2 id="portal-access-title" class="mb-3 text-lg font-bold">Member portal access</h2>
             <p class="mb-4 text-sm text-slate-600">{{ $portalUser ? $portalUser->email.' · '.ucfirst($portalUser->member_portal_status ?? 'unconfigured') : 'Portal access has not been assigned.' }}</p>
             @can('manage-members')
-                @if (!$portalUser || $portalUser->member_portal_status !== 'suspended')
+                @if($application && $application->status !== 'approved')
+                    <p class="rounded-lg bg-amber-50 p-4 text-sm leading-6 text-amber-900">{{ $application->status === 'pending' ? 'Review and approve this application before creating a portal login.' : 'This application was rejected. Portal access has not been granted.' }}</p>
+                @elseif (!$portalUser || $portalUser->member_portal_status !== 'suspended')
                     <form method="POST" action="{{ route('admin.members.credentials', $member->id) }}" class="space-y-3">
                         @csrf
                         @if (!$portalUser)

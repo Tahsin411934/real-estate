@@ -19,7 +19,7 @@ class ProfessionalDemoSeeder extends \Illuminate\Database\Seeder
         'material_stock_movements','material_requisition_items','material_requisitions','project_material_stocks','materials',
         'sale_payment_allocations','money_receipts','sale_payment_reversals','sale_payments','sale_installments',
         'land_share_allocations','unit_allotments','property_sales','property_bookings','property_status_histories',
-        'properties','building_floors','buildings','member_profiles','access_activity_logs','activity_logs',
+        'properties','building_floors','buildings','member_applications','member_profiles','access_activity_logs','activity_logs',
         'user_project_roles','user_global_roles','role_permissions','roles','permissions','sessions','password_reset_tokens',
         'users','jobs','job_batches','failed_jobs','cache_locks','cache','contact_messages',
     ];
