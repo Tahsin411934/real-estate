@@ -45,12 +45,15 @@ class MaterialsController
         $issueItems = $kind === 'transactions' ? $this->scope(DB::table('material_requisition_items as i'), $request, 'i.project_id', 'issue')
             ->join('material_requisitions as r', 'r.id', '=', 'i.requisition_id')->join('materials as m', 'm.id', '=', 'i.material_id')
             ->join('projects as p', 'p.id', '=', 'i.project_id')->whereIn('r.status', ['approved', 'partially_issued'])
-            ->whereColumn('i.issued_qty', '<', 'i.requested_qty')->orderBy('r.id')->get(['i.*', 'r.requisition_number', 'm.name', 'm.unit_code', 'p.name as project_name']) : collect();
+            ->whereColumn('i.issued_qty', '<', 'i.requested_qty')
+            ->when($request->filled('project'), fn ($q) => $q->where('i.project_id', $request->project))
+            ->orderBy('r.id')->get(['i.*', 'r.requisition_number', 'm.name', 'm.unit_code', 'p.name as project_name']) : collect();
         return view('materials::index', compact('kind', 'projects', 'materials', 'catalog', 'requestProjects', 'receiptProjects', 'issueItems'));
     }
 
     public function data(string $kind, Request $request)
     {
+        if ($kind === 'approvals') abort_unless($this->access->projectIds($request->user(), 'materials.approve') !== [], 403);
         $request->validate(['project' => ['nullable', 'integer', 'min:1']]);
         if ($request->filled('project')) $this->inventory->authorize($request->user(), (int) $request->project, 'view');
         if ($kind === 'catalog') {

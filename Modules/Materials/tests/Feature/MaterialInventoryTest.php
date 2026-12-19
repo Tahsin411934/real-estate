@@ -122,6 +122,16 @@ class MaterialInventoryTest extends TestCase
         $this->assertDatabaseCount('material_stock_movements',0);
     }
 
+    public function test_transaction_project_filter_only_offers_that_projects_approved_items(): void
+    {
+        $a = $this->project(); $b = $this->project('OTHER'); $this->actor(); $material = $this->material();
+        $first = $this->requisition($a, [['material_id' => $material, 'quantity' => '1']]);
+        $second = $this->requisition($b, [['material_id' => $material, 'quantity' => '2']]);
+        $this->approve($first); $this->approve($second);
+        $this->get('/admin/materials/transactions?project='.$a)->assertOk()->assertSee('REQ-0')->assertDontSee('REQ-1');
+        $this->get('/admin/materials/transactions?project='.$b)->assertOk()->assertSee('REQ-1')->assertDontSee('REQ-0');
+    }
+
     public function test_read_only_access_cannot_mutate_and_guests_cannot_enter(): void
     {
         $p=$this->project(); $m=$this->material();
@@ -129,6 +139,7 @@ class MaterialInventoryTest extends TestCase
         $this->actor($p,['admin.access','materials.view']);
         $this->get('/admin/materials/stock')->assertOk();
         $this->get('/admin/materials/approvals')->assertForbidden();
+        $this->getJson('/admin/materials/approvals/data?draw=1')->assertForbidden();
         $this->postJson('/admin/materials/receipts',['project_id'=>$p,'material_id'=>$m,'quantity'=>'1','movement_number'=>'R'])->assertForbidden();
         $this->postJson('/admin/materials/requisitions',['project_id'=>$p,'requisition_number'=>'READONLY','items'=>[['material_id'=>$m,'quantity'=>'1']]])->assertForbidden();
     }
