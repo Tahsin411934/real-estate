@@ -18,22 +18,6 @@
         <button type="button" data-sidebar-close class="rounded-md px-2 py-1 text-sm lg:hidden">Close</button>
     </div>
 
-    <section aria-label="Active project" class="shrink-0 border-b border-white/8 px-4 py-3.5"
-             data-sidebar-expanded>
-        <p class="mb-1 text-[.65rem] font-bold tracking-wide text-amber-400 uppercase">Active Project</p>
-        @if ($activeProject ?? null)
-            <div class="flex items-center justify-between gap-2">
-                <p class="truncate text-sm font-bold" title="{{ $activeProject->name }}">{{ $activeProject->name }}</p>
-                <span class="shrink-0 rounded-full bg-emerald-400/15 px-2 py-0.5 text-[.65rem] font-bold text-emerald-300">Active</span>
-            </div>
-            @if ($activeProject->district)
-                <p class="mt-0.5 truncate text-[.7rem] text-blue-200/80">{{ $activeProject->district }}</p>
-            @endif
-        @else
-            <p class="text-xs text-blue-100/75">No active project</p>
-        @endif
-    </section>
-
     <div data-sidebar-scroll class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3 [scrollbar-color:#536279_transparent] [scrollbar-width:thin]">
         <div class="mb-3" data-sidebar-expanded>
             <label for="admin-menu-search" class="sr-only">Filter navigation</label>

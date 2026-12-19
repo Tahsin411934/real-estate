@@ -19,8 +19,6 @@ class ProjectsServiceProvider extends ModuleServiceProvider
             $access = app(AdminAccess::class);
             $view->with([
                 'showPlannedPages' => $user && $access->hasGlobal($user, 'access.manage'),
-                'activeProject' => $user ? $access->visibleProjects($user)->where('status', 'active')
-                    ->orderBy('name')->orderBy('id')->first(['name', 'district']) : null,
             ]);
         });
 
