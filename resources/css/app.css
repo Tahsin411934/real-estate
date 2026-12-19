@@ -8,6 +8,7 @@
 @import '../../Modules/AccessControl/resources/assets/css/app.css';
 @import '../../Modules/Dashboard/resources/assets/css/app.css';
 @import '../../Modules/Website/resources/assets/css/app.css';
+@import '../../Modules/Website/resources/assets/css/about.css';
 @import '../../Modules/Members/resources/assets/css/enrollment.css';
 @import '../../Modules/Construction/resources/assets/css/app.css';
 @plugin '@tailwindcss/forms';
