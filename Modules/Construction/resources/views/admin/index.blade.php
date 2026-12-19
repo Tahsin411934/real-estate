@@ -10,9 +10,11 @@
     $columns[] = ['label'=>'Actions','data'=>'actions','searchable'=>false,'orderable'=>false,'className'=>'no-export whitespace-nowrap'];
 @endphp
 <x-admin.layout :title="$title" loading-table="construction-table">
+    <div data-construction-page data-kind="{{ $kind }}" data-project-filter="{{ request('project') }}">
+    <p hidden data-construction-notice role="status" class="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"></p>
     <div class="mb-5 grid grid-cols-2 gap-3 xl:grid-cols-4">
         @foreach (['milestones'=>'Milestones','completed'=>'Completed','overdue'=>'Past target date','updates'=>'Published updates'] as $key=>$label)
-            <div class="rounded-xl border border-slate-200 bg-white px-5 py-4"><p class="text-xs text-slate-500">{{ $label }}</p><p class="mt-2 text-2xl font-bold {{ $key === 'overdue' && $stats[$key] ? 'text-amber-700' : 'text-[#102b50]' }}">{{ number_format($stats[$key]) }}</p></div>
+            <div class="rounded-xl border border-slate-200 bg-white px-5 py-4"><p class="text-xs text-slate-500">{{ $label }}</p><p data-construction-stat="{{ $key }}" class="mt-2 text-2xl font-bold {{ $key === 'overdue' && $stats[$key] ? 'text-amber-700' : 'text-[#102b50]' }}">{{ number_format($stats[$key]) }}</p></div>
         @endforeach
     </div>
     <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
@@ -20,6 +22,8 @@
         <form method="get" class="flex items-end gap-2"><label class="text-xs font-semibold text-slate-600">Project<select name="project" class="admin-form-input mt-1"><option value="">All permitted projects</option>@foreach($projects as $project)<option value="{{ $project->id }}" @selected((string)request('project') === (string)$project->id)>{{ $project->name }}</option>@endforeach</select></label><x-secondary-button type="submit">Filter</x-secondary-button></form>
     </div>
     <x-admin.data-table id="construction-table" :title="$title" :columns="$columns" :source="route('admin.construction.data', ['kind'=>$kind,'project'=>request('project')])" :export-buttons="true">
-        <x-slot:actions>@if($canCreate)<x-primary-button :href="route('admin.construction.create', ['kind'=>$kind,'project'=>request('project')])">{{ $kind === 'milestones' ? 'Add milestone' : 'Add site update' }}</x-primary-button>@endif</x-slot:actions>
+        <x-slot:actions>@if($canCreate)<x-primary-button type="button" data-construction-add="{{ route('admin.construction.create', ['kind'=>$kind,'project'=>request('project')]) }}" aria-haspopup="dialog" aria-controls="construction-drawer">{{ $kind === 'milestones' ? 'Add milestone' : 'Add site update' }}</x-primary-button>@endif</x-slot:actions>
     </x-admin.data-table>
+    @if($canCreate) @include('construction::admin.drawer') @endif
+    </div>
 </x-admin.layout>

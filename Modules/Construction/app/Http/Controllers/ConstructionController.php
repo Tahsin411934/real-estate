@@ -24,13 +24,19 @@ class ConstructionController
     {
         $this->filters($request);
         $projects = $this->access->scope(DB::table('projects'), $request->user(), 'id')->orderBy('name')->get(['id', 'name']);
-        $canCreate = $this->access->scope(DB::table('projects'), $request->user(), 'id', 'manage')->exists();
+        $editor = $this->editorData($kind, $request);
+        $canCreate = $editor['editorProjects']->isNotEmpty();
+        $stats = $this->stats($request);
+        return view('construction::admin.index', compact('kind', 'projects', 'canCreate', 'stats') + $editor);
+    }
+
+    private function stats(Request $request): array
+    {
         $milestones = $this->access->scope(DB::table('construction_milestones'), $request->user())->when($request->filled('project'), fn ($q) => $q->where('project_id', $request->project));
         $updates = $this->access->scope(DB::table('construction_updates'), $request->user())->when($request->filled('project'), fn ($q) => $q->where('project_id', $request->project));
-        $stats = ['milestones' => (clone $milestones)->count(), 'completed' => (clone $milestones)->where('status', 'completed')->count(),
+        return ['milestones' => (clone $milestones)->count(), 'completed' => (clone $milestones)->where('status', 'completed')->count(),
             'overdue' => (clone $milestones)->where('status', '<>', 'completed')->where('target_on', '<', now('Asia/Dhaka')->toDateString())->count(),
             'updates' => (clone $updates)->whereNotNull('published_at')->count()];
-        return view('construction::admin.index', compact('kind', 'projects', 'canCreate', 'stats'));
     }
 
     public function data(string $kind, Request $request)
@@ -40,15 +46,15 @@ class ConstructionController
             ->join('projects as p', 'p.id', '=', 'record.project_id')->select('record.*', 'p.name as project_name');
         if ($request->filled('project')) $query->where('record.project_id', $request->project);
         return DataTables::query($query)
-            ->addColumn('visibility', fn ($row) => $row->published_at ? 'Published' : 'Internal draft')
+            ->addColumn('visibility', fn ($row) => view('components.admin.status-badge', ['active' => (bool) $row->published_at, 'activeLabel'=>'Published', 'inactiveLabel'=>'Internal draft'])->render())
             ->editColumn('progress', fn ($row) => isset($row->progress) ? $row->progress.'%' : '')
             ->editColumn('stage', fn ($row) => isset($row->stage) ? ConstructionProgress::STAGES[$row->stage] : '')
             ->editColumn('status', fn ($row) => isset($row->status) ? ConstructionProgress::STATUSES[$row->status] : '')
             ->addColumn('actions', function ($row) use ($kind, $request) {
-                $view = '<a class="row-action-btn" href="'.e(route('admin.construction.show', [$kind, $row->id])).'" aria-label="View details"><i class="fa-solid fa-eye" aria-hidden="true"></i></a>';
-                if ($this->editable($row, $request)) $view .= ' <a class="row-action-btn" href="'.e(route('admin.construction.edit', [$kind, $row->id])).'" aria-label="Edit record"><i class="fa-solid fa-pen" aria-hidden="true"></i></a>';
-                return $view;
-            })->rawColumns(['actions'])->toJson();
+                return view('components.action-btn', ['viewUrl'=>route('admin.construction.show', [$kind,$row->id]),
+                    'editUrl'=>$this->editable($row, $request) ? route('admin.construction.edit', [$kind,$row->id]) : null,
+                    'editDialog'=>'construction-drawer', 'editLabel'=>'Edit record'])->render();
+            })->rawColumns(['actions','visibility'])->toJson();
     }
 
     private function editable(object $record, Request $request): bool
@@ -79,15 +85,30 @@ class ConstructionController
         return $this->form($kind, $request, $row);
     }
 
-    private function form(string $kind, Request $request, ?object $record = null)
+    private function editorData(string $kind, Request $request, ?object $record = null): array
     {
         $projects = $this->access->scope(DB::table('projects'), $request->user(), 'id', 'manage')
             ->when($record, fn ($q) => $q->where('id', $record->project_id))->orderBy('name')->get(['id', 'name']);
-        abort_if($projects->isEmpty(), 403);
         $publishIds = $projects->filter(fn ($p) => $this->access->allows($request->user(), (int) $p->id, 'publish'))->pluck('id')->map(fn ($id) => (int) $id)->values();
-        $milestones = $kind === 'updates' ? DB::table('construction_milestones')->whereIn('project_id', $projects->pluck('id'))->orderBy('target_on')->get(['id', 'project_id', 'title', 'published_at']) : collect();
+        $milestoneOptions = $kind === 'updates' ? DB::table('construction_milestones')->whereIn('project_id', $projects->pluck('id'))->orderBy('target_on')->get(['id', 'project_id', 'title', 'published_at']) : collect();
+        return ['editorProjects'=>$projects, 'publishIds'=>$publishIds, 'milestoneOptions'=>$milestoneOptions];
+    }
+
+    private function form(string $kind, Request $request, ?object $record = null)
+    {
+        $editor = $this->editorData($kind, $request, $record);
+        abort_if($editor['editorProjects']->isEmpty(), 403);
         $images = $kind === 'updates' && $record ? DB::table('construction_images')->where('update_id', $record->id)->orderBy('sort_order')->get(['id']) : collect();
-        return view('construction::admin.form', compact('kind', 'record', 'projects', 'publishIds', 'milestones', 'images'));
+        if ($request->expectsJson()) {
+            $data = $record ? (array) $record : ['project_id'=>$request->query('project', $editor['editorProjects']->count() === 1 ? $editor['editorProjects']->first()->id : ''),
+                'title'=>'','stage'=>'site_preparation','status'=>'planned','progress'=>0,'starts_on'=>'','target_on'=>'','completed_on'=>'',
+                'description'=>'','body'=>'','observed_on'=>now('Asia/Dhaka')->toDateString(),'milestone_id'=>''];
+            $data['is_published'] = (int) (bool) $record?->published_at;
+            return response()->json(['data'=>$data, 'projects'=>$editor['editorProjects'], 'publish_project_ids'=>$editor['publishIds'],
+                'milestones'=>$editor['milestoneOptions'], 'images'=>$images->map(fn ($image)=>['id'=>$image->id,'url'=>route('admin.construction.image',$image->id)]),
+                'save_url'=>$record ? route('admin.construction.update',[$kind,$record->id]) : route('admin.construction.store',$kind)]);
+        }
+        return view('construction::admin.form', compact('kind', 'record') + $editor);
     }
 
     public function store(string $kind, SaveConstructionRequest $request)
@@ -102,10 +123,11 @@ class ConstructionController
 
     private function save(string $kind, SaveConstructionRequest $request, ?int $id = null)
     {
+        $this->filters($request);
         $id = $this->progress->save($kind, $request->validated(), $request->file('images', []), $request->user(), $id);
-        $request->session()->flash('construction_success', 'Construction record saved.');
         $url = route('admin.construction.show', [$kind, $id]);
-        return $request->expectsJson() ? response()->json(['redirect' => $url]) : redirect($url);
+        if ($request->expectsJson()) return response()->json(['id'=>$id,'message'=>'Construction record saved.','redirect'=>$url,'stats'=>$this->stats($request)]);
+        return redirect($url)->with('construction_success','Construction record saved.');
     }
 
     public function show(string $kind, int $record, Request $request)
@@ -117,7 +139,8 @@ class ConstructionController
         $history = DB::table('construction_activity as a')->leftJoin('users as u', 'u.id', '=', 'a.actor_user_id')
             ->where('a.project_id', $record->project_id)->where('a.subject_type', $kind)->where('a.subject_id', $record->id)
             ->orderByDesc('a.id')->limit(20)->get(['a.*', 'u.name as actor_name']);
-        return view('construction::admin.show', compact('kind', 'record', 'canEdit', 'images', 'history', 'linkedMilestone'));
+        $editor = $canEdit ? $this->editorData($kind,$request,$record) : [];
+        return view('construction::admin.show', compact('kind', 'record', 'canEdit', 'images', 'history', 'linkedMilestone') + $editor);
     }
 
     public function image(int $image, Request $request, SitePhotos $photos)

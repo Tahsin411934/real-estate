@@ -1,1 +1,1 @@
-{"name":"buildself/construction","type":"library","autoload":{"psr-4":{"Modules\\Construction\\":"app/"}},"autoload-dev":{"psr-4":{"Modules\\Construction\\Tests\\":"tests/"}}}
+{"name":"buildself/construction","type":"library","autoload":{"psr-4":{"Modules\\Construction\\":"app/","Modules\\Construction\\Database\\Seeders\\":"database/seeders/"}},"autoload-dev":{"psr-4":{"Modules\\Construction\\Tests\\":"tests/"}}}

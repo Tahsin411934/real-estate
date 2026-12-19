@@ -22,6 +22,8 @@ Root app contains the base controller, shared layout components and application 
 
 Materials uses the shared action button and admin drawer components for catalog, draft requisitions, receipts and issues. Its drawer content and AJAX editor stay inside Materials. Only draft requisitions can be edited; posted stock movements remain immutable.
 
+Construction uses the same shared action button, drawer, status badge and data table components. Its module owns the milestone/site update fields, photo editor, permissions and demo seeder. Demo schedules are labelled and gallery illustrations are explicitly distinguished from current site photographs.
+
 Cross-module calls use explicit imports. AccessControl supplies the shared identity and authorization services. Members uses Finance for statements and receipts. Sales coordinates bookings with Ownership allotments. Website submits contact enquiries through the Sales inquiry model and reads project inventory for public presentation. DemoData coordinates domain services for reproducible sample records.
 
 Module view references use their namespace, such as sales::admin.bookings.index and finance::admin.payments.index. Route names and URLs remain unchanged. The shared sidebar configuration aggregates navigation for the enabled modules.

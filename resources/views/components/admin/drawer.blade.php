@@ -1,7 +1,7 @@
-@props(['id'])
+@props(['id', 'maxWidth' => 'lg'])
 
 <dialog id="{{ $id }}" aria-labelledby="{{ $id }}-title"
-        {{ $attributes->class('admin-drawer fixed inset-y-0 start-auto end-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-white p-0 text-slate-900 shadow-2xl sm:max-w-lg') }}
+        {{ $attributes->class(['admin-drawer fixed inset-y-0 start-auto end-0 h-dvh max-h-none w-full max-w-none overflow-hidden border-0 bg-white p-0 text-slate-900 shadow-2xl', 'sm:max-w-2xl' => $maxWidth === '2xl', 'sm:max-w-lg' => $maxWidth !== '2xl']) }}
         data-dialog>
     <div class="flex h-full flex-col">
         <header class="flex shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-slate-50 px-5 py-4 sm:px-6">

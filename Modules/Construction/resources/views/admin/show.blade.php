@@ -1,6 +1,7 @@
 <x-admin.layout :title="$record->title">
+    <div data-construction-page data-kind="{{ $kind }}" data-construction-refresh data-project-filter="{{ $record->project_id }}">
     @if(session('construction_success'))<p role="status" class="mb-5 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{{ session('construction_success') }}</p>@endif
-    <div class="mb-5 flex flex-wrap items-center justify-between gap-4"><div><p class="text-sm text-slate-500">{{ $record->project_name }}</p><p class="mt-2 inline-flex rounded-full px-3 py-1 text-xs font-bold {{ $record->published_at ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800' }}">{{ $record->published_at ? 'Published to members' : 'Internal draft' }}</p></div><div class="flex items-center gap-4"><a href="{{ route('admin.construction.index', $kind) }}" class="text-sm font-semibold text-slate-500">Back to list</a>@if($canEdit)<x-primary-button :href="route('admin.construction.edit', [$kind,$record->id])">Edit {{ $kind === 'milestones' ? 'milestone' : 'update' }}</x-primary-button>@endif</div></div>
+    <div class="mb-5 flex flex-wrap items-center justify-between gap-4"><div><p class="text-sm text-slate-500">{{ $record->project_name }}</p><x-admin.status-badge :active="(bool)$record->published_at" active-label="Published to members" inactive-label="Internal draft" class="mt-2" /></div><div class="flex items-center gap-4"><a href="{{ route('admin.construction.index', $kind) }}" class="text-sm font-semibold text-slate-500">Back to list</a>@if($canEdit)<x-primary-button type="button" data-action-edit="{{ route('admin.construction.edit', [$kind,$record->id]) }}" aria-haspopup="dialog" aria-controls="construction-drawer">Edit {{ $kind === 'milestones' ? 'milestone' : 'update' }}</x-primary-button>@endif</div></div>
     <div class="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(240px,1fr)]">
         <article class="min-w-0 rounded-xl border border-slate-200 bg-white p-5 sm:p-7"><h2 class="text-xl leading-8 font-bold text-[#102b50]">{{ $record->title }}</h2>
             @if($kind === 'milestones')
@@ -13,5 +14,7 @@
             @endif
         </article>
         <aside class="rounded-xl border border-slate-200 bg-white p-5"><h2 class="text-sm font-bold text-[#102b50]">Record history</h2><p class="mt-1 text-xs text-slate-400">Latest 20 changes · current revision {{ $record->lock_version }}</p><ol class="mt-5 space-y-5">@foreach($history as $entry)@php($change = json_decode($entry->changes, true)['after'] ?? [])<li class="border-s-2 border-amber-200 ps-3"><p class="text-xs font-semibold text-slate-700">{{ $entry->actor_name ?: 'Office team' }} · {{ ucfirst($entry->action) }}</p><p class="mt-1 text-xs text-slate-400">{{ $entry->created_at }}</p><p class="mt-1 text-xs text-slate-500">{{ !empty($change['published_at']) ? 'Published' : 'Internal draft' }}@if(isset($change['progress'])) · {{ $change['progress'] }}% @endif</p></li>@endforeach</ol></aside>
+    </div>
+    @if($canEdit) @include('construction::admin.drawer') @endif
     </div>
 </x-admin.layout>
