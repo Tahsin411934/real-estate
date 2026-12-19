@@ -28,7 +28,7 @@
                 @else
                     <a class="site-button site-button-outline" href="{{ route('login') }}" @if (request()->routeIs('login')) aria-current="page" @endif>Login</a>
                 @endauth
-                <a class="btn-primary" href="{{ route('members.join') }}" @if(request()->routeIs('members.join')) aria-current="page" @endif>Become a Member <span aria-hidden="true">↗</span></a>
+                <a class="btn-primary" href="{{ route('members.join') }}" @if(request()->routeIs('members.join')) aria-current="page" @endif>Become a Member</a>
             </div>
         </nav>
     </div>
