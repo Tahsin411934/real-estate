@@ -52,15 +52,15 @@ class MaterialsSampleSeeder extends Seeder
             // Serialize repeat runs for the same projects before checking sample references.
             DB::table('projects')->whereIn('id', $projects)->orderBy('id')->lockForUpdate()->get();
             $counts = ['materials' => 0, 'receipts' => 0, 'requisitions' => 0, 'issues' => 0];
-            $materials = [];
-            foreach (self::CATALOG as $key => [$name, $unit, $quantity]) {
+            foreach ($projects as $project) {
+              $materials = [];
+              foreach (self::CATALOG as $key => [$name, $unit, $quantity]) {
                 $code = 'SAMPLE-'.$key;
-                $counts['materials'] += DB::table('materials')->insertOrIgnore(['code' => $code, 'name' => $name, 'unit_code' => $unit, 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
-                $row = DB::table('materials')->where('code', $code)->lockForUpdate()->first();
+                $counts['materials'] += DB::table('materials')->insertOrIgnore(['project_id'=>$project,'code' => $code, 'name' => $name, 'unit_code' => $unit, 'is_active' => true, 'created_at' => now(), 'updated_at' => now()]);
+                $row = DB::table('materials')->where('project_id',$project)->where('code', $code)->lockForUpdate()->first();
                 if ($row->name !== $name || $row->unit_code !== $unit || !$row->is_active) throw ValidationException::withMessages(['materials' => 'An existing sample catalog entry was changed. Review it before re-running the seeder.']);
                 $materials[$key] = (int) $row->id;
-            }
-            foreach ($projects as $project) {
+              }
                 foreach (self::CATALOG as $key => [$name, $unit, $quantity]) {
                     $reference = 'SMP-RCV-'.$key;
                     if (DB::table('material_stock_movements')->where('project_id', $project)->where('movement_number', $reference)->exists()) continue;

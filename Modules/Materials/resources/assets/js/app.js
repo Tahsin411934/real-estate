@@ -37,6 +37,14 @@ document.querySelectorAll('[data-materials-page]').forEach((root) => {
             });
         }
         function showError(message) { error.textContent = message;error.hidden = false; }
+        function scopeMaterials() {
+            const project=field('project_id')?.value;
+            form.querySelectorAll('option[data-material-project]').forEach(option => {
+                option.hidden=option.dataset.materialProject!==project;option.disabled=option.hidden;
+                if(option.selected && option.disabled)option.parentElement.value='';
+            });
+        }
+        field('project_id')?.addEventListener('change',scopeMaterials);
         function rowButtons() {
             const rows = form.querySelectorAll('[data-material-items] [data-material-item]');
             rows.forEach((row) => { row.querySelector('[data-remove-material-item]').disabled = rows.length <= 1; });
@@ -49,11 +57,14 @@ document.querySelectorAll('[data-materials-page]').forEach((root) => {
             const row = holder.lastElementChild;
             if (item.material_id) {
                 const select = row.querySelector('select');
-                if (![...select.options].some((option) => option.value === String(item.material_id))) select.add(new Option(`${item.name} (${item.unit_code}, inactive)`, item.material_id));
+                if (![...select.options].some((option) => option.value === String(item.material_id))) {
+                    const option=new Option(`${item.name} (${item.unit_code}, inactive)`,item.material_id);option.dataset.materialProject=field('project_id').value;select.add(option);
+                }
                 select.value = String(item.material_id);
                 row.querySelector('input[type="number"]').value = item.quantity;
             }
             rowButtons();
+            scopeMaterials();
         }
         async function open(button, url = '') {
             controller?.abort();controller = new AbortController();
@@ -62,6 +73,7 @@ document.querySelectorAll('[data-materials-page]').forEach((root) => {
             clearErrors();form.reset();
             if (notice) notice.hidden = true;
             if (field('project_id')) field('project_id').disabled = false;
+            scopeMaterials();
             if (field('unit_code')) field('unit_code').disabled = false;
             drawer.querySelector('[data-material-unit-note]')?.setAttribute('hidden', '');
             if (title) title.textContent = kind === 'catalog' ? (url ? 'Edit material' : 'Add material') : (url ? 'Edit draft requisition' : 'Add requisition');
@@ -85,6 +97,7 @@ document.querySelectorAll('[data-materials-page]').forEach((root) => {
                 }
                 updateUrl = result.update_url;version = result.version;
                 if (kind === 'catalog') {
+                    field('project_id').disabled = true;
                     field('unit_code').disabled = Boolean(result.unit_locked);
                     drawer.querySelector('[data-material-unit-note]').hidden = !result.unit_locked;
                 }

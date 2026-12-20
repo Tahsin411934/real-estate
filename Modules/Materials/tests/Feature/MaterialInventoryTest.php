@@ -31,9 +31,9 @@ class MaterialInventoryTest extends TestCase
         return $user;
     }
 
-    private function material(string $code = 'CEM'): int
+    private function material(string $code = 'CEM', ?int $project = null): int
     {
-        return DB::table('materials')->insertGetId(['code' => $code, 'name' => 'Cement '.$code, 'unit_code' => 'bag', 'is_active' => true]);
+        return DB::table('materials')->insertGetId(['project_id'=>$project ?? DB::table('projects')->orderBy('id')->value('id'),'code' => $code, 'name' => 'Cement '.$code, 'unit_code' => 'bag', 'is_active' => true]);
     }
 
     private function requisition(int $project, array $items): int
@@ -107,7 +107,7 @@ class MaterialInventoryTest extends TestCase
 
     public function test_project_scope_enforced_for_lists_details_approvals_receipts_and_issues(): void
     {
-        $a=$this->project(); $b=$this->project('OTHER'); $this->actor(); $m=$this->material();
+        $a=$this->project(); $b=$this->project('OTHER'); $this->actor(); $m=$this->material('CEM',$b);
         $id=$this->requisition($b,[['material_id'=>$m,'quantity'=>'1']]); $this->approve($id);
         $item=DB::table('material_requisition_items')->value('id');
         $this->actor($a,['admin.access','materials.view','materials.request','materials.approve','materials.receive','materials.issue']);
@@ -126,7 +126,8 @@ class MaterialInventoryTest extends TestCase
     {
         $a = $this->project(); $b = $this->project('OTHER'); $this->actor(); $material = $this->material();
         $first = $this->requisition($a, [['material_id' => $material, 'quantity' => '1']]);
-        $second = $this->requisition($b, [['material_id' => $material, 'quantity' => '2']]);
+        $otherMaterial=$this->material('CEM',$b);
+        $second = $this->requisition($b, [['material_id' => $otherMaterial, 'quantity' => '2']]);
         $this->approve($first); $this->approve($second);
         $this->get('/admin/materials/transactions?project='.$a)->assertOk()->assertSee('REQ-0')->assertDontSee('REQ-1');
         $this->get('/admin/materials/transactions?project='.$b)->assertOk()->assertSee('REQ-1')->assertDontSee('REQ-0');
@@ -147,13 +148,13 @@ class MaterialInventoryTest extends TestCase
     public function test_catalog_unit_is_locked_after_use_and_inactive_material_cannot_receive_new_stock(): void
     {
         $p=$this->project(); $this->actor();
-        $data=['code'=>'CEM','name'=>'Cement','unit_code'=>'bag','is_active'=>1];
+        $data=['project_id'=>$p,'code'=>'CEM','name'=>'Cement','unit_code'=>'bag','is_active'=>1];
         $this->post('/admin/materials/catalog',$data)->assertSessionHasNoErrors();
         $m=DB::table('materials')->value('id');
         $receipt=['project_id'=>$p,'material_id'=>$m,'quantity'=>'0.001','movement_number'=>'R'];
         $this->post('/admin/materials/receipts',$receipt)->assertSessionHasNoErrors();
-        $this->patchJson('/admin/materials/catalog/'.$m,array_replace($data,['unit_code'=>'kg']))->assertUnprocessable()->assertJsonValidationErrors('unit_code');
-        $this->patch('/admin/materials/catalog/'.$m,array_replace($data,['is_active'=>0]))->assertSessionHasNoErrors();
+        $this->patchJson('/admin/materials/catalog/'.$m,array_replace($data,['unit_code'=>'kg','version'=>$this->getJson('/admin/materials/catalog/'.$m.'/edit')->json('version')]))->assertUnprocessable()->assertJsonValidationErrors('unit_code');
+        $this->patch('/admin/materials/catalog/'.$m,array_replace($data,['is_active'=>0,'version'=>$this->getJson('/admin/materials/catalog/'.$m.'/edit')->json('version')]))->assertSessionHasNoErrors();
         $this->postJson('/admin/materials/receipts',array_replace($receipt,['movement_number'=>'R2']))->assertUnprocessable();
         $this->assertDatabaseCount('material_stock_movements',1);
     }

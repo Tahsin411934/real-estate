@@ -26,9 +26,9 @@ class MaterialDrawerTest extends TestCase
         return DB::table('projects')->insertGetId(['code'=>$code,'name'=>$code.' project','slug'=>strtolower($code)]);
     }
 
-    private function material(string $code = 'CEM'): int
+    private function material(string $code = 'CEM', ?int $project = null): int
     {
-        return DB::table('materials')->insertGetId(['code'=>$code,'name'=>$code.' material','unit_code'=>'bag','is_active'=>1]);
+        return DB::table('materials')->insertGetId(['project_id'=>$project ?? DB::table('projects')->orderBy('id')->value('id'),'code'=>$code,'name'=>$code.' material','unit_code'=>'bag','is_active'=>1]);
     }
 
     private function draft(int $project, int $material, string $number = 'REQ-1'): int
@@ -40,7 +40,7 @@ class MaterialDrawerTest extends TestCase
     public function test_catalog_ajax_edit_prefills_drawer_locks_used_unit_and_rejects_stale_version(): void
     {
         $this->actor(); $p=$this->project();
-        $data=['code'=>'CEM','name'=>'Cement','unit_code'=>'bag','is_active'=>1];
+        $data=['project_id'=>$p,'code'=>'CEM','name'=>'Cement','unit_code'=>'bag','is_active'=>1];
         $this->postJson('/admin/materials/catalog',$data)->assertOk()->assertJsonPath('message','Material catalog saved.');
         $m=(int)DB::table('materials')->value('id');
         $edit=$this->getJson('/admin/materials/catalog/'.$m.'/edit')->assertOk()->assertJsonPath('unit_locked',false)->json();
@@ -89,7 +89,7 @@ class MaterialDrawerTest extends TestCase
 
     public function test_edit_endpoints_and_row_actions_enforce_request_and_catalog_permissions(): void
     {
-        $this->actor();$a=$this->project();$b=$this->project('OTHER');$m=$this->material();$id=$this->draft($b,$m);
+        $this->actor();$a=$this->project();$b=$this->project('OTHER');$m=$this->material('CEM',$b);$id=$this->draft($b,$m);
         $this->post('/logout');
         $this->getJson('/admin/materials/catalog/'.$m.'/edit')->assertUnauthorized();
         $this->actor($a,['materials.view','materials.request']);
@@ -106,7 +106,7 @@ class MaterialDrawerTest extends TestCase
     public function test_issue_options_refresh_remaining_amount_and_stay_in_project_and_requisition_scope(): void
     {
         $this->actor();$a=$this->project();$b=$this->project('OTHER');$m=$this->material();
-        $one=$this->draft($a,$m,'ONE');$two=$this->draft($a,$m,'TWO');$other=$this->draft($b,$m,'OTHER');
+        $one=$this->draft($a,$m,'ONE');$two=$this->draft($a,$m,'TWO');$other=$this->draft($b,$this->material('CEM',$b),'OTHER');
         foreach ([$one,$two,$other] as $id) {
             $this->post('/admin/materials/requisitions/'.$id.'/submit')->assertRedirect();
             $this->post('/admin/materials/requisitions/'.$id.'/approve')->assertRedirect();

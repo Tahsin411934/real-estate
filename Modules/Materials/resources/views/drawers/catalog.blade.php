@@ -4,6 +4,7 @@
     <form id="material-catalog-form" method="post" action="{{ route('admin.materials.catalog.store') }}" data-material-form="catalog">
         @csrf
         <fieldset class="grid gap-5">
+            <x-admin.project-select id="catalog-project" :projects="$catalogProjects" :selected="request('project')" />
             <label class="grid gap-2 text-sm font-semibold text-slate-700">Material code<input class="admin-form-input" name="code" maxlength="40" placeholder="CEM-OPC" required></label>
             <label class="grid gap-2 text-sm font-semibold text-slate-700">Material name<input class="admin-form-input" name="name" maxlength="160" placeholder="OPC Cement" required></label>
             <label class="grid gap-2 text-sm font-semibold text-slate-700">Base unit<select class="admin-form-input" name="unit_code" required>@foreach(['bag','kg','ton','cft','sqft','pcs','litre','m','m3'] as $unit)<option value="{{ $unit }}">{{ $unit }}</option>@endforeach</select></label>

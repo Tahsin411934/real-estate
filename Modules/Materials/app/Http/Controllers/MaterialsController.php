@@ -37,13 +37,14 @@ class MaterialsController
         if ($request->filled('project')) $this->inventory->authorize($request->user(), (int) $request->project, 'view');
         $permission = $kind === 'approvals' ? 'approve' : 'view';
         $projects = $this->scope(DB::table('projects'), $request, 'id', $permission)->orderBy('name')->get(['id', 'name']);
-        $materials = DB::table('materials')->where('is_active', true)->orderBy('name')->get();
-        $catalog = $this->access->hasGlobal($request->user(), 'materials.catalog');
+        $materials = $this->scope(DB::table('materials'),$request)->where('is_active', true)->when($request->filled('project'),fn ($q)=>$q->where('project_id',$request->project))->orderBy('name')->get();
+        $catalogProjects=$this->scope(DB::table('projects'),$request,'id','catalog')->orderBy('name')->get(['id','name']);
+        $catalog = $catalogProjects->isNotEmpty();
         $can = fn (string $action, int $project) => ($ids = $this->access->projectIds($request->user(), 'materials.'.$action)) === null || in_array($project, $ids);
         $requestProjects = $projects->filter(fn ($p) => $can('request', (int) $p->id));
         $receiptProjects = $projects->filter(fn ($p) => $can('receive', (int) $p->id));
         $issueItems = $kind === 'transactions' ? $this->issueItems($request) : collect();
-        return view('materials::index', compact('kind', 'projects', 'materials', 'catalog', 'requestProjects', 'receiptProjects', 'issueItems'));
+        return view('materials::index', compact('kind', 'projects', 'materials', 'catalog', 'catalogProjects', 'requestProjects', 'receiptProjects', 'issueItems'));
     }
 
     private function issueItems(Request $request)
@@ -71,11 +72,14 @@ class MaterialsController
         $request->validate(['project' => ['nullable', 'integer', 'min:1']]);
         if ($request->filled('project')) $this->inventory->authorize($request->user(), (int) $request->project, 'view');
         if ($kind === 'catalog') {
-            return DataTables::query(DB::table('materials'))
+            $query=$this->scope(DB::table('materials as m'),$request,'m.project_id')->join('projects as p','p.id','=','m.project_id')->select('m.*','p.name as project_name');
+            if($request->filled('project'))$query->where('m.project_id',$request->project);
+            return DataTables::query($query)
                 ->editColumn('is_active', fn ($row) => view('components.admin.status-badge', ['active' => (bool) $row->is_active])->render())
-                ->filterColumn('is_active', fn ($query, $keyword) => $query->whereRaw("CASE WHEN is_active = 1 THEN 'Active' ELSE 'Inactive' END LIKE ?", ['%'.$keyword.'%']))
+                ->filterColumn('m.is_active', fn ($query, $keyword) => $query->whereRaw("CASE WHEN m.is_active = 1 THEN 'Active' ELSE 'Inactive' END LIKE ?", ['%'.$keyword.'%']))
                 ->addColumn('actions', function ($row) use ($request) {
-                if (!$this->access->hasGlobal($request->user(), 'materials.catalog')) return '';
+                $ids=$this->access->projectIds($request->user(),'materials.catalog');
+                if ($ids!==null && !in_array((int)$row->project_id,$ids,true)) return '';
                 return view('components.action-btn', ['editUrl' => route('admin.materials.catalog.edit', $row->id),
                     'editDialog' => 'material-catalog-drawer', 'editLabel' => 'Edit material '.$row->code])->render();
             })->rawColumns(['actions', 'is_active'])->toJson();
@@ -106,8 +110,8 @@ class MaterialsController
 
     public function editMaterial(int $material, Request $request)
     {
-        abort_unless($this->access->hasGlobal($request->user(), 'materials.catalog'), 403);
-        $data = DB::table('materials')->where('id', $material)->first();
+        abort_unless($this->access->projectIds($request->user(),'materials.catalog')!==[],403);
+        $data = $this->scope(DB::table('materials'),$request,'project_id','catalog')->where('id', $material)->first();
         abort_unless($data, 404);
         return response()->json(['data' => $data, 'version' => hash('sha256', json_encode($data, JSON_THROW_ON_ERROR)),
             'unit_locked' => DB::table('project_material_stocks')->where('material_id', $material)->exists() || DB::table('material_requisition_items')->where('material_id', $material)->exists(),
@@ -116,16 +120,26 @@ class MaterialsController
 
     public function saveMaterial(Request $request, ?int $material = null)
     {
-        abort_unless($this->access->hasGlobal($request->user(), 'materials.catalog'), 403);
+        abort_unless($this->access->projectIds($request->user(),'materials.catalog')!==[],403);
+        $record=$material ? $this->scope(DB::table('materials'),$request,'project_id','catalog')->where('id',$material)->first() : null;
+        if($material)abort_unless($record,404);
+        if(!$request->filled('project_id') && $record)$request->merge(['project_id'=>$record->project_id]);
+        $projectData=$request->validate(['project_id'=>['required','integer',Rule::exists('projects','id')]]);
+        $project=(int)$projectData['project_id'];
+        if($record && $request->filled('project_id') && $project!==(int)$record->project_id)throw ValidationException::withMessages(['project_id'=>'An existing material cannot move between projects.']);
+        $this->inventory->authorize($request->user(),$project,'view');
+        $this->inventory->authorize($request->user(),$project,'catalog');
+        $request->merge(['project_id'=>$project]);
         $data = $request->validate([
-            'code' => ['required', 'string', 'max:40', 'regex:/^[A-Za-z0-9_-]+$/', Rule::unique('materials')->ignore($material)],
+            'project_id'=>['required','integer',Rule::exists('projects','id')],
+            'code' => ['required', 'string', 'max:40', 'regex:/^[A-Za-z0-9_-]+$/', Rule::unique('materials')->where('project_id',$project)->ignore($material)],
             'name' => ['required', 'string', 'max:160'], 'unit_code' => ['required', Rule::in(['bag', 'kg', 'ton', 'cft', 'sqft', 'pcs', 'litre', 'm', 'm3'])],
             'is_active' => ['required', 'boolean'],
-            'version' => [$material ? 'sometimes' : 'prohibited', 'string', 'size:64'],
+            'version' => [$material ? 'required' : 'prohibited', 'string', 'size:64'],
         ]);
         $version = $data['version'] ?? null;
         unset($data['version']);
-        DB::transaction(function () use ($data, $material, $version) {
+        try { DB::transaction(function () use ($data, $material, $version) {
             if ($material) {
                 $row = DB::table('materials')->where('id', $material)->lockForUpdate()->first();
                 abort_unless($row, 404);
@@ -136,7 +150,9 @@ class MaterialsController
                 }
                 DB::table('materials')->where('id', $material)->update($data + ['updated_at' => now()]);
             } else DB::table('materials')->insert($data + ['created_at' => now(), 'updated_at' => now()]);
-        }, 3);
+        }, 3); } catch (UniqueConstraintViolationException) {
+            throw ValidationException::withMessages(['code'=>'This project already has a material with that code.']);
+        }
         return $request->expectsJson() ? response()->json(['message' => 'Material catalog saved.']) : back()->with('material_success', 'Material catalog saved.');
     }
 
@@ -197,7 +213,7 @@ class MaterialsController
             ->join('materials as m', 'm.id', '=', 's.material_id')->leftJoin('users as u', 'u.id', '=', 's.recorded_by_user_id')
             ->where('i.requisition_id', $requisition)->orderByDesc('s.id')->get(['s.*', 'm.name', 'm.unit_code', 'u.name as recorded_by']);
         $can = fn (string $action) => ($ids = $this->access->projectIds($request->user(), 'materials.'.$action)) === null || in_array((int) $header->project_id, $ids);
-        $materials = DB::table('materials')->where('is_active', true)->orderBy('name')->get();
+        $materials = DB::table('materials')->where('project_id',$header->project_id)->where('is_active', true)->orderBy('name')->get();
         $requestProjects = DB::table('projects')->where('id', $header->project_id)->get(['id', 'name']);
         $issueItems = $items->filter(fn ($item) => MaterialInventory::units($item->requested_qty) > MaterialInventory::units($item->issued_qty))
             ->map(function ($item) use ($header) { $item->project_name = $header->project_name; $item->requisition_number = $header->requisition_number; return $item; });

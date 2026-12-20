@@ -218,7 +218,7 @@ class SubscriptionLifecycleTest extends TestCase
         [$root,$project]=$this->setupProject(false);
         $other=DB::table('projects')->insertGetId(['name'=>'Other tenant','code'=>'OTHER','slug'=>'other-tenant']);
         $otherBuilding=DB::table('buildings')->insertGetId(['project_id'=>$other,'code'=>'SECRET','name'=>'Other building']);
-        $material=DB::table('materials')->insertGetId(['code'=>'CEMENT','name'=>'Cement','unit_code'=>'bag','is_active'=>true]);
+        $material=DB::table('materials')->insertGetId(['project_id'=>$project,'code'=>'CEMENT','name'=>'Cement','unit_code'=>'bag','is_active'=>true]);
         $this->actingAs(User::where('email','lifecycle@example.test')->firstOrFail());
         $building=$this->postJson('/admin/inventory/buildings',['code'=>'OWN','name'=>'Own building'])->assertOk()->json('id');
         $floor=$this->postJson('/admin/inventory/floors',['building_id'=>$building,'level'=>1,'label'=>'First floor'])->assertOk()->json('id');

@@ -60,7 +60,7 @@ class MaterialInventory
                 throw ValidationException::withMessages(['items' => 'Add at least one material and select each material only once.']);
             }
             foreach ($items as $item) {
-                $this->activeMaterial((int) $item['material_id']);
+                $this->activeMaterial((int) $item['material_id'],$project);
                 DB::table('material_requisition_items')->insert([
                     'project_id' => $project, 'requisition_id' => $id, 'material_id' => $item['material_id'],
                     'requested_qty' => self::decimal($this->positive($item['quantity'])), 'issued_qty' => '0.000',
@@ -111,7 +111,7 @@ class MaterialInventory
             $items = collect($data['items'])->sortBy('material_id');
             if ($items->isEmpty() || $items->pluck('material_id')->duplicates()->isNotEmpty()) throw ValidationException::withMessages(['items' => 'Choose each material only once.']);
             foreach ($items as $item) {
-                $this->activeMaterial((int) $item['material_id']);
+                $this->activeMaterial((int) $item['material_id'],(int)$header->project_id);
                 $this->positive($item['quantity']);
             }
             DB::table('material_requisitions')->where('id', $id)->update(['requisition_number' => $data['requisition_number'],
@@ -130,7 +130,7 @@ class MaterialInventory
         $this->authorize($actor, $project, 'receive');
         $quantity = $this->positive($data['quantity']);
         DB::transaction(function () use ($data, $actor, $project, $material, $quantity) {
-            $this->activeMaterial($material);
+            $this->activeMaterial($material,$project);
             DB::table('project_material_stocks')->insertOrIgnore(['project_id' => $project, 'material_id' => $material, 'on_hand_qty' => '0.000', 'updated_at' => now()]);
             $stock = DB::table('project_material_stocks')->where('project_id', $project)->where('material_id', $material)->lockForUpdate()->first();
             $balance = self::decimal(self::units($stock->on_hand_qty) + $quantity);
@@ -167,9 +167,9 @@ class MaterialInventory
         }, 3);
     }
 
-    private function activeMaterial(int $id): void
+    private function activeMaterial(int $id, int $project): void
     {
-        $material = DB::table('materials')->where('id', $id)->lockForUpdate()->first();
+        $material = DB::table('materials')->where('id', $id)->where('project_id',$project)->lockForUpdate()->first();
         if (!$material || !$material->is_active) throw ValidationException::withMessages(['material_id' => 'Choose an active material.']);
     }
 
