@@ -4,7 +4,7 @@
         <section class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white">
             <div class="relative h-32 bg-gradient-to-r from-[#102b50] to-[#28547b] sm:h-40"><div class="absolute inset-0 flex items-center justify-end overflow-hidden px-6 text-white/10" aria-hidden="true"><i class="fa-solid fa-city text-8xl sm:text-9xl"></i></div><p class="absolute start-6 top-5 text-[10px] font-bold tracking-[.2em] text-amber-200 uppercase">Your project workspace</p></div>
             <div class="relative px-5 pb-6 sm:px-7">
-                <div class="-mt-10 mb-4 flex flex-wrap items-end justify-between gap-4"><span class="relative grid size-20 place-items-center rounded-2xl border-4 border-white bg-amber-50 text-3xl text-amber-700 shadow-sm"><i class="fa-solid fa-building" aria-hidden="true"></i></span><div class="flex flex-wrap items-center gap-3">@can('update-admin-project',$project->id)<x-action-btn :edit-url="route('admin.projects.edit',$project->id)" edit-dialog="project-drawer" edit-label="Edit my project" />@endcan</div></div>
+                <div class="-mt-10 mb-4 flex flex-wrap items-end justify-between gap-4"><span class="relative grid size-20 place-items-center rounded-2xl border-4 border-white bg-amber-50 text-3xl text-amber-700 shadow-sm"><i class="fa-solid fa-building" aria-hidden="true"></i></span><div class="flex flex-wrap items-center gap-3">@can('update-admin-project',$project->id)<x-action-btn><button type="button" class="row-action-btn text-[#102b50] hover:bg-slate-100" data-profile-edit aria-label="Edit my project" title="Edit my project" aria-controls="project-form" aria-expanded="false"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i></button></x-action-btn>@endcan</div></div>
                 <div class="flex flex-wrap items-start justify-between gap-4"><div class="min-w-0"><h2 class="break-words text-xl font-bold text-[#102b50] sm:text-2xl" data-profile-project-name>{{ $project->name }}</h2><p class="mt-2 text-sm text-slate-500">{{ $project->code }} @if($project->district)&middot; {{ $project->district }}@endif</p></div><x-admin.status-badge :active="$project->status==='active'" active-label="Ongoing" :inactive-label="ucfirst($project->status)" /></div>
             </div>
         </section>
@@ -13,8 +13,16 @@
         </section>
         <div class="grid min-w-0 gap-5 xl:grid-cols-3">
             <div class="min-w-0 space-y-5 xl:col-span-2">
-                <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6"><h2 class="text-base font-bold text-[#102b50]">Project profile</h2><p class="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600">{{ $project->description ?: 'Add an overview of your project, its location and development plans using Edit my project.' }}</p><dl class="mt-5 grid gap-5 border-t border-slate-100 pt-5 sm:grid-cols-2">@foreach(['Project code'=>$project->code,'Location'=>$project->district ?: 'Not added yet','Address'=>$project->address ?: 'Not added yet','Website visibility'=>$project->published_at ? 'Published' : 'Not published'] as $label=>$value)<div><dt class="text-xs text-slate-500">{{ $label }}</dt><dd class="mt-1 break-words text-sm font-medium text-slate-800">{{ $value }}</dd></div>@endforeach</dl></section>
-                <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6"><h2 class="text-base font-bold text-[#102b50]">Project gallery</h2>@if($images->isNotEmpty())<div class="mt-4 grid gap-3 sm:grid-cols-2">@foreach($images as $image)<img src="{{ route('admin.projects.image',[$project->id,$image->id]) }}" alt="{{ $image->alt_text ?: $project->name }}" class="aspect-video w-full rounded-xl bg-slate-100 object-cover" loading="lazy">@endforeach</div>@else<div class="mt-4 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-5 py-8 text-center"><i class="fa-solid fa-image text-2xl text-slate-400" aria-hidden="true"></i><p class="mt-3 text-sm text-slate-500">No project photos yet.</p>@can('update-admin-project',$project->id)<button type="button" class="mt-3 text-sm font-semibold text-[#102b50] underline underline-offset-4" data-action-edit="{{ route('admin.projects.edit',$project->id) }}" aria-controls="project-drawer" aria-haspopup="dialog">Add project photos</button>@endcan</div>@endif</section>
+                <section class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
+                    <h2 class="mb-5 text-base font-bold text-[#102b50]">Project information</h2>
+                    <p hidden data-profile-error role="alert" tabindex="-1" class="mb-4 rounded-lg bg-red-50 p-4 text-sm text-red-800"></p>
+                    <form id="project-form" data-profile-form data-edit-url="{{ route('admin.projects.edit',$project->id) }}" data-save-url="{{ route('admin.projects.update',$project->id) }}">
+                        <fieldset disabled class="grid min-w-0 gap-4 sm:grid-cols-2" data-profile-fields>
+                            @include('projects::admin.project-fields',['formProject'=>$project,'profileImages'=>$images])
+                        </fieldset>
+                        @can('update-admin-project',$project->id)<div hidden data-profile-actions><div class="mt-6 flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-5"><button type="button" class="site-button" data-profile-cancel>Cancel</button><button type="submit" class="btn-primary" data-profile-save>Save changes</button></div></div>@endcan
+                    </form>
+                </section>
             </div>
             <aside class="min-w-0 space-y-5">
                 @if($subscription)
@@ -24,6 +32,6 @@
                 <section class="rounded-xl border border-slate-200 bg-white p-5"><h2 class="text-sm font-bold text-[#102b50]">Manage your project</h2><div class="mt-4 grid gap-3">@can('view-admin-inventory')<a href="{{ route('admin.inventory.index',['kind'=>'buildings']) }}" class="site-button justify-between">Buildings &amp; flats <span aria-hidden="true">&rarr;</span></a>@endcan @can('view-members')<a href="{{ route('admin.members.index') }}" class="site-button justify-between">Project members <span aria-hidden="true">&rarr;</span></a>@endcan</div></section>
             </aside>
         </div>
-        @can('update-admin-project',$project->id) @include('projects::admin.project-drawer',['projectDrawerTitle'=>'Edit my project']) @endcan
+
     </div>
 </x-admin.layout>

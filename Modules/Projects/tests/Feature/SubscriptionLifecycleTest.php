@@ -185,12 +185,20 @@ class SubscriptionLifecycleTest extends TestCase
         DB::table('buildings')->insert(['project_id'=>$other,'code'=>'SECRET','name'=>'Private building']);
         $admin=User::where('email','lifecycle@example.test')->firstOrFail();
         $this->actingAs($admin)->get('/admin/projects')->assertOk()->assertViewIs('projects::admin.profile')->assertViewHas('project',fn ($p)=>(int)$p->id===$project)->assertViewHas('counts',fn ($counts)=>$counts['Buildings']===1)->assertSee('My Project')->assertSee('Edit my project')->assertDontSee('Private second project')->assertDontSee('Project register')->assertDontSee('Add Project');
+        $this->get('/admin/projects')->assertOk()->assertSee('<fieldset disabled',false)->assertSee('data-profile-fields',false)->assertDontSee('id="project-drawer"',false);
         $this->getJson('/admin/projects/data')->assertOk()->assertJsonPath('recordsTotal',1)->assertJsonPath('data.0.id',$project);
         $this->postJson('/admin/projects',['name'=>'New unauthorized project','code'=>'NEW','slug'=>'new-project','status'=>'draft'])->assertForbidden();
         $this->getJson('/admin/projects/'.$other.'/edit-data')->assertForbidden();
         $editor=$this->getJson(route('admin.projects.edit',$project))->assertOk()->json();
         $this->patchJson(route('admin.projects.update',$project),['name'=>'My updated project','code'=>'LIFE','slug'=>'lifecycle','status'=>'draft','description'=>'A transparent community development.','version'=>$editor['version']])->assertOk();
         $this->get('/admin/projects')->assertOk()->assertSee('My updated project')->assertSee('A transparent community development.');
+        $viewer=User::factory()->create();
+        $role=DB::table('roles')->insertGetId(['code'=>'profile_reader','name'=>'Profile reader','scope'=>'project']);
+        foreach(['admin.access','projects.view'] as $permission)DB::table('role_permissions')->insert(['role_id'=>$role,'permission_id'=>DB::table('permissions')->where('code',$permission)->value('id')]);
+        DB::table('user_project_roles')->insert(['user_id'=>$viewer->id,'project_id'=>$project,'role_id'=>$role,'role_scope'=>'project']);
+        $this->actingAs($viewer)->get('/admin/projects')->assertOk()->assertSee('<fieldset disabled',false)->assertDontSee('data-profile-edit',false);
+        $this->getJson(route('admin.projects.edit',$project))->assertForbidden();
+        $this->patchJson(route('admin.projects.update',$project),['name'=>'Unauthorized edit'])->assertForbidden();
     }
 
     public function test_single_project_forms_and_filters_use_fixed_context(): void

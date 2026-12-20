@@ -4,7 +4,7 @@
             <script type="application/json" data-building-initial>@json($initial)</script>
         @endisset
         <p hidden data-building-error role="alert" tabindex="-1" class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"></p>
-        <fieldset data-building-fields class="flex flex-col gap-6">
+        <fieldset data-building-fields class="flex min-w-0 flex-col gap-6">
             <section aria-labelledby="building-info-title" class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
                 <h2 id="building-info-title" class="mb-4 text-lg font-bold text-[#102b50]">Building information</h2>
                 <div @class(['grid gap-4','md:grid-cols-2'=>request()->attributes->get('buildself.project_id'),'md:grid-cols-3'=>!request()->attributes->get('buildself.project_id')])>
