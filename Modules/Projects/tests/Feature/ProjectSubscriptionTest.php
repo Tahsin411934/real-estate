@@ -28,7 +28,8 @@ class ProjectSubscriptionTest extends TestCase
 
     private function payload(): array
     {
-        return ['name'=>'Tenant One','code'=>'TENANT-ONE','slug'=>'tenant-one','first_name'=>'Project','last_name'=>'Owner','email'=>'owner@example.com','password'=>'InitialPassword123','password_confirmation'=>'InitialPassword123','monthly_amount'=>'1500.25','starts_on'=>'2026-12-20','first_due_on'=>'2026-12-25'];
+        $plan=DB::table('subscription_plans')->value('id') ?? DB::table('subscription_plans')->insertGetId(['name'=>'Standard','monthly_amount_minor'=>150025,'is_active'=>true]);
+        return ['name'=>'Tenant One','code'=>'TENANT-ONE','slug'=>'tenant-one','first_name'=>'Project','last_name'=>'Owner','email'=>'owner@example.com','password'=>'InitialPassword123','password_confirmation'=>'InitialPassword123','plan_id'=>$plan,'starts_on'=>'2026-12-20','first_due_on'=>'2026-12-25'];
     }
 
     public function test_onboarding_creates_project_account_and_project_only_access_atomically(): void
@@ -96,5 +97,40 @@ class ProjectSubscriptionTest extends TestCase
         $this->getJson('/admin/members/'.$secret.'/edit')->assertNotFound();
         $this->post('/admin/members/'.$secret.'/credentials',['password'=>'ChangedPassword123','password_confirmation'=>'ChangedPassword123'])->assertNotFound();
         $this->getJson('/admin/bookings/options?project_id='.$project)->assertOk()->assertDontSee('Private Other Member')->assertSee('Own Member');
+    }
+
+    public function test_super_admin_manages_dynamic_plans_and_existing_rates_stay_unchanged(): void
+    {
+        $operator=$this->operator();$this->actingAs($operator);
+        $this->get(route('platform.plans.index'))->assertOk()->assertSee('subscription-plans-table');
+        $this->post(route('platform.plans.store'),['name'=>'Monthly Standard','monthly_amount'=>'2500.50','is_active'=>1])->assertRedirect(route('platform.plans.index'));
+        $plan=DB::table('subscription_plans')->first();
+        $this->getJson(route('platform.plans.data'))->assertOk()->assertJsonPath('data.0.monthly_amount_minor','BDT 2,500.50');
+        $this->get(route('platform.projects.create'))->assertOk()->assertSee('Monthly Standard')->assertSee('BDT 2,500.50');
+        $service=app(ProjectSubscription::class);$this->travelTo(now()->setDate(2027,1,10));
+        $project=$service->create($this->payload(),$operator);$service->accrue($project);
+        $this->put(route('platform.plans.update',$plan->id),['name'=>'Updated Standard','monthly_amount'=>'3000.00','is_active'=>1,'version'=>1])->assertRedirect();
+        $this->assertDatabaseHas('project_subscriptions',['project_id'=>$project,'plan_id'=>$plan->id,'plan_name'=>'Monthly Standard','monthly_amount_minor'=>250050]);
+        $this->assertDatabaseHas('project_subscription_invoices',['amount_minor'=>250050]);
+        $this->put(route('platform.plans.update',$plan->id),['name'=>'Stale edit','monthly_amount'=>'1.00','is_active'=>1,'version'=>1])->assertSessionHasErrors('version');
+        $this->assertDatabaseHas('subscription_plans',['id'=>$plan->id,'name'=>'Updated Standard','monthly_amount_minor'=>300000]);
+    }
+
+    public function test_inactive_or_forged_plan_pricing_is_rejected_and_tenant_cannot_manage_plans(): void
+    {
+        $operator=$this->operator();$data=$this->payload();$plan=$data['plan_id'];
+        $this->actingAs($operator)->post(route('platform.projects.store'),$data+['monthly_amount'=>'0.01'])->assertSessionHasErrors('monthly_amount');
+        $this->assertDatabaseCount('projects',0);
+        DB::table('subscription_plans')->where('id',$plan)->update(['is_active'=>false]);
+        $this->post(route('platform.projects.store'),$data)->assertSessionHasErrors('plan_id');
+        $this->assertDatabaseCount('projects',0);
+        DB::table('subscription_plans')->where('id',$plan)->update(['is_active'=>true]);
+        app(ProjectSubscription::class)->create($data,$operator);
+        $admin=User::where('email',$data['email'])->firstOrFail();$this->actingAs($admin);
+        foreach(['index','data','create'] as $route)$this->get(route('platform.plans.'.$route))->assertForbidden();
+        $this->get(route('platform.plans.edit',$plan))->assertForbidden();
+        $this->post(route('platform.plans.store'),['name'=>'Forbidden','monthly_amount'=>'1','is_active'=>1])->assertForbidden();
+        $this->put(route('platform.plans.update',$plan),['name'=>'Forbidden','monthly_amount'=>'1','is_active'=>1,'version'=>1])->assertForbidden();
+        $this->get('/admin/dashboard')->assertOk()->assertDontSee('Subscription plans');
     }
 }

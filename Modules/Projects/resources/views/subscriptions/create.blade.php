@@ -5,6 +5,6 @@
         <h2 class="mb-2 text-lg font-bold">Project, subscription &amp; administrator</h2>
         <p class="mb-6 text-sm text-slate-500">Set up a new project workspace and its dedicated administrator account.</p>
         @include('projects::subscriptions.form')
-        <div class="mt-6 flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-5"><a class="site-button" href="{{ route('platform.projects.index') }}">Cancel</a><button form="tenant-project-form" type="submit" class="btn-primary">Create project &amp; admin</button></div>
+        <div class="mt-6 flex flex-wrap justify-end gap-3 border-t border-slate-200 pt-5"><a class="site-button" href="{{ route('platform.projects.index') }}">Cancel</a><button form="tenant-project-form" type="submit" class="btn-primary disabled:cursor-not-allowed disabled:opacity-50" @disabled($plans->isEmpty())>Create project &amp; admin</button></div>
     </section>
 </x-admin.layout>

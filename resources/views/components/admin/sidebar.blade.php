@@ -31,6 +31,7 @@
         <nav aria-label="Admin navigation" class="space-y-4">
             @if (app(\Modules\AccessControl\Services\AdminAccess::class)->hasGlobal(auth()->user(), 'access.manage'))
                 <x-admin.sidebar-link :href="route('platform.projects.index')" label="Projects & Subscriptions" icon="building" :active="request()->routeIs('platform.projects.*')" />
+                <x-admin.sidebar-link :href="route('platform.plans.index')" label="Subscription plans" icon="wallet" :active="request()->routeIs('platform.plans.*')" />
             @else
             @foreach (config('admin-navigation') as $group)
                 @php

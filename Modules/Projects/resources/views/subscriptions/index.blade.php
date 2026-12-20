@@ -7,6 +7,7 @@
         ['label'=>'Project','data'=>'name','name'=>'p.name'],
         ['label'=>'Location','data'=>'district','name'=>'p.district','defaultContent'=>'—'],
         ['label'=>'Project Admin','data'=>'email','name'=>'u.email'],
+        ['label'=>'Plan','data'=>'plan_name','name'=>'s.plan_name','defaultContent'=>'—'],
         ['label'=>'Monthly subscription','data'=>'monthly_subscription','orderable'=>false,'searchable'=>false],
         ['label'=>'W.e.f.','data'=>'starts_on','name'=>'s.starts_on','defaultContent'=>'—'],
         ['label'=>'Subscription due','data'=>'due_minor','orderable'=>false,'searchable'=>false],

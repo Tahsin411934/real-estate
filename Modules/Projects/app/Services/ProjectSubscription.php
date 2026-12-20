@@ -13,6 +13,10 @@ class ProjectSubscription
     public function create(array $data, User $actor): int
     {
         return DB::transaction(function () use ($data, $actor) {
+            $plan = DB::table('subscription_plans')->where('id', $data['plan_id'])->lockForUpdate()->first();
+            if (!$plan || !$plan->is_active) {
+                throw \Illuminate\Validation\ValidationException::withMessages(['plan_id'=>'Choose an active subscription plan.']);
+            }
             $project = DB::table('projects')->insertGetId([
                 'name' => $data['name'], 'code' => $data['code'], 'slug' => $data['slug'],
                 'district' => $data['district'] ?? null, 'status' => 'draft', 'created_at' => now(), 'updated_at' => now(),
@@ -27,10 +31,10 @@ class ProjectSubscription
                 DB::table('role_permissions')->insertOrIgnore(['role_id'=>$roleId,'permission_id'=>$permission]);
             }
             DB::table('user_project_roles')->insert(['user_id'=>$admin->id,'project_id'=>$project,'role_id'=>$roleId,'role_scope'=>'project']);
-            [$whole, $fraction] = array_pad(explode('.', $data['monthly_amount']), 2, '');
             DB::table('project_subscriptions')->insert([
                 'project_id'=>$project,'admin_user_id'=>$admin->id,'admin_first_name'=>$data['first_name'],'admin_last_name'=>$data['last_name'],
-                'phone'=>$data['phone'] ?? null,'monthly_amount_minor'=>((int)$whole * 100) + (int)str_pad($fraction, 2, '0'),
+                'phone'=>$data['phone'] ?? null,'monthly_amount_minor'=>$plan->monthly_amount_minor,
+                'plan_id'=>$plan->id,'plan_name'=>$plan->name,
                 'starts_on'=>$data['starts_on'],'first_due_on'=>$data['first_due_on'],'created_at'=>now(),'updated_at'=>now(),
             ]);
             $this->audit($actor, $project, 'tenant.created', ['admin_user_id'=>$admin->id]);

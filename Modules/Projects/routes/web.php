@@ -5,6 +5,16 @@ use Modules\Projects\Http\Controllers\Admin\ProjectsController as AdminProjectsC
 use Modules\Projects\Http\Controllers\ProjectsController;
 use Modules\Projects\Http\Controllers\Admin\InventoryController;
 use Modules\Projects\Http\Controllers\Admin\SubscriptionController;
+use Modules\Projects\Http\Controllers\Admin\SubscriptionPlanController;
+
+Route::prefix('platform/subscription-plans')->name('platform.plans.')->middleware(['auth','can:access-admin','can:manage-access'])->group(function () {
+    Route::get('/', [SubscriptionPlanController::class,'index'])->name('index');
+    Route::get('/data', [SubscriptionPlanController::class,'data'])->name('data');
+    Route::get('/create', [SubscriptionPlanController::class,'form'])->name('create');
+    Route::post('/', [SubscriptionPlanController::class,'save'])->name('store');
+    Route::get('/{plan}/edit', [SubscriptionPlanController::class,'form'])->whereNumber('plan')->name('edit');
+    Route::put('/{plan}', [SubscriptionPlanController::class,'save'])->whereNumber('plan')->name('update');
+});
 
 Route::prefix('platform/projects')->name('platform.projects.')->middleware(['auth','can:access-admin','can:manage-access'])->group(function () {
     Route::get('/', [SubscriptionController::class,'index'])->name('index');

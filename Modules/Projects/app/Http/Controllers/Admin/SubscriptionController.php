@@ -18,7 +18,7 @@ class SubscriptionController
 
     public function create()
     {
-        return view('projects::subscriptions.create');
+        return view('projects::subscriptions.create', ['plans'=>DB::table('subscription_plans')->where('is_active',true)->orderBy('name')->get(['id','name','monthly_amount_minor'])]);
     }
 
     public function data(ProjectSubscription $subscriptions)
@@ -27,7 +27,7 @@ class SubscriptionController
             foreach($rows as $row) $subscriptions->accrue($row->project_id);
         });
         $due=DB::table('project_subscription_invoices')->whereNull('paid_at')->where('due_on','<=',today('Asia/Dhaka')->toDateString())->groupBy('subscription_id')->select('subscription_id')->selectRaw('SUM(amount_minor) as due_minor');
-        $query=DB::table('projects as p')->leftJoin('project_subscriptions as s','s.project_id','=','p.id')->leftJoin('users as u','u.id','=','s.admin_user_id')->leftJoinSub($due,'dues',fn ($join)=>$join->on('dues.subscription_id','=','s.id'))->select('p.id','p.code','p.name','p.district','u.email','s.starts_on','s.monthly_amount_minor')->selectRaw('COALESCE(dues.due_minor,0) as due_minor');
+        $query=DB::table('projects as p')->leftJoin('project_subscriptions as s','s.project_id','=','p.id')->leftJoin('users as u','u.id','=','s.admin_user_id')->leftJoinSub($due,'dues',fn ($join)=>$join->on('dues.subscription_id','=','s.id'))->select('p.id','p.code','p.name','p.district','u.email','s.starts_on','s.monthly_amount_minor','s.plan_name')->selectRaw('COALESCE(dues.due_minor,0) as due_minor');
         return DataTables::of($query)
             ->addColumn('monthly_subscription',fn ($row)=>$row->monthly_amount_minor!==null ? 'BDT '.number_format($row->monthly_amount_minor/100,2) : 'Not configured')
             ->editColumn('email',fn ($row)=>$row->email ?: 'Not onboarded')
@@ -64,7 +64,8 @@ class SubscriptionController
             'email'=>['required','email','max:255',Rule::unique('users','email')],
             'password'=>['required','confirmed',Password::min(12)->letters()->numbers()],
             'phone'=>['nullable','regex:/^\+?[0-9]{10,15}$/'],
-            'monthly_amount'=>['required','regex:/^(?:0|[1-9][0-9]{0,6})(?:\.[0-9]{1,2})?$/'],
+            'plan_id'=>['required','integer',Rule::exists('subscription_plans','id')->where('is_active',true)],
+            'monthly_amount'=>['prohibited'],
             'starts_on'=>'required|date_format:Y-m-d|after_or_equal:2026-01-01',
             'first_due_on'=>'required|date_format:Y-m-d|after_or_equal:starts_on',
         ]);
