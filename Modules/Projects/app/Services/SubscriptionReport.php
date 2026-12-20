@@ -30,7 +30,7 @@ class SubscriptionReport
             ->join('users as u', 'u.id', '=', 's.admin_user_id')
             ->leftJoinSub($charges, 'charges', fn ($join) => $join->on('charges.subscription_id', '=', 's.id'))
             ->where('s.starts_on', '<=', $filters['to'])
-            ->where(fn ($q) => $q->whereNull('s.ends_on')->orWhere('s.ends_on', '>', $filters['from']))
+            ->where(fn ($q) => $q->whereNull('s.ends_on')->orWhere('s.ends_on', '>', $filters['from'])->orWhere('charges.charged_minor','>',0))
             ->select('s.project_id', 'p.code', 'p.name as project_name', 'u.email', 's.plan_name', 's.monthly_amount_minor', 's.starts_on', 's.ends_on')
             ->selectRaw('COALESCE(charges.charged_minor, 0) as charged_minor, COALESCE(charges.collected_minor, 0) as collected_minor, COALESCE(charges.overdue_minor, 0) as overdue_minor')
             ->selectRaw('COALESCE(charges.charged_minor, 0) - COALESCE(charges.collected_minor, 0) as outstanding_minor')
@@ -42,7 +42,7 @@ class SubscriptionReport
     public function invoices(array $filters): Builder
     {
         return $this->invoiceBase($filters)->whereBetween('i.period_on', [$filters['from'], $filters['to']])
-            ->select('i.id', 's.project_id', 'p.name as project_name', 's.plan_name', 'i.period_on', 'i.due_on', 'i.amount_minor', 'i.paid_at', 'i.payment_reference');
+            ->select('i.id', 's.project_id', 'p.name as project_name', 'i.period_on', 'i.due_on', 'i.amount_minor', 'i.paid_at', 'i.payment_reference')->selectRaw('COALESCE(i.plan_name,s.plan_name) as plan_name');
     }
 
     public function payments(array $filters): Builder
@@ -52,7 +52,7 @@ class SubscriptionReport
 
         return $this->invoiceBase($filters)->whereNotNull('i.paid_at')
             ->where('i.paid_at', '>=', $start->toDateTimeString())->where('i.paid_at', '<', $end->toDateTimeString())
-            ->select('i.id', 's.project_id', 'p.name as project_name', 'u.email', 's.plan_name', 'i.period_on', 'i.amount_minor', 'i.paid_at', 'i.payment_reference');
+            ->select('i.id', 's.project_id', 'p.name as project_name', 'u.email', 'i.period_on', 'i.amount_minor', 'i.paid_at', 'i.payment_reference')->selectRaw('COALESCE(i.plan_name,s.plan_name) as plan_name');
     }
 
     public function totals(array $filters): object
@@ -77,8 +77,11 @@ class SubscriptionReport
 
     private function invoiceBase(array $filters): Builder
     {
-        return $this->scope(DB::table('project_subscription_invoices as i')->join('project_subscriptions as s', 's.id', '=', 'i.subscription_id'), $filters)
+        $query=$this->scope(DB::table('project_subscription_invoices as i')->join('project_subscriptions as s', 's.id', '=', 'i.subscription_id'), array_replace($filters,['plan_id'=>null]))
+            ->leftJoin('project_subscription_terms as t','t.id','=','i.term_id')
             ->join('projects as p', 'p.id', '=', 's.project_id')->join('users as u', 'u.id', '=', 's.admin_user_id');
+        if(!empty($filters['plan_id'])) $query->whereRaw('COALESCE(t.plan_id,s.plan_id) = ?',[$filters['plan_id']]);
+        return $query;
     }
 
     private function scope(Builder $query, array $filters): Builder

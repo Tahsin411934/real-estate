@@ -46,15 +46,19 @@ class AdminAccess
         $hasGlobalPermission = $this->hasGlobal($user, $permission);
 
         if ($hasGlobalEntry && $hasGlobalPermission) {
-            return null;
+            if($this->hasGlobal($user,'access.manage')) return null;
+            $all=DB::table('projects')->pluck('id')->map(fn ($id)=>(int)$id)->all();
+            $blocked=app(\Modules\Projects\Services\SubscriptionAccess::class)->blockedProjectIds($all);
+            return $blocked ? array_values(array_diff($all,$blocked)) : null;
         }
 
-        return $this->grants($user)
+        $ids = $this->grants($user)
             ->whereNotNull('project_id')
             ->groupBy('project_id')
             ->filter(fn (Collection $grants) => ($hasGlobalEntry || $grants->contains('code', 'admin.access'))
                 && ($hasGlobalPermission || $grants->contains('code', $permission)))
             ->keys()->map(fn ($id) => (int) $id)->all();
+        return array_values(array_diff($ids,app(\Modules\Projects\Services\SubscriptionAccess::class)->blockedProjectIds($ids)));
     }
 
     public function workspaceProjectId(User $user): ?int

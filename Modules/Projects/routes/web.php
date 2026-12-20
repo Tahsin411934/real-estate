@@ -36,6 +36,11 @@ Route::prefix('platform/projects')->name('platform.projects.')->middleware(['aut
     Route::post('/', [SubscriptionController::class,'store'])->name('store');
     Route::get('/{project}/edit', [SubscriptionController::class,'edit'])->whereNumber('project')->name('edit');
     Route::put('/{project}', [SubscriptionController::class,'update'])->whereNumber('project')->name('update');
+    Route::get('/{project}/subscription/change', [SubscriptionController::class,'changeForm'])->whereNumber('project')->name('change');
+    Route::post('/{project}/subscription/change', [SubscriptionController::class,'changePlan'])->whereNumber('project')->name('change.store');
+    Route::delete('/{project}/subscription/change', [SubscriptionController::class,'cancelPlan'])->whereNumber('project')->name('change.cancel');
+    Route::post('/{project}/subscription/access', [SubscriptionController::class,'access'])->whereNumber('project')->name('access');
+    Route::get('/{project}/subscription/history', [SubscriptionController::class,'history'])->whereNumber('project')->name('history');
     Route::get('/{project}', [SubscriptionController::class,'show'])->whereNumber('project')->name('show');
     Route::get('/{project}/invoices/data', [SubscriptionController::class,'invoiceData'])->whereNumber('project')->name('invoices.data');
     Route::get('/{project}/invoices/{invoice}/payment', [SubscriptionController::class,'paymentForm'])->whereNumber(['project','invoice'])->name('payment');

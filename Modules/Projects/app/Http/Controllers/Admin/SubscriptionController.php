@@ -95,6 +95,52 @@ class SubscriptionController
         return view('projects::subscriptions.edit',['project'=>$record,'subscription'=>$subscription]);
     }
 
+    public function changeForm(int $project, ProjectSubscription $billing)
+    {
+        $billing->accrue($project);
+        $record=DB::table('projects')->where('id',$project)->first();abort_unless($record,404);
+        $subscription=DB::table('project_subscriptions')->where('project_id',$project)->first();abort_unless($subscription,404);
+        $pending=DB::table('project_subscription_terms')->where('subscription_id',$subscription->id)->whereNull('cancelled_at')->where('starts_on','>',today('Asia/Dhaka')->toDateString())->orderByDesc('id')->first();
+        return view('projects::subscriptions.change',[
+            'project'=>$record,'subscription'=>$subscription,'pending'=>$pending,'effectiveOn'=>$billing->nextChangeDate($subscription),
+            'plans'=>DB::table('subscription_plans')->where('is_active',true)->where('monthly_amount_minor','>',0)->orderBy('monthly_amount_minor')->get(),
+        ]);
+    }
+
+    public function changePlan(int $project, Request $request, ProjectSubscription $billing)
+    {
+        $data=$request->validate(['version'=>'required|integer|min:1','plan_id'=>'required|integer','timing'=>'required|in:now,next_cycle','reason'=>'required|string|max:500','monthly_amount'=>'prohibited','effective_on'=>'prohibited']);
+        $billing->changePlan($project,$data,$request->user());
+        return redirect()->route('platform.projects.show',$project)->with('status','Subscription plan change saved. The effective date and agreed rate are recorded in plan history.');
+    }
+
+    public function cancelPlan(int $project, Request $request, ProjectSubscription $billing)
+    {
+        $data=$request->validate(['version'=>'required|integer|min:1']);
+        $billing->cancelPending($project,(int)$data['version'],$request->user());
+        return redirect()->route('platform.projects.change',$project)->with('status','Pending plan change cancelled. You can choose another plan.');
+    }
+
+    public function access(int $project, Request $request, ProjectSubscription $billing)
+    {
+        $data=$request->validate(['version'=>'required|integer|min:1','access'=>'required|in:active,suspended','reason'=>'required|string|max:500']);
+        $billing->setAccess($project,$data,$request->user());
+        return redirect()->route('platform.projects.show',$project)->with('status',$data['access']==='suspended' ? 'Project access suspended. Billing history is retained; scheduled billing continues.' : 'Manual suspension removed. An expired trial still requires a paid plan.');
+    }
+
+    public function history(int $project, ProjectSubscription $billing)
+    {
+        $billing->accrue($project);
+        $s=DB::table('project_subscriptions')->where('project_id',$project)->first();abort_unless($s,404);
+        return DataTables::of(DB::table('project_subscription_terms as t')->leftJoin('users as u','u.id','=','t.created_by')->where('t.subscription_id',$s->id)->select('t.*','u.name as changed_by'))
+            ->editColumn('monthly_amount_minor',fn ($row)=>'BDT '.number_format($row->monthly_amount_minor/100,2))
+            ->addColumn('status',function ($row) {
+                $today=today('Asia/Dhaka')->toDateString();
+                $label=$row->cancelled_at ? 'Cancelled' : ($row->starts_on>$today ? 'Scheduled' : (($row->billing_until && $row->billing_until<=$today) ? 'Previous' : (($row->ends_on && $row->ends_on<=$today) ? 'Expired' : 'Current')));
+                return view('components.admin.status-badge',['active'=>$label==='Current','activeLabel'=>$label,'inactiveLabel'=>$label])->render();
+            })->rawColumns(['status'])->toJson();
+    }
+
     public function update(int $project, Request $request, ProjectSubscription $subscriptions)
     {
         abort_unless(DB::table('projects')->where('id',$project)->exists(),404);

@@ -16,7 +16,7 @@ use Modules\Finance\Services\PaymentLedger;
 class ProfessionalDemoSeeder extends \Illuminate\Database\Seeder
 {
     public const TABLES = [
-        'project_subscription_invoices','project_subscriptions','subscription_plans',
+        'project_subscription_invoices','project_subscription_terms','project_subscriptions','subscription_plans',
         'construction_activity','construction_images','construction_updates','construction_milestones',
         'material_stock_movements','material_requisition_items','material_requisitions','project_material_stocks','materials',
         'sale_payment_allocations','money_receipts','sale_payment_reversals','sale_payments','sale_installments',

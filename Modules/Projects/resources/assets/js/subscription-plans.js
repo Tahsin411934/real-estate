@@ -6,8 +6,10 @@ export function initializeSubscriptionPlans() {
     if (plans.length) {
         const update = () => {
             const selected = [...plans].find(plan => plan.checked);
-            document.querySelector('[data-plan-selection-name]').textContent = selected?.dataset.planName || 'Choose a plan above';
-            document.querySelector('[data-plan-selection-price]').textContent = selected?.dataset.planPrice || 'Monthly billing · BDT';
+            const name = document.querySelector('[data-plan-selection-name]');
+            const price = document.querySelector('[data-plan-selection-price]');
+            if (name) name.textContent = selected?.dataset.planName || 'Choose a plan above';
+            if (price) price.textContent = selected?.dataset.planPrice || 'Monthly billing · BDT';
             const due = document.querySelector('[data-first-payment-due]');
             if (due) {
                 const free = selected?.dataset.planFree === '1';

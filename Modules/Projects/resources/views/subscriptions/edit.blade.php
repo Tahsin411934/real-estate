@@ -2,6 +2,7 @@
     <x-slot:actions><a class="site-button" href="{{ route('platform.projects.show',$project->id) }}">Back to project</a></x-slot:actions>
     @if($errors->any())<div role="alert" class="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">{{ $errors->first() }}</div>@endif
     <section class="onboarding-intro"><div><p>PROJECT SETTINGS</p><h2>{{ $project->name }}</h2><span>Update project details and its administrator's contact information.</span></div></section>
+    @if($subscription)<section class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-5"><div><h2 class="font-semibold">{{ $subscription->plan_name }}</h2><p class="mt-1 text-sm text-slate-600">BDT {{ number_format($subscription->monthly_amount_minor/100,2) }} / month</p></div><a href="{{ route('platform.projects.change',$project->id) }}" class="btn-primary">Change plan</a></section>@endif
     <form method="POST" action="{{ route('platform.projects.update',$project->id) }}" class="onboarding-form">
         @csrf @method('PUT')
         <div class="onboarding-details-grid">
