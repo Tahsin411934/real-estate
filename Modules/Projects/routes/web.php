@@ -6,10 +6,14 @@ use Modules\Projects\Http\Controllers\ProjectsController;
 use Modules\Projects\Http\Controllers\Admin\InventoryController;
 use Modules\Projects\Http\Controllers\Admin\SubscriptionController;
 
-Route::prefix('platform/projects')->name('platform.projects.')->middleware(['auth','can:manage-access'])->group(function () {
+Route::prefix('platform/projects')->name('platform.projects.')->middleware(['auth','can:access-admin','can:manage-access'])->group(function () {
     Route::get('/', [SubscriptionController::class,'index'])->name('index');
+    Route::get('/data', [SubscriptionController::class,'data'])->name('data');
+    Route::get('/create', [SubscriptionController::class,'create'])->name('create');
     Route::post('/', [SubscriptionController::class,'store'])->name('store');
     Route::get('/{project}', [SubscriptionController::class,'show'])->whereNumber('project')->name('show');
+    Route::get('/{project}/invoices/data', [SubscriptionController::class,'invoiceData'])->whereNumber('project')->name('invoices.data');
+    Route::get('/{project}/invoices/{invoice}/payment', [SubscriptionController::class,'paymentForm'])->whereNumber(['project','invoice'])->name('payment');
     Route::post('/{project}/invoices/{invoice}/paid', [SubscriptionController::class,'paid'])->whereNumber(['project','invoice'])->name('paid');
 });
 

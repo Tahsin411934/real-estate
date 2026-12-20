@@ -7,17 +7,51 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Modules\Projects\Services\ProjectSubscription;
+use Yajra\DataTables\Facades\DataTables;
 
 class SubscriptionController
 {
-    public function index(ProjectSubscription $subscriptions)
+    public function index()
     {
-        $projects=DB::table('projects as p')->leftJoin('project_subscriptions as s','s.project_id','=','p.id')->leftJoin('users as u','u.id','=','s.admin_user_id')->select('p.id','p.name','p.code','p.status','p.district','s.monthly_amount_minor','s.starts_on','u.email')->orderByDesc('p.id')->paginate(20);
-        foreach($projects as $project) {
-            if($project->starts_on) $subscriptions->accrue($project->id);
-            $project->due_minor=DB::table('project_subscription_invoices as i')->join('project_subscriptions as s','s.id','=','i.subscription_id')->where('s.project_id',$project->id)->whereNull('i.paid_at')->where('i.due_on','<=',today('Asia/Dhaka')->toDateString())->sum('i.amount_minor');
-        }
-        return view('projects::subscriptions.index',compact('projects'));
+        return view('projects::subscriptions.index');
+    }
+
+    public function create()
+    {
+        return view('projects::subscriptions.create');
+    }
+
+    public function data(ProjectSubscription $subscriptions)
+    {
+        DB::table('project_subscriptions')->orderBy('id')->chunkById(100,function ($rows) use ($subscriptions) {
+            foreach($rows as $row) $subscriptions->accrue($row->project_id);
+        });
+        $due=DB::table('project_subscription_invoices')->whereNull('paid_at')->where('due_on','<=',today('Asia/Dhaka')->toDateString())->groupBy('subscription_id')->select('subscription_id')->selectRaw('SUM(amount_minor) as due_minor');
+        $query=DB::table('projects as p')->leftJoin('project_subscriptions as s','s.project_id','=','p.id')->leftJoin('users as u','u.id','=','s.admin_user_id')->leftJoinSub($due,'dues',fn ($join)=>$join->on('dues.subscription_id','=','s.id'))->select('p.id','p.code','p.name','p.district','u.email','s.starts_on','s.monthly_amount_minor')->selectRaw('COALESCE(dues.due_minor,0) as due_minor');
+        return DataTables::of($query)
+            ->addColumn('monthly_subscription',fn ($row)=>$row->monthly_amount_minor!==null ? 'BDT '.number_format($row->monthly_amount_minor/100,2) : 'Not configured')
+            ->editColumn('email',fn ($row)=>$row->email ?: 'Not onboarded')
+            ->editColumn('due_minor',fn ($row)=>'BDT '.number_format($row->due_minor/100,2))
+            ->addColumn('actions',fn ($row)=>view('components.action-btn',['viewUrl'=>route('platform.projects.show',$row->id),'viewLabel'=>'View project subscription'])->render())
+            ->rawColumns(['actions'])->toJson();
+    }
+
+    public function invoiceData(int $project, ProjectSubscription $subscriptions)
+    {
+        $subscription=DB::table('project_subscriptions')->where('project_id',$project)->first();abort_unless($subscription,404);
+        $subscriptions->accrue($project);
+        return DataTables::of(DB::table('project_subscription_invoices')->where('subscription_id',$subscription->id))
+            ->editColumn('amount_minor',fn ($row)=>'BDT '.number_format($row->amount_minor/100,2))
+            ->addColumn('status',fn ($row)=>view('components.admin.status-badge',['active'=>$row->paid_at!==null,'activeLabel'=>'Paid','inactiveLabel'=>$row->due_on<=today('Asia/Dhaka')->toDateString() ? 'Due' : 'Upcoming'])->render())
+            ->addColumn('actions',fn ($row)=>$row->paid_at ? '' : view('components.action-btn',['editUrl'=>route('platform.projects.payment',[$project,$row->id]),'editLabel'=>'Record subscription payment'])->render())
+            ->rawColumns(['status','actions'])->toJson();
+    }
+
+    public function paymentForm(int $project, int $invoice)
+    {
+        $subscription=DB::table('project_subscriptions')->where('project_id',$project)->first();abort_unless($subscription,404);
+        $record=DB::table('project_subscription_invoices')->where('subscription_id',$subscription->id)->where('id',$invoice)->first();abort_unless($record,404);
+        return view('projects::subscriptions.payment',['project'=>DB::table('projects')->where('id',$project)->first(),'invoice'=>$record]);
     }
 
     public function store(Request $request, ProjectSubscription $subscriptions)
@@ -48,7 +82,7 @@ class SubscriptionController
         $subscriptions->accrue($project);
         $subscription = DB::table('project_subscriptions as s')->join('users as u','u.id','=','s.admin_user_id')->where('s.project_id',$project)->select('s.*','u.email')->first();
         $dueMinor=$subscription ? DB::table('project_subscription_invoices')->where('subscription_id',$subscription->id)->whereNull('paid_at')->where('due_on','<=',today('Asia/Dhaka')->toDateString())->sum('amount_minor') : 0;
-        return view('projects::subscriptions.show', ['project'=>$record,'subscription'=>$subscription,'dueMinor'=>$dueMinor,'invoices'=>$subscription ? DB::table('project_subscription_invoices')->where('subscription_id',$subscription->id)->orderByDesc('period_on')->paginate(24) : null]);
+        return view('projects::subscriptions.show', ['project'=>$record,'subscription'=>$subscription,'dueMinor'=>$dueMinor]);
     }
 
     public function paid(int $project, int $invoice, Request $request, ProjectSubscription $subscriptions)
@@ -61,6 +95,6 @@ class SubscriptionController
             DB::table('project_subscription_invoices')->where('id',$invoice)->update(['paid_at'=>now(),'paid_by'=>$request->user()->id,'payment_reference'=>$data['payment_reference'],'updated_at'=>now()]);
             $subscriptions->audit($request->user(),$project,'subscription.paid',['invoice_id'=>$invoice,'amount_minor'=>$record->amount_minor,'payment_reference'=>$data['payment_reference']]);
         },3);
-        return back()->with('status','Subscription payment recorded.');
+        return redirect()->route('platform.projects.show',$project)->with('status','Subscription payment recorded.');
     }
 }

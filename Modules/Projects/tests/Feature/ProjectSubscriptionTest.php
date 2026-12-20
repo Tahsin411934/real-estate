@@ -48,6 +48,9 @@ class ProjectSubscriptionTest extends TestCase
         $this->postJson('/admin/inventory/buildings',['project_id'=>$other,'name'=>'Intrusion','code'=>'BAD'])->assertForbidden();
         $this->actingAs($operator)->post(route('platform.projects.store'),$this->payload())->assertSessionHasErrors();
         $this->assertDatabaseCount('project_subscriptions',1);
+        $this->actingAs($operator)->get(route('platform.projects.index'))->assertOk()->assertSee('subscription-projects-table')->assertSee(route('platform.projects.create'));
+        $this->get(route('platform.projects.create'))->assertOk()->assertSee('tenant-project-form')->assertDontSee('tenant-project-drawer');
+        $this->getJson(route('platform.projects.data'))->assertOk()->assertJsonPath('recordsTotal',2);
     }
 
     public function test_monthly_charges_are_idempotent_and_paid_history_is_preserved(): void
@@ -59,6 +62,8 @@ class ProjectSubscriptionTest extends TestCase
         $this->assertDatabaseCount('project_subscription_invoices',2);
         $this->assertDatabaseHas('project_subscription_invoices',['period_on'=>'2027-02-28','due_on'=>'2027-02-28']);
         $invoice=DB::table('project_subscription_invoices')->first();
+        $this->actingAs($operator)->getJson(route('platform.projects.invoices.data',$project))->assertOk()->assertJsonPath('recordsTotal',2)->assertSee('Record subscription payment');
+        $this->get(route('platform.projects.payment',[$project,$invoice->id]))->assertOk()->assertSee('subscription-payment-reference');
         $this->actingAs($operator)->post(route('platform.projects.paid',[$project,$invoice->id]),['payment_reference'=>'BANK-001'])->assertRedirect();
         $this->post(route('platform.projects.paid',[$project,$invoice->id]),['payment_reference'=>'DUPLICATE'])->assertRedirect();
         $this->assertDatabaseHas('project_subscription_invoices',['id'=>$invoice->id,'payment_reference'=>'BANK-001','paid_by'=>$operator->id]);
