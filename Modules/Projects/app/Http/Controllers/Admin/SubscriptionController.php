@@ -57,7 +57,8 @@ class SubscriptionController
     public function store(Request $request, ProjectSubscription $subscriptions)
     {
         $request->merge(['email'=>strtolower(trim((string)$request->input('email')))]);
-        $trial=DB::table('subscription_plans')->where('id',$request->input('plan_id'))->where('duration_months',1)->where('monthly_amount_minor',0)->exists();
+        $planId=$request->input('plan_id');
+        $trial=(is_int($planId) || (is_string($planId) && ctype_digit($planId))) && DB::table('subscription_plans')->where('id',$planId)->where('duration_months',1)->where('monthly_amount_minor',0)->exists();
         $data = $request->validate([
             'name'=>'required|string|max:160','code'=>'required|alpha_dash:ascii|max:32|unique:projects,code',
             'slug'=>['required','string','max:180','regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/','unique:projects,slug','not_in:create'],
