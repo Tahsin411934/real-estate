@@ -76,4 +76,20 @@ class ProjectSubscriptionTest extends TestCase
         $this->get(route('platform.projects.show',$project))->assertForbidden();
         $this->actingAs($operator)->get(route('platform.projects.show',$project))->assertOk()->assertSee('Send SMS for due payment')->assertSee('SMS provider is not configured');
     }
+
+    public function test_tenant_admin_cannot_read_or_change_another_projects_member(): void
+    {
+        $operator=$this->operator();$service=app(ProjectSubscription::class);
+        $project=$service->create($this->payload(),$operator);
+        $otherData=$this->payload();$otherData['code']='SECOND';$otherData['slug']='second';$otherData['email']='second@example.com';
+        $other=$service->create($otherData,$operator);
+        $secret=DB::table('member_profiles')->insertGetId(['project_id'=>$other,'member_code'=>'SECRET','full_name'=>'Private Other Member','phone'=>'01700000001','status'=>'active']);
+        $own=DB::table('member_profiles')->insertGetId(['project_id'=>$project,'member_code'=>'OWN','full_name'=>'Own Member','phone'=>'01700000002','status'=>'active']);
+        $admin=User::where('email','owner@example.com')->firstOrFail();
+        $this->actingAs($admin)->getJson('/admin/members/data')->assertOk()->assertJsonPath('recordsTotal',1)->assertDontSee('Private Other Member');
+        $this->get('/admin/members/'.$secret)->assertNotFound();
+        $this->getJson('/admin/members/'.$secret.'/edit')->assertNotFound();
+        $this->post('/admin/members/'.$secret.'/credentials',['password'=>'ChangedPassword123','password_confirmation'=>'ChangedPassword123'])->assertNotFound();
+        $this->getJson('/admin/bookings/options?project_id='.$project)->assertOk()->assertDontSee('Private Other Member')->assertSee('Own Member');
+    }
 }

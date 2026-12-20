@@ -47,7 +47,7 @@ class ProjectSubscription
             $due = CarbonImmutable::parse($subscription->first_due_on);
             for ($month = 0; $month < 1200; $month++) {
                 $period = $start->addMonthsNoOverflow($month);
-                if ($period->isAfter(today())) break;
+                if ($period->toDateString() > today('Asia/Dhaka')->toDateString()) break;
                 DB::table('project_subscription_invoices')->insertOrIgnore([
                     'subscription_id'=>$subscription->id,'period_on'=>$period->toDateString(),'due_on'=>$due->addMonthsNoOverflow($month)->toDateString(),
                     'amount_minor'=>$subscription->monthly_amount_minor,'created_at'=>now(),'updated_at'=>now(),

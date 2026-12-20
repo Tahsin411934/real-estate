@@ -10,9 +10,14 @@ use Modules\Projects\Services\ProjectSubscription;
 
 class SubscriptionController
 {
-    public function index()
+    public function index(ProjectSubscription $subscriptions)
     {
-        return view('projects::subscriptions.index', ['projects'=>DB::table('projects as p')->leftJoin('project_subscriptions as s','s.project_id','=','p.id')->leftJoin('users as u','u.id','=','s.admin_user_id')->select('p.id','p.name','p.code','p.status','p.district','s.monthly_amount_minor','s.starts_on','u.email')->orderByDesc('p.id')->paginate(20)]);
+        $projects=DB::table('projects as p')->leftJoin('project_subscriptions as s','s.project_id','=','p.id')->leftJoin('users as u','u.id','=','s.admin_user_id')->select('p.id','p.name','p.code','p.status','p.district','s.monthly_amount_minor','s.starts_on','u.email')->orderByDesc('p.id')->paginate(20);
+        foreach($projects as $project) {
+            if($project->starts_on) $subscriptions->accrue($project->id);
+            $project->due_minor=DB::table('project_subscription_invoices as i')->join('project_subscriptions as s','s.id','=','i.subscription_id')->where('s.project_id',$project->id)->whereNull('i.paid_at')->where('i.due_on','<=',today('Asia/Dhaka')->toDateString())->sum('i.amount_minor');
+        }
+        return view('projects::subscriptions.index',compact('projects'));
     }
 
     public function store(Request $request, ProjectSubscription $subscriptions)
@@ -38,7 +43,8 @@ class SubscriptionController
         $record = DB::table('projects')->where('id',$project)->first(); abort_unless($record,404);
         $subscriptions->accrue($project);
         $subscription = DB::table('project_subscriptions as s')->join('users as u','u.id','=','s.admin_user_id')->where('s.project_id',$project)->select('s.*','u.email')->first();
-        return view('projects::subscriptions.show', ['project'=>$record,'subscription'=>$subscription,'invoices'=>$subscription ? DB::table('project_subscription_invoices')->where('subscription_id',$subscription->id)->orderByDesc('period_on')->paginate(24) : null]);
+        $dueMinor=$subscription ? DB::table('project_subscription_invoices')->where('subscription_id',$subscription->id)->whereNull('paid_at')->where('due_on','<=',today('Asia/Dhaka')->toDateString())->sum('amount_minor') : 0;
+        return view('projects::subscriptions.show', ['project'=>$record,'subscription'=>$subscription,'dueMinor'=>$dueMinor,'invoices'=>$subscription ? DB::table('project_subscription_invoices')->where('subscription_id',$subscription->id)->orderByDesc('period_on')->paginate(24) : null]);
     }
 
     public function paid(int $project, int $invoice, Request $request, ProjectSubscription $subscriptions)
