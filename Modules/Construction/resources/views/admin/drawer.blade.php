@@ -6,7 +6,7 @@
         @csrf<input type="hidden" name="_method" value="POST"><input type="hidden" name="lock_version" value="">
         <fieldset class="grid gap-5 sm:grid-cols-2">
             <p class="text-xs leading-6 text-slate-500 sm:col-span-2">Required fields are marked with an asterisk (*). Records remain internal until published.</p>
-            <label class="grid gap-2 text-sm font-semibold text-slate-700">Project *<select class="admin-form-input" name="project_id" required data-construction-project><option value="">Choose project</option>@foreach($editorProjects as $project)<option value="{{ $project->id }}">{{ $project->name }}</option>@endforeach</select></label>
+            <x-admin.project-select id="construction-project" :projects="$editorProjects" data-construction-project />
             <label class="grid gap-2 text-sm font-semibold text-slate-700">Visibility *<select class="admin-form-input" name="is_published" data-construction-visibility><option value="0">Internal draft</option><option value="1">Published to project members</option></select></label>
             <label class="grid gap-2 text-sm font-semibold text-slate-700 sm:col-span-2">Title *<input class="admin-form-input" name="title" maxlength="180" required placeholder="{{ $kind === 'milestones' ? 'e.g. Tower A — foundation works' : 'e.g. Ground floor slab casting completed' }}"></label>
             @if($kind === 'milestones')

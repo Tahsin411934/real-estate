@@ -5,7 +5,7 @@ return [
         'label' => 'Executive',
         'icon' => 'chart',
         'items' => [
-            ['label' => 'All Projects', 'icon' => 'globe', 'route' => 'admin.projects.index', 'active' => 'admin.projects.*', 'ability' => 'view-admin-projects'],
+            ['label' => 'My Project', 'icon' => 'building', 'route' => 'admin.projects.index', 'active' => 'admin.projects.*', 'ability' => 'view-admin-projects'],
             ['label' => 'Project Overview', 'icon' => 'chart', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'ability' => 'access-admin'],
         ],
     ],

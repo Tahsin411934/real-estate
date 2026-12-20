@@ -19,7 +19,7 @@ class PlatformDashboardController
         return view('projects::platform.dashboard',[
             'projectCount'=>DB::table('projects')->count(),
             'runningCount'=>DB::table('projects')->where('status','active')->count(),
-            'subscriptionCount'=>DB::table('project_subscriptions')->where('starts_on','<=',$today)->where(fn ($q)=>$q->whereNull('ends_on')->orWhere('ends_on','>',$today))->count(),
+            'subscriptionCount'=>DB::table('project_subscriptions')->where('is_suspended',false)->where('starts_on','<=',$today)->where(fn ($q)=>$q->whereNull('ends_on')->orWhere('ends_on','>',$today))->count(),
             'planCount'=>DB::table('subscription_plans')->where('is_active',true)->count(),
             'dueMinor'=>(clone $due)->sum('amount_minor'),
             'dueProjects'=>(clone $due)->distinct()->count('subscription_id'),
@@ -32,12 +32,12 @@ class PlatformDashboardController
 
     public function data(string $kind, ProjectSubscription $billing)
     {
+        $this->refresh($billing);
         if($kind==='renewals') {
             return DataTables::of($this->renewals())->addColumn('actions',fn ($row)=>$this->actions($row->project_id))->rawColumns(['actions'])->toJson();
         }
         $query=DB::table('project_subscription_invoices as i')->join('project_subscriptions as s','s.id','=','i.subscription_id')->join('projects as p','p.id','=','s.project_id')->join('users as u','u.id','=','s.admin_user_id');
         if($kind==='dues') {
-            $this->refresh($billing);
             $query->whereNull('i.paid_at')->where('i.amount_minor','>',0)->where('i.due_on','<=',today('Asia/Dhaka')->toDateString())
                 ->groupBy('s.project_id','p.name','u.email')->select('s.project_id','p.name as project_name','u.email')->selectRaw('SUM(i.amount_minor) as amount_minor, MIN(i.due_on) as due_on');
         } else {
@@ -56,8 +56,12 @@ class PlatformDashboardController
     {
         $today=CarbonImmutable::today('Asia/Dhaka');$until=$today->addDays(7);
         $paid=DB::table('project_subscription_invoices')->whereNotNull('paid_at')->whereBetween('due_on',[$today->toDateString(),$until->toDateString()])->get(['subscription_id','due_on'])->mapWithKeys(fn ($row)=>[$row->subscription_id.'|'.$row->due_on=>true]);
-        return DB::table('project_subscriptions as s')->join('projects as p','p.id','=','s.project_id')->join('users as u','u.id','=','s.admin_user_id')->get(['s.*','p.name as project_name','u.email'])->map(function ($row) use ($today,$until,$paid) {
-            if($row->ends_on) {
+        $pending=DB::table('project_subscription_terms')->whereNull('cancelled_at')->where('starts_on','>',$today->toDateString())->orderBy('starts_on')->get()->unique('subscription_id')->keyBy('subscription_id');
+        return DB::table('project_subscriptions as s')->join('projects as p','p.id','=','s.project_id')->join('users as u','u.id','=','s.admin_user_id')->get(['s.*','p.name as project_name','u.email'])->map(function ($row) use ($today,$until,$paid,$pending) {
+            $change=$pending->get($row->id);
+            if($change && $change->created_by) {
+                $next=CarbonImmutable::parse($change->starts_on);$type='Plan change: '.$change->plan_name;
+            } elseif($row->ends_on) {
                 $next=CarbonImmutable::parse($row->ends_on);$type='Free plan expires';
             } else {
                 $anchor=CarbonImmutable::parse($row->first_due_on);
@@ -68,7 +72,7 @@ class PlatformDashboardController
                 $type='Subscription renewal';
             }
             if($next->toDateString()<=$today->toDateString() || $next->toDateString()>$until->toDateString())return null;
-            return (object)['project_id'=>$row->project_id,'project_name'=>$row->project_name,'email'=>$row->email,'event'=>$type,'due_on'=>$next->toDateString(),'amount'=>$row->ends_on ? 'No automatic charge' : 'BDT '.number_format($row->monthly_amount_minor/100,2)];
+            return (object)['project_id'=>$row->project_id,'project_name'=>$row->project_name,'email'=>$row->email,'event'=>$type,'due_on'=>$next->toDateString(),'amount'=>($change && $change->created_by) ? 'BDT '.number_format($change->monthly_amount_minor/100,2) : ($row->ends_on ? 'No automatic charge' : 'BDT '.number_format($row->monthly_amount_minor/100,2))];
         })->filter()->sortBy('due_on')->values();
     }
 

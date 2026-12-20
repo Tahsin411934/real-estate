@@ -57,15 +57,7 @@
                 <p hidden data-inventory-error role="alert" class="mb-4 rounded-lg bg-red-50 p-3 text-sm text-red-800"></p>
                 <form id="inventory-form">
                     <fieldset class="grid gap-4">
-                        <div class="grid gap-1">
-                            <label for="inventory-project" class="text-sm font-semibold">Project</label>
-                            <select id="inventory-project" name="project_id" required class="admin-form-input">
-                                <option value="">Choose project</option>
-                                @foreach ($editableProjects as $project)
-                                    <option value="{{ $project->id }}">{{ $project->name }}</option>
-                                @endforeach
-                            </select>
-                        </div>
+                        <x-admin.project-select id="inventory-project" :projects="$editableProjects" />
                         @if ($kind === 'floors' || $kind === 'properties')
                             <div data-building-field class="grid gap-1">
                                 <label for="inventory-building" class="text-sm font-semibold">Building</label>

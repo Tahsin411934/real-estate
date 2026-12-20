@@ -49,6 +49,8 @@ class AdminAccess
             if($this->hasGlobal($user,'access.manage')) return null;
             $all=DB::table('projects')->pluck('id')->map(fn ($id)=>(int)$id)->all();
             $blocked=app(\Modules\Projects\Services\SubscriptionAccess::class)->blockedProjectIds($all);
+            $context=request()->user()?->getKey()===$user->getKey() ? request()->attributes->get('buildself.project_id') : null;
+            if($context) return in_array((int)$context,$blocked,true) ? [] : [(int)$context];
             return $blocked ? array_values(array_diff($all,$blocked)) : null;
         }
 
@@ -58,6 +60,8 @@ class AdminAccess
             ->filter(fn (Collection $grants) => ($hasGlobalEntry || $grants->contains('code', 'admin.access'))
                 && ($hasGlobalPermission || $grants->contains('code', $permission)))
             ->keys()->map(fn ($id) => (int) $id)->all();
+        $context=request()->user()?->getKey()===$user->getKey() ? request()->attributes->get('buildself.project_id') : null;
+        if($context)$ids=array_values(array_intersect($ids,[(int)$context]));
         return array_values(array_diff($ids,app(\Modules\Projects\Services\SubscriptionAccess::class)->blockedProjectIds($ids)));
     }
 

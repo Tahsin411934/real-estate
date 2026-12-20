@@ -5,6 +5,7 @@
         <p class="mb-5 max-w-3xl text-sm leading-6 text-slate-600">
             {{ $kind === 'shares' ? 'Allocate project land shares to members through their recorded agreements. Complete deed information when registration is recorded.' : 'Flat allotments are created automatically when an agreement is confirmed. Member, flat and allotment date come from the agreement. Existing allotment notes can be updated here.' }}
         </p>
+        @unless(request()->attributes->get('buildself.project_id'))
         <form method="GET" class="mb-6 flex flex-wrap items-end gap-4 rounded-xl border border-slate-200 bg-white p-5">
             <div class="grid min-w-0 flex-1 gap-1.5 sm:max-w-sm">
                 <label for="ownership-project" class="text-sm font-semibold">Project</label>
@@ -16,6 +17,7 @@
             <x-primary-button>Apply Filter</x-primary-button>
             <a href="{{ route('admin.ownership.index', $kind) }}" class="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-slate-600">Reset</a>
         </form>
+        @endunless
 
         @if($kind === 'shares' && $selected)
             <section class="mb-6 rounded-xl border border-slate-200 bg-white p-5">

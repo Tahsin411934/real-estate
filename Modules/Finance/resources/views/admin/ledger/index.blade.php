@@ -10,13 +10,7 @@
                     @if ($member)<option value="{{ $member->id }}" selected>{{ $member->full_name }} · {{ $member->member_code }}</option>@endif
                 </select>
             </div>
-            <div class="grid min-w-0 content-start gap-1.5">
-                <label for="ledger-project" class="text-sm font-semibold">Project</label>
-                <select id="ledger-project" name="project" class="admin-form-input">
-                    <option value="">All projects</option>
-                    @foreach ($projects as $project)<option value="{{ $project->id }}" @selected(($filters['project'] ?? '') == $project->id)>{{ $project->name }}</option>@endforeach
-                </select>
-            </div>
+            <x-admin.project-select id="ledger-project" name="project" :projects="$projects" :selected="$filters['project'] ?? null" :required="false" placeholder="All projects" />
             <div class="grid min-w-0 content-start gap-1.5">
                 <label for="ledger-agreement" class="text-sm font-semibold">Agreement</label>
                 <select id="ledger-agreement" name="agreement" class="admin-form-input">

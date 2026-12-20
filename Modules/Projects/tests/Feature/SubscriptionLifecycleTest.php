@@ -94,6 +94,7 @@ class SubscriptionLifecycleTest extends TestCase
         $this->assertSame('Growth',$report->invoices($filters)->first()->plan_name);
         $this->assertSame(1,$report->invoices($filters)->count());
         $this->assertSame('Growth',$report->payments($filters)->first()->plan_name);
+        $this->assertSame(350000,(int)$report->totals($filters)->charged_minor);
         unset($filters['plan_id']);$totals=$report->totals($filters);
         $this->assertSame(1350000,(int)$totals->charged_minor);
         $this->assertSame(350000,(int)$totals->collected_minor);
@@ -169,5 +170,58 @@ class SubscriptionLifecycleTest extends TestCase
         $this->post(route('platform.projects.access',$project),['version'=>1,'access'=>'suspended','reason'=>'Unauthorized'])->assertForbidden();
         $this->assertDatabaseCount('project_subscription_terms',1);
         $this->assertFalse((bool)$this->subscription($project)->is_suspended);
+    }
+
+    public function test_project_admin_sees_own_profile_and_cannot_create_more_projects(): void
+    {
+        [$root,$project]=$this->setupProject(false);
+        $other=DB::table('projects')->insertGetId(['name'=>'Private second project','code'=>'PRIVATE','slug'=>'private-second','description'=>'Confidential project description']);
+        DB::table('buildings')->insert(['project_id'=>$project,'code'=>'OWN','name'=>'Own building']);
+        DB::table('buildings')->insert(['project_id'=>$other,'code'=>'SECRET','name'=>'Private building']);
+        $admin=User::where('email','lifecycle@example.test')->firstOrFail();
+        $this->actingAs($admin)->get('/admin/projects')->assertOk()->assertViewIs('projects::admin.profile')->assertViewHas('project',fn ($p)=>(int)$p->id===$project)->assertViewHas('counts',fn ($counts)=>$counts['Buildings']===1)->assertSee('My Project')->assertSee('Edit my project')->assertDontSee('Private second project')->assertDontSee('Project register')->assertDontSee('Add Project');
+        $this->getJson('/admin/projects/data')->assertOk()->assertJsonPath('recordsTotal',1)->assertJsonPath('data.0.id',$project);
+        $this->postJson('/admin/projects',['name'=>'New unauthorized project','code'=>'NEW','slug'=>'new-project','status'=>'draft'])->assertForbidden();
+        $this->getJson('/admin/projects/'.$other.'/edit-data')->assertForbidden();
+        $editor=$this->getJson(route('admin.projects.edit',$project))->assertOk()->json();
+        $this->patchJson(route('admin.projects.update',$project),['name'=>'My updated project','code'=>'LIFE','slug'=>'lifecycle','status'=>'draft','description'=>'A transparent community development.','version'=>$editor['version']])->assertOk();
+        $this->get('/admin/projects')->assertOk()->assertSee('My updated project')->assertSee('A transparent community development.');
+    }
+
+    public function test_single_project_forms_and_filters_use_fixed_context(): void
+    {
+        [$root,$project]=$this->setupProject(false);
+        $this->actingAs(User::where('email','lifecycle@example.test')->firstOrFail());
+        $this->get('/admin/inventory/buildings/create')->assertOk()->assertSee('data-fixed-project="'.$project.'"',false);
+        $this->get('/admin/inventory/floors')->assertOk()->assertSee('data-fixed-project="'.$project.'"',false);
+        $this->get('/admin/bookings/create')->assertOk()->assertSee('data-fixed-project="'.$project.'"',false);
+        $this->get('/admin/materials/requisitions')->assertOk()->assertDontSee('material-project-filter')->assertSee('data-fixed-project="'.$project.'"',false);
+        $this->get('/admin/construction/milestones')->assertOk()->assertDontSee('All permitted projects')->assertSee('data-fixed-project="'.$project.'"',false);
+        $this->get('/admin/ownership/shares')->assertOk()->assertDontSee('ownership-project')->assertDontSee('Select a project to configure');
+    }
+
+    public function test_single_project_writes_derive_project_and_reject_forged_ids(): void
+    {
+        [$root,$project]=$this->setupProject(false);
+        $other=DB::table('projects')->insertGetId(['name'=>'Other tenant','code'=>'OTHER','slug'=>'other-tenant']);
+        $otherBuilding=DB::table('buildings')->insertGetId(['project_id'=>$other,'code'=>'SECRET','name'=>'Other building']);
+        $material=DB::table('materials')->insertGetId(['code'=>'CEMENT','name'=>'Cement','unit_code'=>'bag','is_active'=>true]);
+        $this->actingAs(User::where('email','lifecycle@example.test')->firstOrFail());
+        $building=$this->postJson('/admin/inventory/buildings',['code'=>'OWN','name'=>'Own building'])->assertOk()->json('id');
+        $floor=$this->postJson('/admin/inventory/floors',['building_id'=>$building,'level'=>1,'label'=>'First floor'])->assertOk()->json('id');
+        $this->assertDatabaseHas('building_floors',['id'=>$floor,'project_id'=>$project]);
+        $editor=$this->getJson('/admin/inventory/floors/'.$floor.'/edit')->assertOk()->json();
+        $this->patchJson('/admin/inventory/floors/'.$floor,['building_id'=>$building,'level'=>1,'label'=>'Updated floor','version'=>$editor['version']])->assertOk();
+        $this->postJson('/admin/members',['full_name'=>'Own project member','phone'=>'01700000444','status'=>'active'])->assertSuccessful();
+        $this->assertDatabaseHas('member_profiles',['full_name'=>'Own project member','project_id'=>$project]);
+        $this->postJson('/admin/materials/requisitions',['requisition_number'=>'REQ-AUTO','items'=>[['material_id'=>$material,'quantity'=>'10.000']]])->assertSuccessful();
+        $this->assertDatabaseHas('material_requisitions',['requisition_number'=>'REQ-AUTO','project_id'=>$project]);
+        $this->postJson('/admin/construction/milestones',['title'=>'Foundation planning','stage'=>'foundation','status'=>'planned','progress'=>0,'is_published'=>0,'target_on'=>'2027-03-01'])->assertSuccessful();
+        $this->assertDatabaseHas('construction_milestones',['title'=>'Foundation planning','project_id'=>$project]);
+        $this->getJson('/admin/materials/requisitions/data?project='.$other)->assertForbidden();
+        $this->postJson('/admin/inventory/buildings',['project_id'=>$other,'code'=>'FORGED','name'=>'Forged'])->assertForbidden();
+        $this->postJson('/admin/inventory/floors',['building_id'=>$otherBuilding,'level'=>2,'label'=>'Forbidden'])->assertUnprocessable();
+        $this->assertDatabaseMissing('buildings',['code'=>'FORGED']);
+        $this->assertDatabaseMissing('building_floors',['building_id'=>$otherBuilding,'level'=>2]);
     }
 }

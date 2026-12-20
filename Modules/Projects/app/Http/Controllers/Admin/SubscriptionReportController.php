@@ -86,7 +86,7 @@ class SubscriptionReportController
             'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from'],
             'project_id' => ['nullable', 'integer', 'exists:projects,id'],
             'plan_id' => ['nullable', 'integer', 'exists:subscription_plans,id'],
-            'status' => ['required', Rule::in(['all', 'active', 'expired', 'scheduled'])],
+            'status' => ['required', Rule::in(['all', 'active', 'expired', 'scheduled','suspended'])],
         ]);
     }
 

@@ -183,4 +183,5 @@ export function initializeBookingMap(root) {
         });
     });
     root.on('click', '[data-booking-leave]', function leave(event) { if (saving) event.preventDefault(); });
+    if (project[0]?.dataset.fixedProject) project.val(project[0].dataset.fixedProject).trigger('change');
 }

@@ -6,6 +6,7 @@ export function initializeProjectEditor() {
 
     const drawer = root.find('#project-drawer')[0];
     const form = root.find('#project-form')[0];
+    if (!drawer || !form) return;
     const $drawer = $(drawer);
     const $form = $(form);
     const submit = $drawer.find('[data-project-submit]');
@@ -171,6 +172,10 @@ export function initializeProjectEditor() {
         }).done(function finishSave(result) {
             showMessage(notice, result.message || 'Project saved.');
             drawer.close();
+            if (root.is('[data-project-profile]')) {
+                window.location.reload();
+                return;
+            }
             import('../../../../../resources/js/admin/data-table').then(({ reloadAdminTable }) => reloadAdminTable('projects-table'))
                 .catch(() => notice.append(' Refresh the page to update the table.'));
         }).fail(handleSaveFailure).always(() => setSaving(false));

@@ -85,7 +85,11 @@ export function initializeInventoryEditor() {
 
     function openCreate() {
         reset(this);
-        project.trigger('focus');
+        if (project[0]?.dataset.fixedProject) {
+            project.val(project[0].dataset.fixedProject);
+            loadOptions(project.val()).fail(() => error('Unable to load this project’s buildings. Close and retry.'));
+            $(form).find('input:visible, select:visible').first().trigger('focus');
+        } else project.trigger('focus');
     }
 
     function openEdit() {

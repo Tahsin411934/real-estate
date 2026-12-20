@@ -21,8 +21,26 @@ class ProjectsController
 
     public function __construct(private ProjectGallery $gallery) {}
 
-    public function index(): View
+    public function index(Request $request, AdminAccess $access): View
     {
+        $query=$access->visibleProjects($request->user());
+        $owned=DB::table('project_subscriptions')->where('admin_user_id',$request->user()->id)->orderBy('id')->value('project_id');
+        if($owned && !$access->hasGlobal($request->user(),'access.manage')) $query->where('id',$owned);
+        $visible=$query->limit(2)->get();
+        if($visible->count()===1) {
+            $project=$visible->first();
+            app(\Modules\Projects\Services\ProjectSubscription::class)->accrue($project->id);
+            $subscription=DB::table('project_subscriptions as s')->join('users as u','u.id','=','s.admin_user_id')->where('s.project_id',$project->id)->select('s.*','u.name as admin_name','u.email as admin_email')->first();
+            $images=$this->gallery->images($project->id);
+            $counts=[
+                'Buildings'=>DB::table('buildings')->where('project_id',$project->id)->count(),
+                'Floors'=>DB::table('building_floors')->where('project_id',$project->id)->count(),
+                'Flats'=>DB::table('properties')->where('project_id',$project->id)->where('type','flat')->count(),
+                'Members'=>DB::table('member_profiles')->where('project_id',$project->id)->count(),
+            ];
+            $dueMinor=$subscription ? DB::table('project_subscription_invoices')->where('subscription_id',$subscription->id)->whereNull('paid_at')->where('due_on','<=',today('Asia/Dhaka')->toDateString())->sum('amount_minor') : 0;
+            return view('projects::admin.profile',compact('project','subscription','images','counts','dueMinor'));
+        }
         return view('projects::admin.index');
     }
 
@@ -30,6 +48,8 @@ class ProjectsController
     {
         $query = $access->visibleProjects($request->user())
             ->select(['id', 'code', 'name', 'district', 'status']);
+        $owned=DB::table('project_subscriptions')->where('admin_user_id',$request->user()->id)->orderBy('id')->value('project_id');
+        if($owned && !$access->hasGlobal($request->user(),'access.manage'))$query->where('id',$owned);
 
         return DataTables::of($query)->addColumn('actions', function ($project) {
             if (Gate::denies('update-admin-project', (int) $project->id)) {
@@ -63,9 +83,9 @@ class ProjectsController
         ]);
     }
 
-    public function image(int $project, int $image): StreamedResponse
+    public function image(int $project, int $image, Request $request, AdminAccess $access): StreamedResponse
     {
-        Gate::authorize('update-admin-project', $project);
+        abort_unless($access->visibleProjects($request->user())->where('id',$project)->exists(),404);
         $path = DB::table('project_images')->where('project_id', $project)->where('id', $image)->value('path');
         $disk = Storage::disk('local');
         abort_unless($path && $disk->exists($path), 404);

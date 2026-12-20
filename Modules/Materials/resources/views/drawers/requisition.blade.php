@@ -4,7 +4,7 @@
     <form id="material-requisition-form" method="post" action="{{ route('admin.materials.requisitions.store') }}" data-material-form="requisition">
         @csrf
         <fieldset class="grid gap-5">
-            <label class="grid gap-2 text-sm font-semibold text-slate-700">Project<select class="admin-form-input" name="project_id" required><option value="">Choose project</option>@foreach($requestProjects as $project)<option value="{{ $project->id }}" @selected((string)request('project', $header->project_id ?? '') === (string)$project->id)>{{ $project->name }}</option>@endforeach</select></label>
+            <x-admin.project-select id="requisition-project" :projects="$requestProjects" :selected="request('project',$header->project_id ?? null)" />
             <label class="grid gap-2 text-sm font-semibold text-slate-700">Requisition number<input class="admin-form-input" name="requisition_number" maxlength="40" required></label>
             <label class="grid gap-2 text-sm font-semibold text-slate-700">Needed on<input class="admin-form-input" name="needed_on" type="date"></label>
             <div><h3 class="mb-3 text-sm font-bold text-slate-700">Requested materials</h3><div data-material-items class="space-y-3"></div></div>

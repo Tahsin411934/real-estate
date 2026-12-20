@@ -11,7 +11,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [\Modules\AccessControl\Http\Middleware\EnsureAccountAccess::class]);
+        $middleware->web(append: [\Modules\AccessControl\Http\Middleware\EnsureAccountAccess::class,\Modules\Projects\Http\Middleware\UseProjectContext::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

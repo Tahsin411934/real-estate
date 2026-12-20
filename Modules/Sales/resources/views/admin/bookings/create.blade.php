@@ -5,13 +5,7 @@
         <form id="booking-create-form" data-booking-create method="POST" action="{{ route('admin.bookings.store') }}" class="space-y-5">
             @csrf
             <fieldset class="grid gap-5 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-3 sm:p-6">
-                <div class="booking-select grid min-w-0 content-start gap-2">
-                    <label for="booking-project" class="text-sm font-semibold">Project</label>
-                    <select id="booking-project" name="project_id" required class="admin-form-input">
-                        <option value="">Choose project</option>
-                        @foreach ($createProjects as $project)<option value="{{ $project->id }}">{{ $project->name }}</option>@endforeach
-                    </select>
-                </div>
+                <x-admin.project-select id="booking-project" :projects="$createProjects" />
                 <div class="booking-select grid min-w-0 content-start gap-2">
                     <label for="booking-member" class="text-sm font-semibold">Member</label>
                     <select id="booking-member" name="member_id" required disabled class="admin-form-input"><option value="">Search name or member code</option></select>

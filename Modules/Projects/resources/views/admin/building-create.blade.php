@@ -8,13 +8,7 @@
             <section aria-labelledby="building-info-title" class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
                 <h2 id="building-info-title" class="mb-4 text-lg font-bold text-[#102b50]">Building information</h2>
                 <div class="grid gap-4 md:grid-cols-3">
-                    <div class="grid gap-1.5">
-                        <label for="create-project" class="text-sm font-semibold">Project</label>
-                        <select id="create-project" name="project_id" class="admin-form-input" required @isset($initial) disabled @endisset>
-                            <option value="">Choose project</option>
-                            @foreach ($projects as $project)<option value="{{ $project->id }}" @selected(isset($initial) && $initial['building']->project_id === $project->id)>{{ $project->name }}</option>@endforeach
-                        </select>
-                    </div>
+                    <x-admin.project-select id="create-project" :projects="$projects" :selected="$initial['building']->project_id ?? null" :disabled="isset($initial)" />
                     <div class="grid gap-1.5">
                         <label for="create-building-code" class="text-sm font-semibold">Building code</label>
                         <input id="create-building-code" name="code" @empty($initial) data-generation-field @endempty value="{{ $initial['building']->code ?? '' }}" required maxlength="32" class="admin-form-input" placeholder="A">

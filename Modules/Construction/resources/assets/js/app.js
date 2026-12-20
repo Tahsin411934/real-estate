@@ -73,6 +73,7 @@ document.querySelectorAll('[data-construction-page]').forEach((root) => {
                 const input = form.elements.namedItem(name);if (input instanceof HTMLElement) input.value = value ?? '';
             }
             form.elements.namedItem('_method').value = isEdit ? 'PATCH' : 'POST';
+            if (project.dataset.fixedProject) project.value = project.dataset.fixedProject;
             saveUrl = result.save_url;projectChanged();project.disabled = isEdit;existingPhotos(result.images);
             form.hidden = false;submit.disabled = false;
             form.querySelector('input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea')?.focus();
