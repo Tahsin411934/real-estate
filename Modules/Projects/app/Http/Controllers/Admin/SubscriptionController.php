@@ -34,7 +34,11 @@ class SubscriptionController
             'starts_on'=>'required|date_format:Y-m-d|after_or_equal:2026-01-01',
             'first_due_on'=>'required|date_format:Y-m-d|after_or_equal:starts_on',
         ]);
-        $project = $subscriptions->create($data, $request->user());
+        try {
+            $project = $subscriptions->create($data, $request->user());
+        } catch (\Illuminate\Database\UniqueConstraintViolationException) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['email'=>'The email, project code or URL slug was just assigned by another request. Review these values and retry.']);
+        }
         return redirect()->route('platform.projects.show', $project)->with('status','Project and Project Admin created. Share the initial password securely; it is not stored in readable form.');
     }
 

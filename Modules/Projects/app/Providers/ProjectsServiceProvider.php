@@ -20,7 +20,7 @@ class ProjectsServiceProvider extends ModuleServiceProvider
             $subscriptions=\Illuminate\Support\Facades\DB::table('project_subscriptions as s')->join('projects as p','p.id','=','s.project_id')->where('s.admin_user_id',$user->id)->get(['s.id','s.project_id','p.name']);
             foreach ($subscriptions as $subscription) {
                 app(\Modules\Projects\Services\ProjectSubscription::class)->accrue($subscription->project_id);
-                $subscription->due_minor=\Illuminate\Support\Facades\DB::table('project_subscription_invoices')->where('subscription_id',$subscription->id)->whereNull('paid_at')->where('due_on','<=',today()->toDateString())->sum('amount_minor');
+                $subscription->due_minor=\Illuminate\Support\Facades\DB::table('project_subscription_invoices')->where('subscription_id',$subscription->id)->whereNull('paid_at')->where('due_on','<=',today('Asia/Dhaka')->toDateString())->sum('amount_minor');
             }
             $view->with('projectSubscriptionNotices',$subscriptions->filter(fn ($s)=>$s->due_minor>0));
         });
