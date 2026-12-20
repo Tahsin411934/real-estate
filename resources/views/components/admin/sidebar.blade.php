@@ -31,12 +31,14 @@
         @isset($platformProjects) @include('projects::workspace.switcher') @endisset
         <nav aria-label="Admin navigation" class="space-y-4">
             @if (app(\Modules\AccessControl\Services\AdminAccess::class)->hasGlobal(auth()->user(), 'access.manage'))
-                @php($platformLinks = [
+                @php
+                $platformLinks = [
                     ['route'=>'platform.dashboard','label'=>'Dashboard','icon'=>'chart','active'=>'platform.dashboard*'],
                     ['route'=>'platform.projects.index','label'=>'Projects & Subscriptions','icon'=>'building','active'=>'platform.projects.*'],
                     ['route'=>'platform.plans.index','label'=>'Subscription plans','icon'=>'wallet','active'=>'platform.plans.*'],
                     ['route'=>'platform.subscription-report','label'=>'Subscription Report','icon'=>'chart','active'=>'platform.subscription-report*'],
-                ])
+                ];
+                @endphp
                 <x-admin.sidebar-group id="platform-super-admin-menu" label="Super Admin" :items="$platformLinks" :collapsed="true">
                     @foreach($platformLinks as $item)
                         <x-admin.sidebar-link :href="route($item['route'])" :label="$item['label']" :icon="$item['icon']" :active="request()->routeIs($item['active'])" />
