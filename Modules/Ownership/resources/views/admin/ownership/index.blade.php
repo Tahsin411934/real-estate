@@ -1,19 +1,14 @@
 @php($title = $kind === 'shares' ? 'Land Share Registry' : 'Unit Allotments')
-<x-admin.layout :title="$title">
+<x-admin.layout :title="$title" loading-table="ownership-table">
     <div data-ownership-editor data-kind="{{ $kind }}" data-today="{{ now('Asia/Dhaka')->toDateString() }}"
          @if(request()->integer('sale') > 0) data-initial-url="{{ route('admin.ownership.edit', [$kind, request()->integer('sale')]) }}" @endif>
         <p class="mb-5 max-w-3xl text-sm leading-6 text-slate-600">
             {{ $kind === 'shares' ? 'Allocate project land shares to members through their recorded agreements. Complete deed information when registration is recorded.' : 'Flat allotments are created automatically when an agreement is confirmed. Member, flat and allotment date come from the agreement. Existing allotment notes can be updated here.' }}
         </p>
+        <p hidden data-ownership-notice role="status" class="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"></p>
         @unless(request()->attributes->get('buildself.project_id'))
         <form method="GET" class="mb-6 flex flex-wrap items-end gap-4 rounded-xl border border-slate-200 bg-white p-5">
-            <div class="grid min-w-0 flex-1 gap-1.5 sm:max-w-sm">
-                <label for="ownership-project" class="text-sm font-semibold">Project</label>
-                <select id="ownership-project" name="project" class="admin-form-input">
-                    <option value="">All projects</option>
-                    @foreach($projects as $item)<option value="{{ $item->id }}" @selected($project == $item->id)>{{ $item->name }}</option>@endforeach
-                </select>
-            </div>
+            <x-admin.project-select id="ownership-project" name="project" :projects="$projects" :selected="$project" :required="false" placeholder="All projects" />
             <x-primary-button>Apply Filter</x-primary-button>
             <a href="{{ route('admin.ownership.index', $kind) }}" class="inline-flex min-h-11 items-center px-3 text-sm font-semibold text-slate-600">Reset</a>
         </form>
@@ -43,6 +38,7 @@
             <p class="mb-6 rounded-lg border border-blue-100 bg-blue-50 p-4 text-sm text-blue-900">Select a project to configure its total land shares and see the remaining capacity.</p>
         @endif
         <x-admin.data-table id="ownership-table" :title="$kind === 'shares' ? 'Agreement share allocations' : 'Agreement flat allotments'"
+            :export-buttons="true" scroll-height="60vh"
             :source="route('admin.ownership.data', ['kind' => $kind, 'project' => $project])"
             :columns="array_merge([
                 ['label' => 'Agreement', 'data' => 'sale_number', 'name' => 'sale.sale_number'],

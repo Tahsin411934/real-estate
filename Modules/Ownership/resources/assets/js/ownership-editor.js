@@ -58,7 +58,7 @@ export function initializeOwnershipEditor() {
         });
     }
 
-    root.on('click', '[data-ownership-edit]', function edit() { open(this.dataset.ownershipEdit, this); });
+    root.on('click', '[data-action-edit][aria-controls="ownership-drawer"]', function edit() { open(this.dataset.actionEdit, this); });
     drawer.on('close', function closed() {
         ++sequence;
         request?.abort();
@@ -75,10 +75,18 @@ export function initializeOwnershipEditor() {
         form.find('fieldset').prop('disabled', true);
         submit.prop('disabled', true).text('Saving…');
         $.ajax({ url: updateUrl, method: 'POST', data: $.param(data), headers, dataType: 'json', timeout: 30000 })
-            .done(function saved() {
+            .done(function saved(result) {
                 const url = new URL(window.location.href);
                 url.searchParams.delete('sale');
-                window.location.assign(url.pathname + url.search);
+                if (root[0].dataset.kind === 'shares') {
+                    window.location.assign(url.pathname + url.search);
+                    return;
+                }
+                window.history.replaceState(null, '', url.pathname + url.search);
+                drawer[0].close();
+                root.find('[data-ownership-notice]').text(result.message || 'Record saved.').prop('hidden', false);
+                import('../../../../../resources/js/admin/data-table').then(({reloadAdminTable}) => reloadAdminTable('ownership-table'))
+                    .catch(() => root.find('[data-ownership-notice]').append(' Refresh the page to update the table.'));
             })
             .fail(showError)
             .always(function ready() {

@@ -124,7 +124,11 @@ class PropertyOwnershipTest extends TestCase
         $this->postJson('/admin/ownership/allotments/'.$land->id, ['version' => app(PropertyOwnership::class)->version(null),
             'allotted_on' => '2026-01-02'])->assertUnprocessable();
         $this->assertDatabaseCount('unit_allotments', 1);
-        $this->get('/admin/ownership/allotments')->assertOk();
+        $this->get('/admin/ownership/allotments')->assertOk()->assertSee('data-admin-table',false)->assertSee('data-export-buttons',false)->assertSee('data-initial-table="ownership-table"',false)->assertSee('id="ownership-drawer"',false);
+        $actions=$this->getJson('/admin/ownership/allotments/data')->assertOk()->json('data.0.actions');
+        $this->assertStringContainsString('data-action-edit=',$actions);
+        $this->assertStringContainsString('aria-controls="ownership-drawer"',$actions);
+        $this->assertStringNotContainsString('data-ownership-edit=',$actions);
         $data['version'] = app(PropertyOwnership::class)->version(DB::table('unit_allotments')->where('sale_id', $sale->id)->first());
         $data['allotted_on'] = '2026-01-03';
         $this->postJson($url, $data)->assertUnprocessable();
