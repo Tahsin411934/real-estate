@@ -10,6 +10,7 @@ use Modules\Projects\Http\Controllers\Admin\PlatformDashboardController;
 
 Route::middleware(['auth','can:access-admin','can:manage-access'])->group(function () {
     Route::get('/platform/dashboard',PlatformDashboardController::class)->name('platform.dashboard');
+    Route::view('/platform/subscription-report','projects::platform.subscription-report')->name('platform.subscription-report');
     Route::get('/platform/dashboard/data/{kind}',[PlatformDashboardController::class,'data'])->where('kind','dues|renewals|payments')->name('platform.dashboard.data');
 });
 

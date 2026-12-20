@@ -24,5 +24,4 @@
             ['label'=>'Project','data'=>'project_name','name'=>'p.name'],['label'=>'Project Admin','data'=>'email','name'=>'u.email'],['label'=>'Received at','data'=>'paid_at','name'=>'i.paid_at'],['label'=>'Period','data'=>'period_on','name'=>'i.period_on'],['label'=>'Amount','data'=>'amount_minor','name'=>'i.amount_minor','searchable'=>false],['label'=>'Reference','data'=>'payment_reference','name'=>'i.payment_reference'],['label'=>'Actions','data'=>'actions','className'=>'no-export','orderable'=>false,'searchable'=>false],
         ]" />
     </div>
-    <section class="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-dashed border-slate-300 bg-slate-50 p-5"><div><h2 class="font-semibold text-[#102b50]">Subscription Report</h2><p class="mt-1 text-sm text-slate-500">Project-wise subscription income and detailed collection reports.</p></div><span class="rounded-full bg-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600">Coming soon</span></section>
 </x-admin.layout>

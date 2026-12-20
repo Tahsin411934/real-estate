@@ -185,7 +185,8 @@ class ProjectSubscriptionTest extends TestCase
         $data=$this->payload();$data['code']='TRIAL';$data['slug']='trial';$data['email']='trial@example.com';$data['plan_id']=$free;$data['starts_on']='2026-12-01';
         $service->create($data,$operator);
         $this->travelTo(now()->setDate(2026,12,28));
-        $this->actingAs($operator)->get(route('platform.dashboard'))->assertOk()->assertViewHas('projectCount',2)->assertViewHas('dueMinor',150025)->assertViewHas('upcomingCount',1)->assertSee('Subscription Report')->assertSee('Coming soon');
+        $this->actingAs($operator)->get(route('platform.dashboard'))->assertOk()->assertViewHas('projectCount',2)->assertViewHas('dueMinor',150025)->assertViewHas('upcomingCount',1)->assertDontSee('Project-wise subscription income and detailed collection reports.');
+        $this->get(route('platform.subscription-report'))->assertOk()->assertSee('Coming soon')->assertSee('Project-wise subscription reports');
         $this->getJson(route('platform.dashboard.data','dues'))->assertOk()->assertJsonPath('recordsTotal',1);
         $this->getJson(route('platform.dashboard.data','renewals'))->assertOk()->assertJsonPath('data.0.event','Free plan expires');
         $invoice=DB::table('project_subscription_invoices')->first();
@@ -194,5 +195,6 @@ class ProjectSubscriptionTest extends TestCase
         $this->getJson(route('platform.dashboard.data','payments'))->assertOk()->assertJsonPath('recordsTotal',1)->assertSee('DASHBOARD-TEST');
         $admin=User::where('email','owner@example.com')->firstOrFail();$this->actingAs($admin);
         $this->get(route('platform.dashboard'))->assertForbidden();$this->getJson(route('platform.dashboard.data','dues'))->assertForbidden();
+        $this->get(route('platform.subscription-report'))->assertForbidden();
     }
 }

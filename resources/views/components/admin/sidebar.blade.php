@@ -33,7 +33,7 @@
                 <x-admin.sidebar-link :href="route('platform.dashboard')" label="Dashboard" icon="chart" :active="request()->routeIs('platform.dashboard*')" />
                 <x-admin.sidebar-link :href="route('platform.projects.index')" label="Projects & Subscriptions" icon="building" :active="request()->routeIs('platform.projects.*')" />
                 <x-admin.sidebar-link :href="route('platform.plans.index')" label="Subscription plans" icon="wallet" :active="request()->routeIs('platform.plans.*')" />
-                <x-admin.sidebar-link label="Subscription Report · Coming soon" icon="chart" />
+                <x-admin.sidebar-link :href="route('platform.subscription-report')" label="Subscription Report" icon="chart" :active="request()->routeIs('platform.subscription-report')" />
             @else
             @foreach (config('admin-navigation') as $group)
                 @php
