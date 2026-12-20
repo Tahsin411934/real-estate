@@ -20,7 +20,7 @@ class SubscriptionLifecycleTest extends TestCase
     private function setupProject(bool $free=true): array
     {
         Schema::create('activity_logs',function (Blueprint $t) {
-            $t->id();$t->unsignedBigInteger('actor_user_id');$t->unsignedBigInteger('project_id');$t->string('action');$t->string('subject_type');$t->unsignedBigInteger('subject_id');
+            $t->id();$t->unsignedBigInteger('actor_user_id');$t->unsignedBigInteger('project_id')->nullable();$t->string('action');$t->string('subject_type');$t->unsignedBigInteger('subject_id');
         });
         $this->travelTo(CarbonImmutable::parse('2027-02-10 10:00:00','Asia/Dhaka'));
         $root=User::factory()->create();
