@@ -6,5 +6,4 @@
         @foreach($platformProjects as $project)<option value="{{ $project->id }}" @selected((int)($platformWorkspace->id ?? 0)===(int)$project->id)>{{ $project->name }} · {{ $project->code }}</option>@endforeach
     </select>
     @error('project_id')<p role="alert" class="mt-2 text-xs text-amber-300">{{ $message }}</p>@enderror
-    <button type="submit" class="mt-2 min-h-11 w-full rounded-lg bg-slate-700 px-2 text-xs font-semibold text-white hover:bg-slate-600">Open workspace</button>
 </form>
