@@ -1,5 +1,5 @@
 <x-admin.layout :title="$project->name" :loading-table="$subscription ? 'subscription-invoices-table' : null">
-    <x-slot:actions><a href="{{ route('platform.projects.index') }}" class="site-button">All projects</a></x-slot:actions>
+    <x-slot:actions><a href="{{ route('platform.projects.edit',$project->id) }}" class="btn-primary"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Edit project</a><a href="{{ route('platform.projects.index') }}" class="site-button">All projects</a></x-slot:actions>
     @if(session('status'))<p role="status" class="mb-4 rounded-lg bg-emerald-50 p-4 text-emerald-800">{{ session('status') }}</p>@endif
     @if($errors->any())<p role="alert" class="mb-4 rounded-lg bg-red-50 p-4 text-red-800">{{ $errors->first() }}</p>@endif
     @if($subscription)

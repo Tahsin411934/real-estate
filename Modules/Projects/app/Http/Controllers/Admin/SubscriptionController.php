@@ -32,7 +32,7 @@ class SubscriptionController
             ->addColumn('monthly_subscription',fn ($row)=>$row->monthly_amount_minor!==null ? 'BDT '.number_format($row->monthly_amount_minor/100,2) : 'Not configured')
             ->editColumn('email',fn ($row)=>$row->email ?: 'Not onboarded')
             ->editColumn('due_minor',fn ($row)=>'BDT '.number_format($row->due_minor/100,2))
-            ->addColumn('actions',fn ($row)=>view('components.action-btn',['viewUrl'=>route('platform.projects.show',$row->id),'viewLabel'=>'View project subscription'])->render())
+            ->addColumn('actions',fn ($row)=>view('components.action-btn',['viewUrl'=>route('platform.projects.show',$row->id),'viewLabel'=>'View project subscription','editUrl'=>route('platform.projects.edit',$row->id),'editLabel'=>'Edit project'])->render())
             ->rawColumns(['actions'])->toJson();
     }
 
@@ -86,6 +86,50 @@ class SubscriptionController
         $subscription = DB::table('project_subscriptions as s')->join('users as u','u.id','=','s.admin_user_id')->where('s.project_id',$project)->select('s.*','u.email')->first();
         $dueMinor=$subscription ? DB::table('project_subscription_invoices')->where('subscription_id',$subscription->id)->whereNull('paid_at')->where('due_on','<=',today('Asia/Dhaka')->toDateString())->sum('amount_minor') : 0;
         return view('projects::subscriptions.show', ['project'=>$record,'subscription'=>$subscription,'dueMinor'=>$dueMinor]);
+    }
+
+    public function edit(int $project)
+    {
+        $record=DB::table('projects')->where('id',$project)->first(); abort_unless($record,404);
+        $subscription=DB::table('project_subscriptions as s')->join('users as u','u.id','=','s.admin_user_id')->where('s.project_id',$project)->select('s.*','u.email')->first();
+        return view('projects::subscriptions.edit',['project'=>$record,'subscription'=>$subscription]);
+    }
+
+    public function update(int $project, Request $request, ProjectSubscription $subscriptions)
+    {
+        abort_unless(DB::table('projects')->where('id',$project)->exists(),404);
+        $subscription=DB::table('project_subscriptions')->where('project_id',$project)->first();
+        if($subscription) $request->merge(['email'=>strtolower(trim((string)$request->input('email')))]);
+        $rules=[
+            'name'=>'required|string|max:160',
+            'code'=>['required','alpha_dash:ascii','max:32',Rule::unique('projects','code')->ignore($project)],
+            'district'=>'nullable|string|max:100',
+            'plan_id'=>'prohibited','monthly_amount'=>'prohibited','starts_on'=>'prohibited','first_due_on'=>'prohibited',
+        ];
+        if($subscription) $rules += [
+            'first_name'=>'required|string|max:80','last_name'=>'required|string|max:80',
+            'email'=>['required','email','max:255',Rule::unique('users','email')->ignore($subscription->admin_user_id)],
+            'phone'=>['nullable','regex:/^\+?[0-9]{10,15}$/'],
+        ];
+        $data=$request->validate($rules);
+        try {
+            DB::transaction(function () use ($project,$request,$subscriptions,$data) {
+                DB::table('projects')->where('id',$project)->lockForUpdate()->first();
+                $subscription=DB::table('project_subscriptions')->where('project_id',$project)->lockForUpdate()->first();
+                DB::table('projects')->where('id',$project)->update(['name'=>$data['name'],'code'=>$data['code'],'district'=>$data['district'] ?? null,'updated_at'=>now()]);
+                if($subscription) {
+                    DB::table('project_subscriptions')->where('id',$subscription->id)->update(['admin_first_name'=>$data['first_name'],'admin_last_name'=>$data['last_name'],'phone'=>$data['phone'] ?? null,'updated_at'=>now()]);
+                    $admin=DB::table('users')->where('id',$subscription->admin_user_id)->lockForUpdate()->first();
+                    $changes=['name'=>trim($data['first_name'].' '.$data['last_name']),'email'=>$data['email'],'updated_at'=>now()];
+                    if($admin->email!==$data['email']) $changes['email_verified_at']=null;
+                    DB::table('users')->where('id',$subscription->admin_user_id)->update($changes);
+                }
+                $subscriptions->audit($request->user(),$project,'tenant.updated',['fields'=>array_keys($data)]);
+            },3);
+        } catch (\Illuminate\Database\UniqueConstraintViolationException) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['code'=>'The project code or admin email is already in use.']);
+        }
+        return redirect()->route('platform.projects.show',$project)->with('status','Project details updated successfully.');
     }
 
     public function paid(int $project, int $invoice, Request $request, ProjectSubscription $subscriptions)

@@ -32,6 +32,35 @@ class ProjectSubscriptionTest extends TestCase
         return ['name'=>'Tenant One','code'=>'TENANT-ONE','slug'=>'tenant-one','first_name'=>'Project','last_name'=>'Owner','email'=>'owner@example.com','password'=>'InitialPassword123','password_confirmation'=>'InitialPassword123','plan_id'=>$plan,'starts_on'=>'2026-12-20','first_due_on'=>'2026-12-25'];
     }
 
+    public function test_platform_project_edit_updates_contacts_without_changing_billing_or_password(): void
+    {
+        $operator=$this->operator();$service=app(ProjectSubscription::class);
+        $this->travelTo(now()->setDate(2026,12,28));
+        $project=$service->create($this->payload(),$operator);$service->accrue($project);
+        $original=DB::table('project_subscriptions')->where('project_id',$project)->first();
+        $invoice=DB::table('project_subscription_invoices')->first();
+        $admin=User::where('email','owner@example.com')->firstOrFail();
+        $password=$admin->password;
+        $response=$this->actingAs($operator)->getJson(route('platform.projects.data'))->assertOk();
+        $this->assertStringContainsString(route('platform.projects.edit',$project),$response->json('data.0.actions'));
+        $this->get(route('platform.projects.show',$project))->assertOk()->assertSee('Edit project');
+        $this->get(route('platform.projects.edit',$project))->assertOk()->assertSee('Save changes')->assertSee('owner@example.com');
+        $data=['name'=>'Updated project','code'=>'UPDATED','district'=>'Chattogram','first_name'=>'Updated','last_name'=>'Admin','email'=>'NEW@example.com','phone'=>'01711796046'];
+        $this->put(route('platform.projects.update',$project),$data)->assertRedirect(route('platform.projects.show',$project));
+        $this->assertDatabaseHas('projects',['id'=>$project,'name'=>'Updated project','code'=>'UPDATED','district'=>'Chattogram','slug'=>'tenant-one']);
+        $this->assertDatabaseHas('users',['id'=>$admin->id,'name'=>'Updated Admin','email'=>'new@example.com','password'=>$password]);
+        $this->assertDatabaseHas('project_subscriptions',['id'=>$original->id,'plan_id'=>$original->plan_id,'monthly_amount_minor'=>$original->monthly_amount_minor,'starts_on'=>$original->starts_on,'phone'=>'01711796046']);
+        $this->assertDatabaseHas('project_subscription_invoices',['id'=>$invoice->id,'amount_minor'=>$invoice->amount_minor]);
+        $this->assertDatabaseHas('access_activity_logs',['action'=>'tenant.updated','actor_user_id'=>$operator->id,'subject_id'=>$project]);
+        $this->put(route('platform.projects.update',$project),$data+['plan_id'=>$original->plan_id])->assertSessionHasErrors('plan_id');
+        $other=User::factory()->create();$data['email']=$other->email;
+        $this->put(route('platform.projects.update',$project),$data)->assertSessionHasErrors('email');
+        $this->assertDatabaseHas('users',['id'=>$admin->id,'email'=>'new@example.com']);
+        $this->actingAs($admin)->get(route('platform.projects.edit',$project))->assertForbidden();
+        $this->put(route('platform.projects.update',$project),$data)->assertForbidden();
+        $this->assertDatabaseHas('projects',['id'=>$project,'name'=>'Updated project']);
+    }
+
     public function test_onboarding_creates_project_account_and_project_only_access_atomically(): void
     {
         $operator = $this->operator();
