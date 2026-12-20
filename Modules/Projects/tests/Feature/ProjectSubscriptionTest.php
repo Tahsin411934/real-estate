@@ -159,8 +159,40 @@ class ProjectSubscriptionTest extends TestCase
         $passwords=['heights.demo@example.test'=>'UniqueHeightsPassword123','gardenview.demo@example.test'=>'UniqueGardenPassword123'];
         $first=$seeder->run($operator,$passwords);$second=$seeder->run($operator,$passwords);
         $this->assertTrue($first[0]['created']);$this->assertFalse($second[0]['created']);
-        $this->assertDatabaseCount('subscription_plans',5);$this->assertDatabaseCount('projects',2);$this->assertDatabaseCount('project_subscriptions',2);$this->assertDatabaseCount('users',3);
+        $this->assertDatabaseCount('subscription_plans',6);$this->assertDatabaseCount('projects',2);$this->assertDatabaseCount('project_subscriptions',2);$this->assertDatabaseCount('users',3);
         $this->assertDatabaseHas('project_subscriptions',['plan_name'=>'BuildSelf Growth','monthly_amount_minor'=>350000]);
         $this->actingAs($operator)->get(route('platform.projects.create'))->assertOk()->assertSee('type="radio"',false)->assertSee('BuildSelf Enterprise')->assertSee('Construction milestones')->assertSee('data-plan-selection-name',false)->assertDontSee('<select id="tenant-plan"',false);
+    }
+
+    public function test_one_month_free_plan_has_calendar_expiry_and_never_generates_charges(): void
+    {
+        $operator=$this->operator();$this->actingAs($operator);
+        $this->postJson(route('platform.plans.store'),['name'=>'Free month','monthly_amount'=>'0','one_month_free'=>1,'is_active'=>1,'features'=>['Explore the workspace']])->assertOk();
+        $data=$this->payload();$data['starts_on']='2027-01-31';unset($data['first_due_on']);
+        $this->post(route('platform.projects.store'),$data)->assertRedirect();
+        $project=DB::table('projects')->where('code',$data['code'])->value('id');
+        $this->assertDatabaseHas('project_subscriptions',['project_id'=>$project,'monthly_amount_minor'=>0,'ends_on'=>'2027-02-28']);
+        $this->travelTo(now()->setDate(2027,3,3));app(ProjectSubscription::class)->accrue($project);
+        $this->assertDatabaseCount('project_subscription_invoices',0);
+        $this->get(route('platform.projects.show',$project))->assertOk()->assertSee('Expired on')->assertSee('No automatic charges');
+        $this->postJson(route('platform.plans.store'),['name'=>'Invalid free plan','monthly_amount'=>'100','one_month_free'=>1,'is_active'=>1])->assertUnprocessable()->assertJsonValidationErrors('monthly_amount');
+    }
+
+    public function test_platform_dashboard_tracks_due_collections_and_upcoming_free_expiry(): void
+    {
+        $operator=$this->operator();$service=app(ProjectSubscription::class);$project=$service->create($this->payload(),$operator);
+        $free=DB::table('subscription_plans')->insertGetId(['name'=>'Trial','monthly_amount_minor'=>0,'duration_months'=>1,'is_active'=>true]);
+        $data=$this->payload();$data['code']='TRIAL';$data['slug']='trial';$data['email']='trial@example.com';$data['plan_id']=$free;$data['starts_on']='2026-12-01';
+        $service->create($data,$operator);
+        $this->travelTo(now()->setDate(2026,12,28));
+        $this->actingAs($operator)->get(route('platform.dashboard'))->assertOk()->assertViewHas('projectCount',2)->assertViewHas('dueMinor',150025)->assertViewHas('upcomingCount',1)->assertSee('Subscription Report')->assertSee('Coming soon');
+        $this->getJson(route('platform.dashboard.data','dues'))->assertOk()->assertJsonPath('recordsTotal',1);
+        $this->getJson(route('platform.dashboard.data','renewals'))->assertOk()->assertJsonPath('data.0.event','Free plan expires');
+        $invoice=DB::table('project_subscription_invoices')->first();
+        $this->post(route('platform.projects.paid',[$project,$invoice->id]),['payment_reference'=>'DASHBOARD-TEST'])->assertRedirect();
+        $this->get(route('platform.dashboard'))->assertOk()->assertViewHas('dueMinor',0)->assertViewHas('collectedMinor',150025);
+        $this->getJson(route('platform.dashboard.data','payments'))->assertOk()->assertJsonPath('recordsTotal',1)->assertSee('DASHBOARD-TEST');
+        $admin=User::where('email','owner@example.com')->firstOrFail();$this->actingAs($admin);
+        $this->get(route('platform.dashboard'))->assertForbidden();$this->getJson(route('platform.dashboard.data','dues'))->assertForbidden();
     }
 }

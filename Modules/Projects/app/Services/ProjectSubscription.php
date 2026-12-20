@@ -17,6 +17,9 @@ class ProjectSubscription
             if (!$plan || !$plan->is_active) {
                 throw \Illuminate\Validation\ValidationException::withMessages(['plan_id'=>'Choose an active subscription plan.']);
             }
+            $trial=(int)$plan->duration_months===1 && (int)$plan->monthly_amount_minor===0;
+            $firstDue=$trial ? $data['starts_on'] : ($data['first_due_on'] ?? null);
+            if(!$firstDue) throw \Illuminate\Validation\ValidationException::withMessages(['first_due_on'=>'Choose the first payment due date for this paid plan.']);
             $project = DB::table('projects')->insertGetId([
                 'name' => $data['name'], 'code' => $data['code'], 'slug' => $data['slug'],
                 'district' => $data['district'] ?? null, 'status' => 'draft', 'created_at' => now(), 'updated_at' => now(),
@@ -36,7 +39,7 @@ class ProjectSubscription
                 'phone'=>$data['phone'] ?? null,'monthly_amount_minor'=>$plan->monthly_amount_minor,
                 'plan_id'=>$plan->id,'plan_name'=>$plan->name,
                 'plan_features'=>$plan->features ?? '[]',
-                'starts_on'=>$data['starts_on'],'first_due_on'=>$data['first_due_on'],'created_at'=>now(),'updated_at'=>now(),
+                'starts_on'=>$data['starts_on'],'first_due_on'=>$firstDue,'ends_on'=>$trial ? CarbonImmutable::parse($data['starts_on'])->addMonthNoOverflow()->toDateString() : null,'created_at'=>now(),'updated_at'=>now(),
             ]);
             $this->audit($actor, $project, 'tenant.created', ['admin_user_id'=>$admin->id]);
             return $project;
@@ -48,6 +51,7 @@ class ProjectSubscription
         DB::transaction(function () use ($project) {
             $subscription = DB::table('project_subscriptions')->where('project_id', $project)->lockForUpdate()->first();
             if (!$subscription) return;
+            if((int)$subscription->monthly_amount_minor===0) return;
             $start = CarbonImmutable::parse($subscription->starts_on);
             $due = CarbonImmutable::parse($subscription->first_due_on);
             for ($month = 0; $month < 1200; $month++) {

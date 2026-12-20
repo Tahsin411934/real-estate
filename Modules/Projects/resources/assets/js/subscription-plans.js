@@ -8,6 +8,13 @@ export function initializeSubscriptionPlans() {
             const selected = [...plans].find(plan => plan.checked);
             document.querySelector('[data-plan-selection-name]').textContent = selected?.dataset.planName || 'Choose a plan above';
             document.querySelector('[data-plan-selection-price]').textContent = selected?.dataset.planPrice || 'Monthly billing · BDT';
+            const due = document.querySelector('[data-first-payment-due]');
+            if (due) {
+                const free = selected?.dataset.planFree === '1';
+                due.hidden = free;
+                due.querySelector('input').disabled = free;
+                due.querySelector('input').required = !free;
+            }
         };
         plans.forEach(plan => plan.addEventListener('change', update));
         update();
@@ -23,6 +30,12 @@ function initializeEditor(root) {
     const error = root.querySelector('[data-plan-error]');
     const loading = root.querySelector('[data-plan-loading]');
     const notice = root.querySelector('[data-plan-notice]');
+    const freeMonth = root.querySelector('[data-plan-free-month]');
+    function updateFreeAmount() {
+        form.elements.monthly_amount.readOnly = freeMonth.checked;
+        if (freeMonth.checked) form.elements.monthly_amount.value = '0.00';
+    }
+    freeMonth.addEventListener('change', updateFreeAmount);
     let updateUrl = '';
     let version;
     let opener;
@@ -67,6 +80,7 @@ function initializeEditor(root) {
         updateUrl = url;
         version = undefined;
         form.reset();
+        updateFreeAmount();
         list.replaceChildren();
         featureRow();
         error.hidden = true;
@@ -85,6 +99,8 @@ function initializeEditor(root) {
             if (!drawer.open || request !== activeRequest) return;
             form.elements.name.value = result.data.name;
             form.elements.monthly_amount.value = result.data.monthly_amount;
+            freeMonth.checked = result.data.one_month_free;
+            updateFreeAmount();
             form.querySelector('[type="checkbox"][name="is_active"]').checked = result.data.is_active;
             list.replaceChildren();
             for (const feature of result.data.features.length ? result.data.features : ['']) featureRow(feature);

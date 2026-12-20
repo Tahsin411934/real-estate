@@ -19,6 +19,7 @@ class SubscriptionPlanController
     {
         return DataTables::of(DB::table('subscription_plans'))
             ->editColumn('monthly_amount_minor', fn ($row) => 'BDT '.number_format($row->monthly_amount_minor / 100, 2))
+            ->addColumn('duration',fn ($row)=>(int)$row->duration_months===1 ? '1 month free' : 'Monthly')
             ->editColumn('is_active', fn ($row) => view('components.admin.status-badge', ['active' => (bool) $row->is_active])->render())
             ->editColumn('features', fn ($row) => view('projects::subscription-plans.features', ['features'=>json_decode($row->features ?? '[]',true,512,JSON_THROW_ON_ERROR)])->render())
             ->addColumn('actions', fn ($row) => view('components.action-btn', ['editUrl' => route('platform.plans.edit', $row->id), 'editDialog'=>'subscription-plan-drawer', 'editLabel' => 'Edit subscription plan'])->render())
@@ -30,7 +31,7 @@ class SubscriptionPlanController
         $record = $plan ? DB::table('subscription_plans')->where('id', $plan)->first() : null;
         abort_if($plan && !$record, 404);
         if (!$request->expectsJson()) return redirect()->route('platform.plans.index', $plan ? ['edit'=>$plan] : ['create'=>1]);
-        return response()->json(['data'=>$record ? ['name'=>$record->name,'monthly_amount'=>number_format($record->monthly_amount_minor/100,2,'.',''),'is_active'=>(bool)$record->is_active,'features'=>json_decode($record->features ?? '[]',true,512,JSON_THROW_ON_ERROR),'version'=>$record->lock_version] : null,'update_url'=>$record ? route('platform.plans.update',$record->id) : null]);
+        return response()->json(['data'=>$record ? ['name'=>$record->name,'monthly_amount'=>number_format($record->monthly_amount_minor/100,2,'.',''),'one_month_free'=>(int)$record->duration_months===1,'is_active'=>(bool)$record->is_active,'features'=>json_decode($record->features ?? '[]',true,512,JSON_THROW_ON_ERROR),'version'=>$record->lock_version] : null,'update_url'=>$record ? route('platform.plans.update',$record->id) : null]);
     }
 
     public function save(Request $request, ?int $plan = null)
@@ -45,10 +46,13 @@ class SubscriptionPlanController
             'version' => [$plan ? 'required' : 'prohibited', 'integer', 'min:1'],
             'features' => ['sometimes','array','list','max:30'],
             'features.*' => ['required','string','max:200','distinct:ignore_case'],
+            'one_month_free' => ['sometimes','boolean'],
         ]);
         [$whole, $fraction] = array_pad(explode('.', $data['monthly_amount']), 2, '');
         $fields = ['name' => $data['name'], 'monthly_amount_minor' => (int) $whole * 100 + (int) str_pad($fraction, 2, '0'), 'is_active' => $data['is_active'], 'updated_at' => now()];
         $fields['features']=json_encode($data['features'] ?? [],JSON_THROW_ON_ERROR);
+        $fields['duration_months']=!empty($data['one_month_free']) ? 1 : null;
+        if ($fields['duration_months'] && $fields['monthly_amount_minor']!==0) throw ValidationException::withMessages(['monthly_amount'=>'A one-month free plan must have a zero amount.']);
         try {
             DB::transaction(function () use ($plan, $data, $fields, $request) {
                 $before = null;

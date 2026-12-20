@@ -7,6 +7,7 @@
     <x-admin.data-table id="subscription-plans-table" title="Subscription plan register" :source="route('platform.plans.data')" :export-buttons="true" :columns="[
         ['label'=>'Plan','data'=>'name'],
         ['label'=>'Monthly subscription','data'=>'monthly_amount_minor','searchable'=>false],
+        ['label'=>'Billing','data'=>'duration','orderable'=>false,'searchable'=>false],
         ['label'=>'Features','data'=>'features','orderable'=>false,'searchable'=>false],
         ['label'=>'Status','data'=>'is_active','searchable'=>false],
         ['label'=>'Actions','data'=>'actions','className'=>'no-export','orderable'=>false,'searchable'=>false],

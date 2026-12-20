@@ -10,6 +10,7 @@ use Modules\Projects\Services\ProjectSubscription;
 class SubscriptionExamplesSeeder extends Seeder
 {
     public const PLANS = [
+        'BuildSelf Free — 1 Month' => [0, ['One month to explore the workspace', 'Member directory', 'Property inventory', 'No automatic charges'], 1],
         'BuildSelf Starter' => [100000, ['Project workspace', 'Member directory', 'Property inventory', 'Flat booking records']],
         'BuildSelf Essentials' => [200000, ['Shareholder portal', 'Installment schedules', 'Payment receipts', 'Member ledger', 'Property inventory']],
         'BuildSelf Growth' => [350000, ['Shareholder portal', 'Property inventory', 'Bookings & agreements', 'Installment tracking', 'Payments & receipts', 'Member ledger']],
@@ -21,10 +22,11 @@ class SubscriptionExamplesSeeder extends Seeder
     {
         return DB::transaction(function () use ($actor, $passwords) {
             $plans=[];
-            foreach(self::PLANS as $name=>[$amount,$features]) {
+            foreach(self::PLANS as $name=>$definition) {
+                [$amount,$features]=$definition;$duration=$definition[2] ?? null;
                 $plan=DB::table('subscription_plans')->where('name',$name)->first();
                 if(!$plan) {
-                    $id=DB::table('subscription_plans')->insertGetId(['name'=>$name,'monthly_amount_minor'=>$amount,'features'=>json_encode($features,JSON_THROW_ON_ERROR),'is_active'=>true,'created_at'=>now(),'updated_at'=>now()]);
+                    $id=DB::table('subscription_plans')->insertGetId(['name'=>$name,'monthly_amount_minor'=>$amount,'features'=>json_encode($features,JSON_THROW_ON_ERROR),'duration_months'=>$duration,'is_active'=>true,'created_at'=>now(),'updated_at'=>now()]);
                     DB::table('access_activity_logs')->insert(['actor_user_id'=>$actor->id,'action'=>'subscription.plan.created','subject_type'=>'subscription_plan','subject_id'=>$id,'details'=>json_encode(['source'=>'requested_subscription_examples']),'created_at'=>now()]);
                 } else { $id=$plan->id; }
                 $plans[$name]=$id;
@@ -44,7 +46,7 @@ class SubscriptionExamplesSeeder extends Seeder
                 }
                 if(empty($passwords[$example['email']])) throw new \RuntimeException('A unique initial password is required for each demo project administrator.');
                 $id=$service->create($example+['plan_id'=>$plans[$example['plan']],'district'=>'Chattogram','password'=>$passwords[$example['email']],'starts_on'=>today('Asia/Dhaka')->toDateString(),'first_due_on'=>today('Asia/Dhaka')->addDays(7)->toDateString()],$actor);
-                DB::table('projects')->where('id',$id)->update(['description'=>'Demonstration project for the BuildSelf subscription and Project Admin workflow.']);
+                DB::table('projects')->where('id',$id)->update(['status'=>'active','description'=>'Demonstration project for the BuildSelf subscription and Project Admin workflow.']);
                 $service->accrue($id);
                 $result[]=['id'=>$id,'name'=>$example['name'],'email'=>$example['email'],'created'=>true];
             }

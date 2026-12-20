@@ -6,6 +6,12 @@ use Modules\Projects\Http\Controllers\ProjectsController;
 use Modules\Projects\Http\Controllers\Admin\InventoryController;
 use Modules\Projects\Http\Controllers\Admin\SubscriptionController;
 use Modules\Projects\Http\Controllers\Admin\SubscriptionPlanController;
+use Modules\Projects\Http\Controllers\Admin\PlatformDashboardController;
+
+Route::middleware(['auth','can:access-admin','can:manage-access'])->group(function () {
+    Route::get('/platform/dashboard',PlatformDashboardController::class)->name('platform.dashboard');
+    Route::get('/platform/dashboard/data/{kind}',[PlatformDashboardController::class,'data'])->where('kind','dues|renewals|payments')->name('platform.dashboard.data');
+});
 
 Route::prefix('platform/subscription-plans')->name('platform.plans.')->middleware(['auth','can:access-admin','can:manage-access'])->group(function () {
     Route::get('/', [SubscriptionPlanController::class,'index'])->name('index');

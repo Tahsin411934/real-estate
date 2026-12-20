@@ -18,7 +18,7 @@ class SubscriptionController
 
     public function create()
     {
-        return view('projects::subscriptions.create', ['plans'=>DB::table('subscription_plans')->where('is_active',true)->orderBy('monthly_amount_minor')->orderBy('name')->get(['id','name','monthly_amount_minor','features'])]);
+        return view('projects::subscriptions.create', ['plans'=>DB::table('subscription_plans')->where('is_active',true)->orderBy('monthly_amount_minor')->orderBy('name')->get(['id','name','monthly_amount_minor','features','duration_months'])]);
     }
 
     public function data(ProjectSubscription $subscriptions)
@@ -57,6 +57,7 @@ class SubscriptionController
     public function store(Request $request, ProjectSubscription $subscriptions)
     {
         $request->merge(['email'=>strtolower(trim((string)$request->input('email')))]);
+        $trial=DB::table('subscription_plans')->where('id',$request->input('plan_id'))->where('duration_months',1)->where('monthly_amount_minor',0)->exists();
         $data = $request->validate([
             'name'=>'required|string|max:160','code'=>'required|alpha_dash:ascii|max:32|unique:projects,code',
             'slug'=>['required','string','max:180','regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/','unique:projects,slug','not_in:create'],
@@ -67,7 +68,7 @@ class SubscriptionController
             'plan_id'=>['required','integer',Rule::exists('subscription_plans','id')->where('is_active',true)],
             'monthly_amount'=>['prohibited'],
             'starts_on'=>'required|date_format:Y-m-d|after_or_equal:2026-01-01',
-            'first_due_on'=>'required|date_format:Y-m-d|after_or_equal:starts_on',
+            'first_due_on'=>[Rule::requiredIf(!$trial),'nullable','date_format:Y-m-d','after_or_equal:starts_on'],
         ]);
         try {
             $project = $subscriptions->create($data, $request->user());
