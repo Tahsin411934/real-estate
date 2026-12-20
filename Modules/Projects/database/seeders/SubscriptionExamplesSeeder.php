@@ -11,11 +11,8 @@ class SubscriptionExamplesSeeder extends Seeder
 {
     public const PLANS = [
         'BuildSelf Free — 1 Month' => [0, ['One month to explore the workspace', 'Member directory', 'Property inventory', 'No automatic charges'], 1],
-        'BuildSelf Starter' => [100000, ['Project workspace', 'Member directory', 'Property inventory', 'Flat booking records']],
-        'BuildSelf Essentials' => [200000, ['Shareholder portal', 'Installment schedules', 'Payment receipts', 'Member ledger', 'Property inventory']],
         'BuildSelf Growth' => [350000, ['Shareholder portal', 'Property inventory', 'Bookings & agreements', 'Installment tracking', 'Payments & receipts', 'Member ledger']],
         'BuildSelf Professional' => [500000, ['Shareholder portal', 'Property inventory', 'Bookings & agreements', 'Payments & receipts', 'Member ledger', 'Materials & requisitions', 'Construction updates']],
-        'BuildSelf Enterprise' => [800000, ['Shareholder portal', 'Land shares & unit allotments', 'Bookings & agreements', 'Payments & receipt exports', 'Payment reversal records', 'Materials & requisitions', 'Construction milestones', 'Site photo updates']],
     ];
 
     public function run(User $actor, array $passwords): array

@@ -159,9 +159,9 @@ class ProjectSubscriptionTest extends TestCase
         $passwords=['heights.demo@example.test'=>'UniqueHeightsPassword123','gardenview.demo@example.test'=>'UniqueGardenPassword123'];
         $first=$seeder->run($operator,$passwords);$second=$seeder->run($operator,$passwords);
         $this->assertTrue($first[0]['created']);$this->assertFalse($second[0]['created']);
-        $this->assertDatabaseCount('subscription_plans',6);$this->assertDatabaseCount('projects',2);$this->assertDatabaseCount('project_subscriptions',2);$this->assertDatabaseCount('users',3);
+        $this->assertDatabaseCount('subscription_plans',3);$this->assertDatabaseCount('projects',2);$this->assertDatabaseCount('project_subscriptions',2);$this->assertDatabaseCount('users',3);
         $this->assertDatabaseHas('project_subscriptions',['plan_name'=>'BuildSelf Growth','monthly_amount_minor'=>350000]);
-        $this->actingAs($operator)->get(route('platform.projects.create'))->assertOk()->assertSee('type="radio"',false)->assertSee('BuildSelf Enterprise')->assertSee('Construction milestones')->assertSee('data-plan-selection-name',false)->assertDontSee('<select id="tenant-plan"',false);
+        $this->actingAs($operator)->get(route('platform.projects.create'))->assertOk()->assertSee('type="radio"',false)->assertSee('BuildSelf Professional')->assertSee('Construction updates')->assertSee('data-plan-selection-name',false)->assertDontSee('<select id="tenant-plan"',false);
     }
 
     public function test_one_month_free_plan_has_calendar_expiry_and_never_generates_charges(): void
