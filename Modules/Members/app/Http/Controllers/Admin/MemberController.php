@@ -25,13 +25,13 @@ class MemberController
     public function index(Request $request): View
     {
         $request->validate(['applications' => ['nullable', Rule::in(['all', 'pending', 'approved', 'rejected'])]]);
-        return view('members::admin.members.index', ['pendingApplications' => DB::table('member_applications')->where('status', 'pending')->count()]);
+        return view('members::admin.members.index', ['pendingApplications' => DB::table('member_applications')->whereIn('member_profile_id',app(\Modules\Members\Services\MemberVisibility::class)->query()->select('member_profiles.id'))->where('status', 'pending')->count(), 'memberProjects'=>app(AdminAccess::class)->visibleProjects($request->user())->get(['id','name'])]);
     }
 
     public function data(Request $request)
     {
         $request->validate(['applications' => ['nullable', Rule::in(['all', 'pending', 'approved', 'rejected'])]]);
-        $query = DB::table('member_profiles')->leftJoin('member_applications as application', 'application.member_profile_id', '=', 'member_profiles.id')
+        $query = app(\Modules\Members\Services\MemberVisibility::class)->query()->leftJoin('member_applications as application', 'application.member_profile_id', '=', 'member_profiles.id')
             ->select('member_profiles.*', 'application.status as application_status');
         if ($request->filled('applications')) {
             $query->whereNotNull('application.id');
@@ -83,13 +83,24 @@ class MemberController
             'address' => ['nullable', 'string', 'max:255'],
             'status' => ['required', Rule::in(['active', 'inactive'])],
             'version' => [$id ? 'required' : 'prohibited', 'string', 'size:64'],
+            'project_id' => ['nullable','integer','exists:projects,id'],
         ]);
         $version = $data['version'] ?? null;
         unset($data['version'], $data['password']);
+        $projectIds=app(AdminAccess::class)->projectIds($request->user(),'members.manage');
+        if ($id) {
+            $existing=$this->member($id);
+            if ($projectIds!==null) abort_unless(in_array((int)$existing->project_id,$projectIds,true),403);
+            unset($data['project_id']);
+        } elseif ($projectIds!==null) {
+            $selected=(int)($data['project_id'] ?? (count($projectIds)===1 ? $projectIds[0] : 0));
+            abort_unless(in_array($selected,$projectIds,true),403);
+            $data['project_id']=$selected;
+        }
         try {
             $id = DB::transaction(function () use ($data, $id, $version, $request) {
                 if ($id) {
-                    $member = DB::table('member_profiles')->where('id', $id)->lockForUpdate()->first();
+                    $member = app(\Modules\Members\Services\MemberVisibility::class)->query()->where('id', $id)->lockForUpdate()->first();
                     abort_if(!$member, 404);
                     abort_unless(hash_equals($this->version($member), $version), 409, 'Member information changed. Reload before saving.');
                     $application = DB::table('member_applications')->where('member_profile_id', $id)->first();
@@ -99,9 +110,9 @@ class MemberController
                     if ($member->user_id && $data['contact_email'] !== $member->contact_email) {
                         throw ValidationException::withMessages(['contact_email' => 'This member has a linked login. Keep the verified login email or contact an administrator to review the account link.']);
                     }
-                    DB::table('member_profiles')->where('id', $id)->update($data + ['updated_at' => now()]);
+                    app(\Modules\Members\Services\MemberVisibility::class)->query()->where('id', $id)->update($data + ['updated_at' => now()]);
                 } else {
-                    $id = DB::table('member_profiles')->insertGetId($data + [
+                    $id = app(\Modules\Members\Services\MemberVisibility::class)->query()->insertGetId($data + [
                         'member_code' => 'MB-'.Str::upper((string) Str::ulid()), 'created_at' => now(), 'updated_at' => now(),
                     ]);
                 }
@@ -136,7 +147,7 @@ class MemberController
         $data = $request->validate(['decision' => ['required', Rule::in(['approved', 'rejected'])],
             'review_note' => ['required_if:decision,rejected', 'nullable', 'string', 'max:500']]);
         DB::transaction(function () use ($member, $request, $data) {
-            $profile = DB::table('member_profiles')->where('id', $member)->lockForUpdate()->first();
+            $profile = app(\Modules\Members\Services\MemberVisibility::class)->query()->where('id', $member)->lockForUpdate()->first();
             abort_unless($profile, 404);
             $application = DB::table('member_applications')->where('member_profile_id', $member)->lockForUpdate()->first();
             abort_unless($application, 404);
@@ -146,7 +157,7 @@ class MemberController
                 'status' => $data['decision'], 'reviewed_by_user_id' => $request->user()->id,
                 'reviewed_at' => now(), 'review_note' => $data['review_note'] ?? null,
             ]);
-            DB::table('member_profiles')->where('id', $member)->update(['status' => $data['decision'] === 'approved' ? 'active' : 'inactive', 'updated_at' => now()]);
+            app(\Modules\Members\Services\MemberVisibility::class)->query()->where('id', $member)->update(['status' => $data['decision'] === 'approved' ? 'active' : 'inactive', 'updated_at' => now()]);
             $this->audit($request, $member, 'member.application.'.$data['decision']);
         }, 3);
         return back()->with('status', $data['decision'] === 'approved'
@@ -162,7 +173,7 @@ class MemberController
         ]);
         try {
             DB::transaction(function () use ($member, $request) {
-                $profile = DB::table('member_profiles')->where('id', $member)->lockForUpdate()->first();
+                $profile = app(\Modules\Members\Services\MemberVisibility::class)->query()->where('id', $member)->lockForUpdate()->first();
                 abort_if(!$profile, 404);
                 $this->setPortalPassword($profile, $request);
             }, 3);
@@ -202,7 +213,7 @@ class MemberController
             'member_portal_status' => $user->member_portal_status === 'suspended' ? 'suspended' : 'active',
             'remember_token' => Str::random(60),
         ])->save();
-        DB::table('member_profiles')->where('id', $profile->id)->update(['user_id' => $user->id, 'updated_at' => now()]);
+        app(\Modules\Members\Services\MemberVisibility::class)->query()->where('id', $profile->id)->update(['user_id' => $user->id, 'updated_at' => now()]);
         Password::broker()->deleteToken($user);
         if (config('session.driver') === 'database') {
             DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
@@ -214,7 +225,7 @@ class MemberController
     {
         $data = $request->validate(['portal_status' => ['required', Rule::in(['active', 'suspended'])]]);
         DB::transaction(function () use ($member, $request, $data) {
-            $profile = DB::table('member_profiles')->where('id', $member)->lockForUpdate()->first();
+            $profile = app(\Modules\Members\Services\MemberVisibility::class)->query()->where('id', $member)->lockForUpdate()->first();
             abort_if(!$profile || !$profile->user_id, 404);
             $user = User::whereKey($profile->user_id)->lockForUpdate()->firstOrFail();
             $status = $data['portal_status'] === 'active' && !$user->email_verified_at ? 'invited' : $data['portal_status'];
@@ -226,7 +237,7 @@ class MemberController
 
     public function member(int $id): object
     {
-        $member = DB::table('member_profiles')->where('id', $id)->first();
+        $member = app(\Modules\Members\Services\MemberVisibility::class)->query()->where('id', $id)->first();
         abort_if(!$member, 404);
         return $member;
     }

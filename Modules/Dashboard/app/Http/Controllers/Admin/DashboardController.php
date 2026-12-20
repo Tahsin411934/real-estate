@@ -10,8 +10,9 @@ use Illuminate\View\View;
 
 class DashboardController
 {
-    public function __invoke(Request $request, AdminAccess $access): View
+    public function __invoke(Request $request, AdminAccess $access): View|\Illuminate\Http\RedirectResponse
     {
+        if ($access->hasGlobal($request->user(), 'access.manage')) return redirect()->route('platform.projects.index');
         $projects = $access->visibleProjects($request->user());
         $bookingIds = $access->projectIds($request->user(), 'bookings.view');
         $bookings = DB::table('property_bookings');
@@ -21,7 +22,7 @@ class DashboardController
             'projectCount' => (clone $projects)->count(),
             'projectStatuses' => (clone $projects)->select('status')->selectRaw('COUNT(*) as total')->groupBy('status')->pluck('total', 'status'),
             'recentProjects' => (clone $projects)->orderByDesc('id')->limit(5)->get(['id', 'name', 'district', 'status']),
-            'memberCount' => Gate::allows('view-members') ? DB::table('member_profiles')->count() : null,
+            'memberCount' => Gate::allows('view-members') ? app(\Modules\Members\Services\MemberVisibility::class)->query()->count() : null,
             'bookingCount' => Gate::allows('view-bookings') ? $bookings->count() : null,
             'inquiryCount' => Gate::allows('view-contact-messages') ? DB::table('contact_messages')->count() : null,
             'recentInquiries' => Gate::allows('view-contact-messages')

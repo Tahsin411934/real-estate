@@ -31,7 +31,7 @@ class MemberPortalTest extends TestCase
         $access = $this->mock(AdminAccess::class);
         $access->shouldReceive('canEnter')->andReturn(false);
         $access->shouldReceive('hasGlobal')->andReturn(false);
-        $access->shouldReceive('projectIds')->andReturn([]);
+        $access->shouldReceive('projectIds')->andReturn(null);
         $access->shouldReceive('visibleProjects')->andReturnUsing(fn () => DB::table('projects'));
         $this->actingAs($admin);
         return $admin;

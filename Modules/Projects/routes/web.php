@@ -4,6 +4,14 @@ use Illuminate\Support\Facades\Route;
 use Modules\Projects\Http\Controllers\Admin\ProjectsController as AdminProjectsController;
 use Modules\Projects\Http\Controllers\ProjectsController;
 use Modules\Projects\Http\Controllers\Admin\InventoryController;
+use Modules\Projects\Http\Controllers\Admin\SubscriptionController;
+
+Route::prefix('platform/projects')->name('platform.projects.')->middleware(['auth','can:manage-access'])->group(function () {
+    Route::get('/', [SubscriptionController::class,'index'])->name('index');
+    Route::post('/', [SubscriptionController::class,'store'])->name('store');
+    Route::get('/{project}', [SubscriptionController::class,'show'])->whereNumber('project')->name('show');
+    Route::post('/{project}/invoices/{invoice}/paid', [SubscriptionController::class,'paid'])->whereNumber(['project','invoice'])->name('paid');
+});
 
 Route::prefix('admin/inventory/{kind}')->name('admin.inventory.')
     ->where(['kind' => 'buildings|floors|properties|availability|history'])

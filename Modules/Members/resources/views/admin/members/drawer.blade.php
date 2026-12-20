@@ -4,6 +4,9 @@
     <p hidden data-member-loading role="status" class="mb-4 text-sm text-slate-600">Loading member…</p>
     <form id="member-form">
         <fieldset class="grid gap-4">
+            @if(isset($memberProjects) && $memberProjects->isNotEmpty())
+                <div class="grid gap-1.5"><label for="drawer-member-project" class="text-sm font-semibold">Project (new members)</label><select id="drawer-member-project" name="project_id" class="admin-form-input">@foreach($memberProjects as $memberProject)<option value="{{ $memberProject->id }}">{{ $memberProject->name }}</option>@endforeach</select><p class="text-xs text-slate-500">Existing members remain in their original project.</p></div>
+            @endif
             @foreach (['full_name' => ['Full name', 'text', 160], 'phone' => ['Mobile', 'tel', 32], 'contact_email' => ['Email', 'email', 254], 'address' => ['Address', 'text', 255]] as $field => [$label, $type, $max])
                 <div class="grid gap-1.5">
                     <label for="drawer-member-{{ $field }}" class="text-sm font-semibold">{{ $label }}</label>

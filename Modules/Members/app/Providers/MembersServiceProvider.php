@@ -15,7 +15,7 @@ class MembersServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
-        Gate::define('view-members', fn (User $user) => app(AdminAccess::class)->hasGlobal($user, 'members.view'));
-        Gate::define('manage-members', fn (User $user) => app(AdminAccess::class)->hasGlobal($user, 'members.manage'));
+        Gate::define('view-members', fn (User $user) => app(AdminAccess::class)->hasGlobal($user, 'members.view') || app(AdminAccess::class)->projectIds($user, 'members.view') !== []);
+        Gate::define('manage-members', fn (User $user) => app(AdminAccess::class)->hasGlobal($user, 'members.manage') || app(AdminAccess::class)->projectIds($user, 'members.manage') !== []);
     }
 }

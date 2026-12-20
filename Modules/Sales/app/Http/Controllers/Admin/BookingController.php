@@ -60,6 +60,7 @@ class BookingController
         $properties = DB::table('properties')->where('project_id', $data['project_id'])->where('status', 'available');
         if (!empty($data['property_search'])) $properties->where('code', 'like', '%'.$data['property_search'].'%');
         $members = DB::table('member_profiles')->where('status', 'active');
+        if (DB::table('project_subscriptions')->where('project_id',$data['project_id'])->exists()) $members->where('project_id',$data['project_id']);
         if (!empty($data['member_search'])) {
             $members->where(fn ($query) => $query->where('full_name', 'like', '%'.$data['member_search'].'%')
                 ->orWhere('member_code', 'like', '%'.$data['member_search'].'%'));

@@ -11,6 +11,7 @@ class MemberPortalController
 {
     public function dashboard(Request $request, MemberStatement $statement)
     {
+        if (app(\Modules\AccessControl\Services\AdminAccess::class)->hasGlobal($request->user(), 'access.manage')) return redirect()->route('platform.projects.index');
         if (Gate::allows('access-admin')) return redirect()->route('admin.dashboard');
         $member = DB::table('member_profiles')->where('user_id', $request->user()->id)->first();
         if (!$member) return view('members::portal.unlinked');

@@ -61,6 +61,10 @@ class PropertyBooking
                 throw ValidationException::withMessages(['property_id' => 'This property already has a confirmed booking.']);
             }
             $member = DB::table('member_profiles')->where('id', $data['member_id'])->lockForUpdate()->first();
+            $tenantProject = DB::table('project_subscriptions')->where('project_id',$data['project_id'])->exists();
+            if ($member && (($tenantProject && (int)$member->project_id !== (int)$data['project_id']) || ($member->project_id !== null && (int)$member->project_id !== (int)$data['project_id']))) {
+                throw ValidationException::withMessages(['member_id'=>'Choose a member belonging to this project.']);
+            }
             if (!$member || $member->status !== 'active') {
                 throw ValidationException::withMessages(['member_id' => 'Choose an active member.']);
             }

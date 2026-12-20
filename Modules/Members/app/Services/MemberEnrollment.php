@@ -22,6 +22,7 @@ class MemberEnrollment
                     || DB::table('users')->where('email', $data['contact_email'])->exists()) return;
 
                 $member = DB::table('member_profiles')->insertGetId([
+                    'project_id' => !empty($data['preferred_project_id']) && DB::table('project_subscriptions')->where('project_id',$data['preferred_project_id'])->exists() ? $data['preferred_project_id'] : null,
                     'member_code' => 'MB-'.Str::upper((string) Str::ulid()), 'full_name' => $data['full_name'],
                     'phone' => $data['phone'], 'contact_email' => $data['contact_email'], 'address' => $data['address'],
                     'status' => 'inactive', 'user_id' => null, 'created_at' => now(), 'updated_at' => now(),

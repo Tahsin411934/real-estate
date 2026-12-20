@@ -36,6 +36,9 @@
                         {{ $actions ?? '' }}
                     </header>
                     {{ $slot }}
+                    @isset($projectSubscriptionNotices)
+                        @include('projects::subscriptions.notices', ['subscriptions'=>$projectSubscriptionNotices])
+                    @endisset
                 </div>
             </main>
         </div>

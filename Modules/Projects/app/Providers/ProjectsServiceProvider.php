@@ -14,6 +14,16 @@ class ProjectsServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        \Illuminate\Support\Facades\View::composer('components.admin.layout', function ($view) {
+            $user=auth()->user();
+            if (!$user || !\Illuminate\Support\Facades\Schema::hasTable('project_subscriptions')) return;
+            $subscriptions=\Illuminate\Support\Facades\DB::table('project_subscriptions as s')->join('projects as p','p.id','=','s.project_id')->where('s.admin_user_id',$user->id)->get(['s.id','s.project_id','p.name']);
+            foreach ($subscriptions as $subscription) {
+                app(\Modules\Projects\Services\ProjectSubscription::class)->accrue($subscription->project_id);
+                $subscription->due_minor=\Illuminate\Support\Facades\DB::table('project_subscription_invoices')->where('subscription_id',$subscription->id)->whereNull('paid_at')->where('due_on','<=',today()->toDateString())->sum('amount_minor');
+            }
+            $view->with('projectSubscriptionNotices',$subscriptions->filter(fn ($s)=>$s->due_minor>0));
+        });
         \Illuminate\Support\Facades\View::composer('components.admin.sidebar', function ($view) {
             $user = auth()->user();
             $access = app(AdminAccess::class);
