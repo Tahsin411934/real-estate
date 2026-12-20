@@ -70,7 +70,7 @@ document.querySelectorAll('[data-materials-page]').forEach((root) => {
             form.hidden = Boolean(url);loading.hidden = !url;submit.disabled = Boolean(url);
             if (!drawer.open) drawer.showModal();
             if (!url) {
-                form.querySelector('input:not([type="hidden"]), select, textarea')?.focus();
+                form.querySelector('input:not([type="hidden"]), select:not([data-fixed-project]), textarea')?.focus();
                 if (kind === 'issue') refreshIssues().catch(() => showError('Unable to refresh approved items. Close the drawer and try again.'));
                 return;
             }
@@ -90,7 +90,7 @@ document.querySelectorAll('[data-materials-page]').forEach((root) => {
                 }
                 if (kind === 'requisition') { field('project_id').disabled = true;result.items.forEach(addRow); }
                 form.hidden = false;submit.disabled = false;
-                form.querySelector('input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea')?.focus();
+                form.querySelector('input:not([type="hidden"]):not(:disabled), select:not(:disabled):not([data-fixed-project]), textarea')?.focus();
             } catch (exception) {
                 if (exception.name !== 'AbortError' && controller === requestController) showError(exception.message || 'Unable to load this record. Close and retry.');
             } finally { if (controller === requestController) loading.hidden = true; }

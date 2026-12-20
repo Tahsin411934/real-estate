@@ -5,6 +5,8 @@ namespace Modules\Projects\Tests\Feature;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
 use Modules\AccessControl\Models\User;
 use Modules\AccessControl\Services\AdminAccess;
 use Modules\Projects\Services\ProjectSubscription;
@@ -17,6 +19,9 @@ class SubscriptionLifecycleTest extends TestCase
 
     private function setupProject(bool $free=true): array
     {
+        Schema::create('activity_logs',function (Blueprint $t) {
+            $t->id();$t->unsignedBigInteger('actor_user_id');$t->unsignedBigInteger('project_id');$t->string('action');$t->string('subject_type');$t->unsignedBigInteger('subject_id');
+        });
         $this->travelTo(CarbonImmutable::parse('2027-02-10 10:00:00','Asia/Dhaka'));
         $root=User::factory()->create();
         $role=DB::table('roles')->insertGetId(['code'=>'lifecycle_root','name'=>'Platform administrator','scope'=>'global']);

@@ -4,7 +4,7 @@
         <p hidden data-booking-error role="alert" class="mb-4 rounded-lg bg-red-50 p-4 text-sm text-red-800"></p>
         <form id="booking-create-form" data-booking-create method="POST" action="{{ route('admin.bookings.store') }}" class="space-y-5">
             @csrf
-            <fieldset class="grid gap-5 rounded-xl border border-slate-200 bg-white p-5 sm:grid-cols-3 sm:p-6">
+            <fieldset @class(['grid gap-5 rounded-xl border border-slate-200 bg-white p-5 sm:p-6','sm:grid-cols-2'=>request()->attributes->get('buildself.project_id'),'sm:grid-cols-3'=>!request()->attributes->get('buildself.project_id')])>
                 <x-admin.project-select id="booking-project" :projects="$createProjects" />
                 <div class="booking-select grid min-w-0 content-start gap-2">
                     <label for="booking-member" class="text-sm font-semibold">Member</label>

@@ -7,7 +7,7 @@
         <fieldset data-building-fields class="flex flex-col gap-6">
             <section aria-labelledby="building-info-title" class="rounded-xl border border-slate-200 bg-white p-5 sm:p-6">
                 <h2 id="building-info-title" class="mb-4 text-lg font-bold text-[#102b50]">Building information</h2>
-                <div class="grid gap-4 md:grid-cols-3">
+                <div @class(['grid gap-4','md:grid-cols-2'=>request()->attributes->get('buildself.project_id'),'md:grid-cols-3'=>!request()->attributes->get('buildself.project_id')])>
                     <x-admin.project-select id="create-project" :projects="$projects" :selected="$initial['building']->project_id ?? null" :disabled="isset($initial)" />
                     <div class="grid gap-1.5">
                         <label for="create-building-code" class="text-sm font-semibold">Building code</label>

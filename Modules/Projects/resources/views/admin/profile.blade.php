@@ -24,6 +24,6 @@
                 <section class="rounded-xl border border-slate-200 bg-white p-5"><h2 class="text-sm font-bold text-[#102b50]">Manage your project</h2><div class="mt-4 grid gap-3">@can('view-admin-inventory')<a href="{{ route('admin.inventory.index',['kind'=>'buildings']) }}" class="site-button justify-between">Buildings &amp; flats <span aria-hidden="true">&rarr;</span></a>@endcan @can('view-members')<a href="{{ route('admin.members.index') }}" class="site-button justify-between">Project members <span aria-hidden="true">&rarr;</span></a>@endcan</div></section>
             </aside>
         </div>
-        @can('update-admin-project',$project->id) @include('projects::admin.project-drawer') @endcan
+        @can('update-admin-project',$project->id) @include('projects::admin.project-drawer',['projectDrawerTitle'=>'Edit my project']) @endcan
     </div>
 </x-admin.layout>

@@ -1,6 +1,6 @@
 <x-admin.drawer id="project-drawer">
     <x-slot:heading>
-        <span data-project-title>Add Project</span>
+        <span data-project-title>{{ $projectDrawerTitle ?? 'Add Project' }}</span>
     </x-slot:heading>
 
     <p hidden data-project-loading role="status" class="flex items-center gap-2 text-sm text-slate-600">

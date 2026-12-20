@@ -76,7 +76,7 @@ document.querySelectorAll('[data-construction-page]').forEach((root) => {
             if (project.dataset.fixedProject) project.value = project.dataset.fixedProject;
             saveUrl = result.save_url;projectChanged();project.disabled = isEdit;existingPhotos(result.images);
             form.hidden = false;submit.disabled = false;
-            form.querySelector('input:not([type="hidden"]):not(:disabled), select:not(:disabled), textarea')?.focus();
+            form.querySelector('input:not([type="hidden"]):not(:disabled), select:not(:disabled):not([data-fixed-project]), textarea')?.focus();
         } catch (error) {
             if (error.name !== 'AbortError' && controller === requestController) { summary.textContent = error.message || 'Unable to load. Close and retry.';summary.hidden = false; }
         } finally { if (controller === requestController) loading.hidden = true; }
