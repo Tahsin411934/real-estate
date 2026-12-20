@@ -143,7 +143,7 @@ class ProjectSubscriptionTest extends TestCase
         $this->get(route('platform.plans.index'))->assertOk()->assertSee('subscription-plan-drawer')->assertSee('Add feature');
         $this->getJson(route('platform.plans.edit',$plan->id))->assertOk()->assertJsonPath('data.features.0','Member portal');
         $this->getJson(route('platform.plans.data'))->assertOk()->assertSee('Construction updates')->assertSee('subscription-plan-drawer');
-        $this->get(route('platform.projects.create'))->assertOk()->assertSee('data-selected-plan-features',false)->assertSee('Member portal');
+        $this->get(route('platform.projects.create'))->assertOk()->assertSee('data-plan-cards',false)->assertSee('data-plan-option',false)->assertSee('Member portal');
         $project=app(ProjectSubscription::class)->create($this->payload(),$operator);
         $this->putJson(route('platform.plans.update',$plan->id),['name'=>'Professional','monthly_amount'=>'2500','is_active'=>1,'version'=>1,'features'=>['Updated feature']])->assertOk();
         $saved=DB::table('project_subscriptions')->where('project_id',$project)->first();
@@ -151,5 +151,16 @@ class ProjectSubscriptionTest extends TestCase
         $this->get(route('platform.projects.show',$project))->assertOk()->assertSee('Member portal')->assertDontSee('Updated feature');
         $this->postJson(route('platform.plans.store'),['name'=>'Duplicates','monthly_amount'=>'1','is_active'=>1,'features'=>['One',' one ']])->assertUnprocessable()->assertJsonValidationErrors('features.0');
         $this->postJson(route('platform.plans.store'),['name'=>'Too long','monthly_amount'=>'1','is_active'=>1,'features'=>[str_repeat('x',201)]])->assertUnprocessable()->assertJsonValidationErrors('features.0');
+    }
+
+    public function test_requested_subscription_examples_are_idempotent_and_render_selectable_cards(): void
+    {
+        $operator=$this->operator();$seeder=app(\Modules\Projects\Database\Seeders\SubscriptionExamplesSeeder::class);
+        $passwords=['heights.demo@example.test'=>'UniqueHeightsPassword123','gardenview.demo@example.test'=>'UniqueGardenPassword123'];
+        $first=$seeder->run($operator,$passwords);$second=$seeder->run($operator,$passwords);
+        $this->assertTrue($first[0]['created']);$this->assertFalse($second[0]['created']);
+        $this->assertDatabaseCount('subscription_plans',5);$this->assertDatabaseCount('projects',2);$this->assertDatabaseCount('project_subscriptions',2);$this->assertDatabaseCount('users',3);
+        $this->assertDatabaseHas('project_subscriptions',['plan_name'=>'BuildSelf Growth','monthly_amount_minor'=>350000]);
+        $this->actingAs($operator)->get(route('platform.projects.create'))->assertOk()->assertSee('type="radio"',false)->assertSee('BuildSelf Enterprise')->assertSee('Construction milestones')->assertSee('data-plan-selection-name',false)->assertDontSee('<select id="tenant-plan"',false);
     }
 }

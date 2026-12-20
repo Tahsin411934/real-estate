@@ -2,11 +2,14 @@ export function initializeSubscriptionPlans() {
     const root = document.querySelector('[data-subscription-plan-editor]');
     if (root) initializeEditor(root);
 
-    const select = document.getElementById('tenant-plan');
-    if (select) {
-        const panels = document.querySelectorAll('[data-selected-plan-features]');
-        const update = () => panels.forEach(panel => { panel.hidden = panel.dataset.selectedPlanFeatures !== select.value; });
-        select.addEventListener('change', update);
+    const plans = document.querySelectorAll('[data-plan-option]');
+    if (plans.length) {
+        const update = () => {
+            const selected = [...plans].find(plan => plan.checked);
+            document.querySelector('[data-plan-selection-name]').textContent = selected?.dataset.planName || 'Choose a plan above';
+            document.querySelector('[data-plan-selection-price]').textContent = selected?.dataset.planPrice || 'Monthly billing · BDT';
+        };
+        plans.forEach(plan => plan.addEventListener('change', update));
         update();
     }
 }
