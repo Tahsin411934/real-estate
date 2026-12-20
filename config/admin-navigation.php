@@ -2,6 +2,13 @@
 
 return [
     [
+        'label'=>'Project Team','icon'=>'users',
+        'items'=>[
+            ['label'=>'Project Users','route'=>'admin.team.index','parameters'=>['kind'=>'users'],'active'=>'admin.team.*','inventory_kind'=>'users','ability'=>'manage-project-team','icon'=>'users'],
+            ['label'=>'Roles & Permissions','route'=>'admin.team.index','parameters'=>['kind'=>'roles'],'active'=>'admin.team.*','inventory_kind'=>'roles','ability'=>'manage-project-team','icon'=>'shield'],
+        ],
+    ],
+    [
         'label' => 'Executive',
         'icon' => 'chart',
         'items' => [

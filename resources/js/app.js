@@ -5,6 +5,7 @@ import { initializeDialogs } from './admin/drawer';
 import { initializeNavigation } from './navigation';
 import { createInitialLoader } from './admin/initial-loader';
 import '../../Modules/Projects/resources/assets/js/app';
+import '../../Modules/AccessControl/resources/assets/js/app';
 import '../../Modules/Members/resources/assets/js/app';
 import '../../Modules/Sales/resources/assets/js/app';
 import '../../Modules/Finance/resources/assets/js/app';

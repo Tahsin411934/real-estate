@@ -26,15 +26,12 @@ class ProjectSubscription
                 'district' => $data['district'] ?? null, 'status' => 'draft', 'created_at' => now(), 'updated_at' => now(),
             ]);
             $admin = User::create(['name' => trim($data['first_name'].' '.$data['last_name']), 'email' => $data['email'], 'password' => Hash::make($data['password'])]);
-            DB::table('roles')->insertOrIgnore(['code'=>'subscription_project_admin','name'=>'Project Administrator','scope'=>'project']);
-            $role = DB::table('roles')->where('code', 'subscription_project_admin')->first();
-            if (!$role) {
-                $roleId = DB::table('roles')->insertGetId(['code'=>'subscription_project_admin','name'=>'Project Administrator','scope'=>'project']);
-            } else { $roleId = $role->id; }
+            $roleId=DB::table('roles')->insertGetId(['code'=>'project_'.$project.'_administrator','name'=>'Project Administrator','scope'=>'project','project_id'=>$project,'is_protected'=>true]);
             foreach (DB::table('permissions')->whereIn('code', [...AccessManagement::PROJECT_PERMISSIONS,'members.view','members.manage'])->pluck('id') as $permission) {
                 DB::table('role_permissions')->insertOrIgnore(['role_id'=>$roleId,'permission_id'=>$permission]);
             }
             DB::table('user_project_roles')->insert(['user_id'=>$admin->id,'project_id'=>$project,'role_id'=>$roleId,'role_scope'=>'project']);
+            \Modules\AccessControl\Services\ProjectRoles::defaults($project);
             $subscriptionId=DB::table('project_subscriptions')->insertGetId([
                 'project_id'=>$project,'admin_user_id'=>$admin->id,'admin_first_name'=>$data['first_name'],'admin_last_name'=>$data['last_name'],
                 'phone'=>$data['phone'] ?? null,'monthly_amount_minor'=>$plan->monthly_amount_minor,

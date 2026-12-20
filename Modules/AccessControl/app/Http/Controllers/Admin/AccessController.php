@@ -121,8 +121,12 @@ class AccessController
     }
     public function grant(Request $request, AccessManagement $manager)
     {
-        $data = $request->validate(['user_id' => ['required', 'integer', 'exists:users,id'], 'project_id' => ['required', 'integer', 'exists:projects,id'], 'role_id' => ['required', 'integer', Rule::exists('roles', 'id')->where('scope', 'project')]]);
+        $data = $request->validate(['user_id' => ['required', 'integer', 'exists:users,id'], 'project_id' => ['required', 'integer', 'exists:projects,id'], 'role_id' => ['required', 'integer', Rule::exists('roles', 'id')->where('scope', 'project')->where(fn ($q)=>$q->whereNull('project_id')->orWhere('project_id',$request->input('project_id')))]]);
         $manager->change($request->user(), 'project.access.granted', 'user', (int) $data['user_id'], function () use ($data) {
+            DB::table('users')->where('id',$data['user_id'])->lockForUpdate()->first();
+            if(DB::table('user_global_roles')->where('user_id',$data['user_id'])->exists() || DB::table('user_project_roles')->where('user_id',$data['user_id'])->where('project_id','<>',$data['project_id'])->exists()
+                || DB::table('member_profiles')->where('user_id',$data['user_id'])->where('project_id','<>',$data['project_id'])->exists())throw ValidationException::withMessages(['user_id'=>'A tenant account can belong to only one project. Use a separate account for another project.']);
+            $data['role_id']=\Modules\AccessControl\Services\ProjectRoles::copy($data['role_id'],$data['project_id']);
             DB::table('user_project_roles')->updateOrInsert($data, ['role_scope' => 'project', 'assigned_at' => now()]);
         });
         return redirect()->route('admin.access.projects', ['user' => $data['user_id']])->with('access_success', 'Project role assigned.');
@@ -130,6 +134,8 @@ class AccessController
     public function revoke(Request $request, AccessManagement $manager)
     {
         $data = $request->validate(['user_id' => ['required', 'integer', 'exists:users,id'], 'project_id' => ['required', 'integer', 'exists:projects,id'], 'role_id' => ['required', 'integer', Rule::exists('roles', 'id')->where('scope', 'project')]]);
+        $role=DB::table('roles')->where('id',$data['role_id'])->first();
+        if($role->project_id===null)$data['role_id']=DB::table('roles')->where('code','project_'.$data['project_id'].'_role_'.$role->id)->value('id') ?? $role->id;
         $manager->change($request->user(), 'project.access.revoked', 'user', (int) $data['user_id'], fn () => DB::table('user_project_roles')->where($data)->delete());
         return redirect()->route('admin.access.projects', ['user' => $data['user_id']])->with('access_success', 'Project role removed.');
     }

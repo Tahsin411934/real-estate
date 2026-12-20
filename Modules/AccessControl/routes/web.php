@@ -2,6 +2,15 @@
 use Illuminate\Support\Facades\Route;
 use Modules\AccessControl\Http\Controllers\ProfileController;
 use Modules\AccessControl\Http\Controllers\Admin\AccessController;
+use Modules\AccessControl\Http\Controllers\Admin\ProjectTeamController;
+
+Route::prefix('admin/team/{kind}')->name('admin.team.')->where(['kind'=>'users|roles'])->middleware(['auth','can:access-admin','can:manage-project-team'])->group(function () {
+    Route::get('/',[ProjectTeamController::class,'index'])->name('index');
+    Route::get('/data',[ProjectTeamController::class,'data'])->name('data');
+    Route::post('/',[ProjectTeamController::class,'save'])->name('store');
+    Route::get('/{record}/edit',[ProjectTeamController::class,'edit'])->whereNumber('record')->name('edit');
+    Route::patch('/{record}',[ProjectTeamController::class,'save'])->whereNumber('record')->name('update');
+});
 
 Route::prefix('admin/access')->name('admin.access.')->middleware(['auth', 'can:access-admin', 'can:manage-access'])->group(function () {
     Route::get('/users', [AccessController::class, 'users'])->name('users');

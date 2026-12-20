@@ -15,7 +15,7 @@ return new class extends Migration {
             $t->unique(['project_id','code']);$t->unique(['project_id','id']);
         });
         Schema::table('material_stock_movements',function (Blueprint $t) {
-            $t->dropForeign('material_movement_item_fk');
+            $t->dropForeign(DB::getDriverName()==='sqlite' ? ['project_id','material_id','requisition_item_id'] : 'material_movement_item_fk');
             $t->foreign(['project_id','material_id','requisition_item_id'],'material_movement_item_fk')->references(['project_id','material_id','id'])->on('material_requisition_items')->restrictOnDelete()->cascadeOnUpdate();
         });
         ProjectCatalogBackfill::run();
