@@ -18,7 +18,7 @@ class SubscriptionController
 
     public function create()
     {
-        return view('projects::subscriptions.create', ['plans'=>DB::table('subscription_plans')->where('is_active',true)->orderBy('name')->get(['id','name','monthly_amount_minor'])]);
+        return view('projects::subscriptions.create', ['plans'=>DB::table('subscription_plans')->where('is_active',true)->orderBy('name')->get(['id','name','monthly_amount_minor','features'])]);
     }
 
     public function data(ProjectSubscription $subscriptions)

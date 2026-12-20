@@ -35,6 +35,7 @@ class ProjectSubscription
                 'project_id'=>$project,'admin_user_id'=>$admin->id,'admin_first_name'=>$data['first_name'],'admin_last_name'=>$data['last_name'],
                 'phone'=>$data['phone'] ?? null,'monthly_amount_minor'=>$plan->monthly_amount_minor,
                 'plan_id'=>$plan->id,'plan_name'=>$plan->name,
+                'plan_features'=>$plan->features ?? '[]',
                 'starts_on'=>$data['starts_on'],'first_due_on'=>$data['first_due_on'],'created_at'=>now(),'updated_at'=>now(),
             ]);
             $this->audit($actor, $project, 'tenant.created', ['admin_user_id'=>$admin->id]);

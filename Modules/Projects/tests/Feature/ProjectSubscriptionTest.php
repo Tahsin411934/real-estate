@@ -133,4 +133,23 @@ class ProjectSubscriptionTest extends TestCase
         $this->put(route('platform.plans.update',$plan),['name'=>'Forbidden','monthly_amount'=>'1','is_active'=>1,'version'=>1])->assertForbidden();
         $this->get('/admin/dashboard')->assertOk()->assertDontSee('Subscription plans');
     }
+
+    public function test_plan_features_are_editable_in_drawer_and_preserved_for_existing_subscriptions(): void
+    {
+        $operator=$this->operator();$this->actingAs($operator);
+        $this->postJson(route('platform.plans.store'),['name'=>'Professional','monthly_amount'=>'2500','is_active'=>1,'features'=>['  Member portal  ','Construction updates','']])->assertOk();
+        $plan=DB::table('subscription_plans')->first();
+        $this->assertSame(['Member portal','Construction updates'],json_decode($plan->features,true));
+        $this->get(route('platform.plans.index'))->assertOk()->assertSee('subscription-plan-drawer')->assertSee('Add feature');
+        $this->getJson(route('platform.plans.edit',$plan->id))->assertOk()->assertJsonPath('data.features.0','Member portal');
+        $this->getJson(route('platform.plans.data'))->assertOk()->assertSee('Construction updates')->assertSee('subscription-plan-drawer');
+        $this->get(route('platform.projects.create'))->assertOk()->assertSee('data-selected-plan-features',false)->assertSee('Member portal');
+        $project=app(ProjectSubscription::class)->create($this->payload(),$operator);
+        $this->putJson(route('platform.plans.update',$plan->id),['name'=>'Professional','monthly_amount'=>'2500','is_active'=>1,'version'=>1,'features'=>['Updated feature']])->assertOk();
+        $saved=DB::table('project_subscriptions')->where('project_id',$project)->first();
+        $this->assertSame(['Member portal','Construction updates'],json_decode($saved->plan_features,true));
+        $this->get(route('platform.projects.show',$project))->assertOk()->assertSee('Member portal')->assertDontSee('Updated feature');
+        $this->postJson(route('platform.plans.store'),['name'=>'Duplicates','monthly_amount'=>'1','is_active'=>1,'features'=>['One',' one ']])->assertUnprocessable()->assertJsonValidationErrors('features.0');
+        $this->postJson(route('platform.plans.store'),['name'=>'Too long','monthly_amount'=>'1','is_active'=>1,'features'=>[str_repeat('x',201)]])->assertUnprocessable()->assertJsonValidationErrors('features.0');
+    }
 }

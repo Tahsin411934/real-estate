@@ -1,0 +1,143 @@
+export function initializeSubscriptionPlans() {
+    const root = document.querySelector('[data-subscription-plan-editor]');
+    if (root) initializeEditor(root);
+
+    const select = document.getElementById('tenant-plan');
+    if (select) {
+        const panels = document.querySelectorAll('[data-selected-plan-features]');
+        const update = () => panels.forEach(panel => { panel.hidden = panel.dataset.selectedPlanFeatures !== select.value; });
+        select.addEventListener('change', update);
+        update();
+    }
+}
+
+function initializeEditor(root) {
+    const drawer = root.querySelector('#subscription-plan-drawer');
+    const form = root.querySelector('#subscription-plan-form');
+    const list = root.querySelector('[data-plan-feature-list]');
+    const addFeature = root.querySelector('[data-plan-feature-add]');
+    const submit = root.querySelector('[data-plan-submit]');
+    const error = root.querySelector('[data-plan-error]');
+    const loading = root.querySelector('[data-plan-loading]');
+    const notice = root.querySelector('[data-plan-notice]');
+    let updateUrl = '';
+    let version;
+    let opener;
+    let request;
+    let saving = false;
+    let sequence = 0;
+
+    function updateLimit() { addFeature.disabled = list.children.length >= 30; }
+    function featureRow(value = '') {
+        if (list.children.length >= 30) return;
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-2';
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.id = `subscription-feature-${++sequence}`;
+        input.name = 'features[]';
+        input.maxLength = 200;
+        input.value = value;
+        input.className = 'admin-form-input min-w-0 flex-1';
+        input.placeholder = 'e.g. Construction progress updates';
+        label.htmlFor = input.id;
+        label.className = 'sr-only';
+        label.textContent = 'Plan feature';
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'min-h-11 shrink-0 rounded-lg border border-slate-300 px-3 text-sm text-red-700';
+        remove.textContent = 'Remove';
+        remove.setAttribute('aria-label', 'Remove this feature');
+        remove.addEventListener('click', () => { row.remove(); updateLimit(); (list.querySelector('input') || addFeature).focus(); });
+        row.append(label, input, remove);
+        list.append(row);
+        updateLimit();
+        return input;
+    }
+
+    function showError(message) { error.textContent = message; error.hidden = false; }
+    async function open(button, url = '') {
+        request?.abort();
+        request = new AbortController();
+        const activeRequest = request;
+        opener = button;
+        updateUrl = url;
+        version = undefined;
+        form.reset();
+        list.replaceChildren();
+        featureRow();
+        error.hidden = true;
+        notice.hidden = true;
+        form.querySelectorAll('[aria-invalid]').forEach(input => input.removeAttribute('aria-invalid'));
+        root.querySelector('[data-plan-title]').textContent = url ? 'Edit subscription plan' : 'Add subscription plan';
+        form.hidden = Boolean(url);
+        loading.hidden = !url;
+        submit.disabled = Boolean(url);
+        drawer.showModal();
+        if (!url) { form.elements.name.focus(); return; }
+        try {
+            const response = await fetch(url, {headers: {Accept: 'application/json'}, signal: request.signal});
+            if (!response.ok) throw new Error('Unable to load this plan. Close the drawer and retry.');
+            const result = await response.json();
+            if (!drawer.open || request !== activeRequest) return;
+            form.elements.name.value = result.data.name;
+            form.elements.monthly_amount.value = result.data.monthly_amount;
+            form.querySelector('[type="checkbox"][name="is_active"]').checked = result.data.is_active;
+            list.replaceChildren();
+            for (const feature of result.data.features.length ? result.data.features : ['']) featureRow(feature);
+            version = result.data.version;
+            updateUrl = result.update_url;
+            form.hidden = false;
+            submit.disabled = false;
+            form.elements.name.focus();
+        } catch (failure) {
+            if (failure.name !== 'AbortError') showError(failure.message);
+        } finally { if (request === activeRequest) loading.hidden = true; }
+    }
+
+    document.querySelectorAll('[data-plan-add]').forEach(button => button.addEventListener('click', () => open(button)));
+    root.addEventListener('click', event => {
+        const button = event.target.closest('[data-action-edit][aria-controls="subscription-plan-drawer"]');
+        if (button) open(button, button.dataset.actionEdit);
+    });
+    addFeature.addEventListener('click', () => featureRow()?.focus());
+    drawer.addEventListener('close', () => { request?.abort(); opener?.focus(); });
+    form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (saving || form.hidden) return;
+        const data = new FormData(form);
+        if (updateUrl) { data.set('_method', 'PUT'); data.set('version', version); }
+        saving = true;
+        error.hidden = true;
+        drawer.setAttribute('aria-busy', 'true');
+        form.querySelector('fieldset').disabled = true;
+        drawer.querySelectorAll('[data-dialog-close]').forEach(button => { button.disabled = true; });
+        submit.disabled = true;
+        submit.textContent = 'Saving…';
+        try {
+            const response = await fetch(updateUrl || root.dataset.storeUrl, {method: 'POST', body: data, headers: {Accept: 'application/json'}});
+            const result = await response.json().catch(() => null);
+            if (!result) throw new Error('Unable to save plan. Refresh and retry.');
+            if (!response.ok) throw new Error(result.errors ? Object.values(result.errors).flat().join(' ') : result.message || 'Unable to save plan.');
+            drawer.close();
+            notice.textContent = result.message;
+            notice.hidden = false;
+            try {
+                const {reloadAdminTable} = await import('../../../../../resources/js/admin/data-table');
+                reloadAdminTable('subscription-plans-table');
+            } catch { notice.textContent += ' Refresh to update the table.'; }
+        } catch (failure) { showError(failure.message || 'Unable to save plan. Please retry.'); }
+        finally {
+            saving = false;
+            drawer.setAttribute('aria-busy', 'false');
+            form.querySelector('fieldset').disabled = false;
+            drawer.querySelectorAll('[data-dialog-close]').forEach(button => { button.disabled = false; });
+            submit.disabled = false;
+            submit.textContent = 'Save plan';
+            updateLimit();
+        }
+    });
+    const params = new URLSearchParams(location.search);
+    if (/^[1-9][0-9]*$/.test(params.get('edit') || '')) open(null, `${root.dataset.editBase}/${params.get('edit')}/edit`);
+    else if (params.has('create')) open(document.querySelector('[data-plan-add]'));
+}
