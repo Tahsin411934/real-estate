@@ -12,7 +12,7 @@ class DashboardController
 {
     public function __invoke(Request $request, AdminAccess $access): View|\Illuminate\Http\RedirectResponse
     {
-        if ($access->hasGlobal($request->user(), 'access.manage')) return redirect()->route('platform.dashboard');
+        if ($access->hasGlobal($request->user(), 'access.manage') && $access->workspaceProjectId($request->user()) === null) return redirect()->route('platform.dashboard');
         $projects = $access->visibleProjects($request->user());
         $bookingIds = $access->projectIds($request->user(), 'bookings.view');
         $bookings = DB::table('property_bookings');

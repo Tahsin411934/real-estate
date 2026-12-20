@@ -16,6 +16,6 @@ class AccessControlServiceProvider extends ModuleServiceProvider
         parent::boot();
 
         Gate::define('access-admin', fn (User $user) => app(AdminAccess::class)->canEnter($user));
-        Gate::define('manage-access', fn (User $user) => app(AdminAccess::class)->hasGlobal($user, 'access.manage'));
+        Gate::define('manage-access', fn (User $user) => app(AdminAccess::class)->hasGlobal($user, 'access.manage') && app(AdminAccess::class)->workspaceProjectId($user) === null);
     }
 }

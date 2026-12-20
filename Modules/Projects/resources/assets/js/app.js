@@ -8,3 +8,6 @@ initializeInventoryEditor();
 initializeBuildingCreate();
 initializePropertyPricing();
 initializeSubscriptionPlans();
+document.querySelectorAll('[data-platform-project-select]').forEach(select => {
+    select.addEventListener('change', () => select.form.requestSubmit());
+});

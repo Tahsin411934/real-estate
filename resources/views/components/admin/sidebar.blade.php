@@ -28,13 +28,22 @@
                    class="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white placeholder:text-blue-100/65">
         </div>
 
+        @isset($platformProjects) @include('projects::workspace.switcher') @endisset
         <nav aria-label="Admin navigation" class="space-y-4">
             @if (app(\Modules\AccessControl\Services\AdminAccess::class)->hasGlobal(auth()->user(), 'access.manage'))
-                <x-admin.sidebar-link :href="route('platform.dashboard')" label="Dashboard" icon="chart" :active="request()->routeIs('platform.dashboard*')" />
-                <x-admin.sidebar-link :href="route('platform.projects.index')" label="Projects & Subscriptions" icon="building" :active="request()->routeIs('platform.projects.*')" />
-                <x-admin.sidebar-link :href="route('platform.plans.index')" label="Subscription plans" icon="wallet" :active="request()->routeIs('platform.plans.*')" />
-                <x-admin.sidebar-link :href="route('platform.subscription-report')" label="Subscription Report" icon="chart" :active="request()->routeIs('platform.subscription-report')" />
-            @else
+                @php($platformLinks = [
+                    ['route'=>'platform.dashboard','label'=>'Dashboard','icon'=>'chart','active'=>'platform.dashboard*'],
+                    ['route'=>'platform.projects.index','label'=>'Projects & Subscriptions','icon'=>'building','active'=>'platform.projects.*'],
+                    ['route'=>'platform.plans.index','label'=>'Subscription plans','icon'=>'wallet','active'=>'platform.plans.*'],
+                    ['route'=>'platform.subscription-report','label'=>'Subscription Report','icon'=>'chart','active'=>'platform.subscription-report*'],
+                ])
+                <x-admin.sidebar-group id="platform-super-admin-menu" label="Super Admin" :items="$platformLinks" :collapsed="true">
+                    @foreach($platformLinks as $item)
+                        <x-admin.sidebar-link :href="route($item['route'])" :label="$item['label']" :icon="$item['icon']" :active="request()->routeIs($item['active'])" />
+                    @endforeach
+                </x-admin.sidebar-group>
+            @endif
+            @if(!app(\Modules\AccessControl\Services\AdminAccess::class)->hasGlobal(auth()->user(), 'access.manage') || ($platformWorkspace ?? null))
             @foreach (config('admin-navigation') as $group)
                 @php
                     $items = collect($group['items'])->filter(

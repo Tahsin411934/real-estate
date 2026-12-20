@@ -14,6 +14,13 @@ class ProjectsServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
+        \Illuminate\Support\Facades\View::composer(['components.admin.sidebar','components.admin.layout'], function ($view) {
+            $user=auth()->user();$access=app(AdminAccess::class);
+            if (!$user || !$access->hasGlobal($user,'access.manage')) return;
+            $id=$access->workspaceProjectId($user);
+            $view->with('platformWorkspace',$id ? \Illuminate\Support\Facades\DB::table('projects')->where('id',$id)->first(['id','name','code']) : null);
+            if ($view->name()==='components.admin.sidebar') $view->with('platformProjects',\Illuminate\Support\Facades\DB::table('projects')->orderBy('name')->get(['id','name','code']));
+        });
         \Illuminate\Support\Facades\View::composer('components.admin.layout', function ($view) {
             $user=auth()->user();
             if (!$user || !\Illuminate\Support\Facades\Schema::hasTable('project_subscriptions')) return;
@@ -28,7 +35,7 @@ class ProjectsServiceProvider extends ModuleServiceProvider
             $user = auth()->user();
             $access = app(AdminAccess::class);
             $view->with([
-                'showPlannedPages' => $user && $access->hasGlobal($user, 'access.manage'),
+                'showPlannedPages' => $user && $access->hasGlobal($user, 'access.manage') && $access->workspaceProjectId($user) === null,
             ]);
         });
 

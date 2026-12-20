@@ -23,6 +23,10 @@ export function initializeAdminShell() {
     let compact = saved.compact === true;
     let scrollTop = Number.isFinite(saved.scrollTop) ? saved.scrollTop : 0;
     const collapsedGroups = new Set(Array.isArray(saved.collapsedGroups) ? saved.collapsedGroups : []);
+    const expandedGroups = new Set(Array.isArray(saved.expandedGroups) ? saved.expandedGroups : []);
+    groups.filter('[data-sidebar-default-collapsed]').each(function defaultCollapsed() {
+        if (!expandedGroups.has(this.dataset.sidebarGroup)) collapsedGroups.add(this.dataset.sidebarGroup);
+    });
 
     function saveSidebar() {
         try {
@@ -30,6 +34,7 @@ export function initializeAdminShell() {
                 compact,
                 scrollTop,
                 collapsedGroups: [...collapsedGroups],
+                expandedGroups: [...expandedGroups],
             }));
         } catch {}
     }
@@ -82,8 +87,8 @@ export function initializeAdminShell() {
 
     function toggleGroup() {
         const key = this.closest('[data-sidebar-group]').dataset.sidebarGroup;
-        if (collapsedGroups.has(key)) collapsedGroups.delete(key);
-        else collapsedGroups.add(key);
+        if (collapsedGroups.has(key)) { collapsedGroups.delete(key); expandedGroups.add(key); }
+        else { collapsedGroups.add(key); expandedGroups.delete(key); }
         filterMenu();
         saveSidebar();
     }
@@ -109,7 +114,7 @@ export function initializeAdminShell() {
             return;
         }
         if (event.key !== 'Tab') return;
-        const controls = sidebar.find('a[href], button, input').filter(':visible').not(':disabled').get();
+        const controls = sidebar.find('a[href], button, input, select, textarea').filter(':visible').not(':disabled').get();
         const first = controls[0], last = controls.at(-1);
         const active = document.activeElement;
         if (!first || (sidebar[0].contains(active) && active !== (event.shiftKey ? first : last))) return;

@@ -20,6 +20,7 @@ class AdminAccess
 
     public function hasGlobal(User $user, string $permission): bool
     {
+        if (!in_array($permission, ['admin.access', 'access.manage'], true) && $this->workspaceProjectId($user) !== null) return false;
         return $this->grants($user)->contains(
             fn ($grant) => $grant->project_id === null && $grant->code === $permission
         );
@@ -36,6 +37,11 @@ class AdminAccess
     /** Null means this user has the permission across all projects. */
     public function projectIds(User $user, string $permission): ?array
     {
+        $workspace = $this->workspaceProjectId($user);
+        if ($workspace !== null) {
+            $granted = in_array($permission, AccessManagement::PROJECT_PERMISSIONS, true) && $this->grants($user)->contains(fn ($grant) => $grant->project_id === null && $grant->code === $permission);
+            return $granted ? [$workspace] : [];
+        }
         $hasGlobalEntry = $this->hasGlobal($user, 'admin.access');
         $hasGlobalPermission = $this->hasGlobal($user, $permission);
 
@@ -49,6 +55,20 @@ class AdminAccess
             ->filter(fn (Collection $grants) => ($hasGlobalEntry || $grants->contains('code', 'admin.access'))
                 && ($hasGlobalPermission || $grants->contains('code', $permission)))
             ->keys()->map(fn ($id) => (int) $id)->all();
+    }
+
+    public function workspaceProjectId(User $user): ?int
+    {
+        $request = request();
+        if (!$request->hasSession() || !$request->is('admin', 'admin/*') || $request->user()?->getKey() !== $user->getKey()) return null;
+        foreach (['admin.access', 'access.manage'] as $permission) {
+            if (!$this->grants($user)->contains(fn ($grant) => $grant->project_id === null && $grant->code === $permission)) return null;
+        }
+        $id = $request->session()->get('platform.workspace_project_id');
+        if (!is_int($id) || $id < 1) return null;
+        $key = 'buildself.workspace.'.$id;
+        if (!$request->attributes->has($key)) $request->attributes->set($key, DB::table('projects')->where('id', $id)->exists() ? $id : null);
+        return $request->attributes->get($key);
     }
 
     private function grants(User $user): Collection

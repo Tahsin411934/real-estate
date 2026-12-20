@@ -30,6 +30,7 @@ class AuthenticatedSessionController extends Controller
 
         if (app(\Modules\AccessControl\Services\AdminAccess::class)->hasGlobal($request->user(), 'access.manage')) {
             $request->session()->forget('url.intended');
+            $request->session()->forget('platform.workspace_project_id');
             return redirect()->route('platform.dashboard');
         }
 

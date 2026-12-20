@@ -31,6 +31,7 @@
                     <noscript><style> [data-admin-loader] { display: none; } [data-admin-content] { visibility: visible !important; } </style></noscript>
                 @endif
                 <div data-admin-content class="mx-auto w-full max-w-360 p-4 sm:p-6 lg:p-8">
+                    @isset($platformWorkspace) @include('projects::workspace.banner') @endisset
                     <header class="mb-6 flex flex-wrap items-center justify-between gap-3">
                         <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ $title }}</h1>
                         {{ $actions ?? '' }}

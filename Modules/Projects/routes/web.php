@@ -7,10 +7,16 @@ use Modules\Projects\Http\Controllers\Admin\InventoryController;
 use Modules\Projects\Http\Controllers\Admin\SubscriptionController;
 use Modules\Projects\Http\Controllers\Admin\SubscriptionPlanController;
 use Modules\Projects\Http\Controllers\Admin\PlatformDashboardController;
+use Modules\Projects\Http\Controllers\Admin\SubscriptionReportController;
+use Modules\Projects\Http\Controllers\Admin\ProjectWorkspaceController;
 
 Route::middleware(['auth','can:access-admin','can:manage-access'])->group(function () {
+    Route::post('/platform/workspace',[ProjectWorkspaceController::class,'select'])->name('platform.workspace.select');
+    Route::delete('/platform/workspace',[ProjectWorkspaceController::class,'clear'])->name('platform.workspace.clear');
     Route::get('/platform/dashboard',PlatformDashboardController::class)->name('platform.dashboard');
-    Route::view('/platform/subscription-report','projects::platform.subscription-report')->name('platform.subscription-report');
+    Route::get('/platform/subscription-report',[SubscriptionReportController::class,'index'])->name('platform.subscription-report');
+    Route::get('/platform/subscription-report/data/{kind}',[SubscriptionReportController::class,'data'])->where('kind','projects|invoices|payments')->name('platform.subscription-report.data');
+    Route::get('/platform/subscription-report/export/{kind}',[SubscriptionReportController::class,'export'])->where('kind','projects|invoices|payments')->name('platform.subscription-report.export');
     Route::get('/platform/dashboard/data/{kind}',[PlatformDashboardController::class,'data'])->where('kind','dues|renewals|payments')->name('platform.dashboard.data');
 });
 
