@@ -58,9 +58,9 @@
 @media(max-width:640px) {
  .onboarding-intro { padding:22px; align-items:flex-start; flex-direction:column; gap:18px; }
  .onboarding-section { padding:20px 16px; border-radius:14px; }
- .onboarding-section-header { flex-wrap:wrap; gap:10px; }
+ .onboarding-section-header { display:grid; grid-template-columns:38px minmax(0,1fr); align-items:start; gap:10px; }
  .onboarding-section-header > div { flex:1; min-width:0; }
- .onboarding-manage-link { margin-left:48px; }
+ .onboarding-manage-link { margin-left:0; grid-column:2; justify-self:start; }
  .onboarding-plans, .onboarding-billing-fields, .onboarding-fields { grid-template-columns:1fr; }
  .onboarding-fields > * { grid-column:auto; }
  .onboarding-plan-body { padding:22px; }
