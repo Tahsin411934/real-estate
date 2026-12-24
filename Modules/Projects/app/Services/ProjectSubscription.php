@@ -19,11 +19,15 @@ class ProjectSubscription
                 throw \Illuminate\Validation\ValidationException::withMessages(['plan_id'=>'Choose an active subscription plan.']);
             }
             $trial=(int)$plan->duration_months===1 && (int)$plan->monthly_amount_minor===0;
+            $amount=SubscriptionRate::agreed($plan,$data['monthly_amount'] ?? null);
+            $demoUntil=$data['free_demo_until'] ?? null;
+            if($demoUntil && $demoUntil >= $data['starts_on']) throw ValidationException::withMessages(['starts_on'=>'Subscription billing must start after the free demo ends.']);
             $firstDue=$trial ? $data['starts_on'] : ($data['first_due_on'] ?? null);
             if(!$firstDue) throw \Illuminate\Validation\ValidationException::withMessages(['first_due_on'=>'Choose the first payment due date for this paid plan.']);
             $project = DB::table('projects')->insertGetId([
                 'name' => $data['name'], 'code' => $data['code'], 'slug' => $data['slug'],
                 'district' => $data['district'] ?? null, 'status' => 'draft', 'created_at' => now(), 'updated_at' => now(),
+                'address' => $data['location'] ?? null, 'total_land_shares' => $data['share_number'] ?? null,
             ]);
             $admin = User::create(['name' => trim($data['first_name'].' '.$data['last_name']), 'email' => $data['email'], 'password' => Hash::make($data['password'])]);
             $roleId=DB::table('roles')->insertGetId(['code'=>'project_'.$project.'_administrator','name'=>'Project Administrator','scope'=>'project','project_id'=>$project,'is_protected'=>true]);
@@ -34,10 +38,10 @@ class ProjectSubscription
             \Modules\AccessControl\Services\ProjectRoles::defaults($project);
             $subscriptionId=DB::table('project_subscriptions')->insertGetId([
                 'project_id'=>$project,'admin_user_id'=>$admin->id,'admin_first_name'=>$data['first_name'],'admin_last_name'=>$data['last_name'],
-                'phone'=>$data['phone'] ?? null,'monthly_amount_minor'=>$plan->monthly_amount_minor,
+                'phone'=>$data['phone'] ?? null,'monthly_amount_minor'=>$amount,'free_demo_until'=>$demoUntil,
                 'plan_id'=>$plan->id,'plan_name'=>$plan->name,
                 'plan_features'=>$plan->features ?? '[]',
-                'starts_on'=>$data['starts_on'],'first_due_on'=>$firstDue,'ends_on'=>$trial ? CarbonImmutable::parse($data['starts_on'])->addMonthNoOverflow()->toDateString() : null,'created_at'=>now(),'updated_at'=>now(),
+                'starts_on'=>$data['starts_on'],'first_due_on'=>$firstDue,'ends_on'=>$trial ? ($demoUntil ? CarbonImmutable::parse($demoUntil)->addDay()->toDateString() : CarbonImmutable::parse($data['starts_on'])->addMonthNoOverflow()->toDateString()) : null,'created_at'=>now(),'updated_at'=>now(),
             ]);
             $this->ensureTerm(DB::table('project_subscriptions')->where('id',$subscriptionId)->first());
             $this->audit($actor, $project, 'tenant.created', ['admin_user_id'=>$admin->id]);
@@ -84,7 +88,7 @@ class ProjectSubscription
         if(DB::table('project_subscription_terms')->where('subscription_id',$s->id)->exists()) return;
         $id=DB::table('project_subscription_terms')->insertGetId([
             'subscription_id'=>$s->id,'plan_id'=>$s->plan_id,'plan_name'=>$s->plan_name,'plan_features'=>$s->plan_features,
-            'monthly_amount_minor'=>$s->monthly_amount_minor,'starts_on'=>$s->starts_on,'first_due_on'=>$s->first_due_on,
+            'monthly_amount_minor'=>$s->monthly_amount_minor,'starts_on'=>($s->free_demo_until && $s->ends_on) ? min(today('Asia/Dhaka')->toDateString(),$s->starts_on) : $s->starts_on,'first_due_on'=>$s->first_due_on,
             'ends_on'=>$s->ends_on,'reason'=>'Original subscription','created_at'=>now(),'updated_at'=>now(),
         ]);
         DB::table('project_subscriptions')->where('id',$s->id)->update(['billing_starts_on'=>$s->starts_on]);
@@ -111,21 +115,23 @@ class ProjectSubscription
             $s=DB::table('project_subscriptions')->where('id',$s->id)->first();
             $this->checkVersion($s,$data['version']);
             $today=today('Asia/Dhaka')->toDateString();
-            if(DB::table('project_subscription_terms')->where('subscription_id',$s->id)->whereNull('cancelled_at')->where('starts_on','>',$today)->exists()) throw ValidationException::withMessages(['plan_id'=>'Cancel the pending plan change before scheduling another plan.']);
+            if(DB::table('project_subscription_terms')->where('subscription_id',$s->id)->whereNull('cancelled_at')->whereNotNull('created_by')->where('starts_on','>',$today)->exists()) throw ValidationException::withMessages(['plan_id'=>'Cancel the pending plan change before scheduling another plan.']);
             $plan=DB::table('subscription_plans')->where('id',$data['plan_id'])->lockForUpdate()->first();
             if(!$plan || !$plan->is_active || (int)$plan->monthly_amount_minor<=0) throw ValidationException::withMessages(['plan_id'=>'Choose an active paid plan. A free trial cannot be renewed.']);
-            if((int)$plan->id===(int)$s->plan_id && (int)$plan->monthly_amount_minor===(int)$s->monthly_amount_minor && $plan->name===$s->plan_name && json_decode($plan->features ?? '[]',true)===json_decode($s->plan_features ?? '[]',true)) throw ValidationException::withMessages(['plan_id'=>'This project already uses this plan and rate.']);
+            $amount=SubscriptionRate::agreed($plan,$data['monthly_amount'] ?? null);
+            if((int)$plan->id===(int)$s->plan_id && $amount===(int)$s->monthly_amount_minor && $plan->name===$s->plan_name && json_decode($plan->features ?? '[]',true)===json_decode($s->plan_features ?? '[]',true)) throw ValidationException::withMessages(['plan_id'=>'This project already uses this plan and rate.']);
             if($data['timing']==='now' && (int)$s->monthly_amount_minor>0) throw ValidationException::withMessages(['timing'=>'Paid plan changes start next billing cycle to avoid duplicate charges.']);
             $effective=$data['timing']==='now' ? $today : $this->nextChangeDate($s);
-            if($effective<$s->starts_on) throw ValidationException::withMessages(['timing'=>'The subscription has not started yet.']);
+            if($effective<$s->starts_on && !$s->free_demo_until) throw ValidationException::withMessages(['timing'=>'The subscription has not started yet.']);
             DB::table('project_subscription_terms')->where('subscription_id',$s->id)->whereNull('cancelled_at')->whereNull('billing_until')->update(['billing_until'=>$effective,'updated_at'=>now()]);
             $term=DB::table('project_subscription_terms')->insertGetId([
                 'subscription_id'=>$s->id,'plan_id'=>$plan->id,'plan_name'=>$plan->name,'plan_features'=>$plan->features,
-                'monthly_amount_minor'=>$plan->monthly_amount_minor,'starts_on'=>$effective,'first_due_on'=>$effective,
+                'monthly_amount_minor'=>$amount,'starts_on'=>$effective,'first_due_on'=>$effective,
                 'created_by'=>$actor->id,'reason'=>$data['reason'],'created_at'=>now(),'updated_at'=>now(),
             ]);
             DB::table('project_subscriptions')->where('id',$s->id)->increment('version');
-            $this->audit($actor,$project,'subscription.plan_changed',['term_id'=>$term,'from_plan'=>$s->plan_name,'to_plan'=>$plan->name,'effective_on'=>$effective,'monthly_amount_minor'=>$plan->monthly_amount_minor,'reason'=>$data['reason']]);
+            if($data['timing']==='now') DB::table('project_subscriptions')->where('id',$s->id)->update(['free_demo_until'=>null]);
+            $this->audit($actor,$project,'subscription.plan_changed',['term_id'=>$term,'from_plan'=>$s->plan_name,'to_plan'=>$plan->name,'effective_on'=>$effective,'monthly_amount_minor'=>$amount,'reason'=>$data['reason']]);
             $this->accrue($project);
         },3);
     }

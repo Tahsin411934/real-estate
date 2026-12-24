@@ -129,7 +129,7 @@ class SubscriptionLifecycleTest extends TestCase
         $this->post(route('platform.projects.change.store',$project),$this->change($project,$pro,'now'))->assertSessionHasErrors('timing');
         DB::table('subscription_plans')->where('id',$pro)->update(['is_active'=>false]);
         $this->post(route('platform.projects.change.store',$project),$this->change($project,$pro))->assertSessionHasErrors('plan_id');
-        $this->post(route('platform.projects.change.store',$project),$this->change($project,$pro)+['monthly_amount'=>'1'])->assertSessionHasErrors('monthly_amount');
+        $this->post(route('platform.projects.change.store',$project),$this->change($project,$pro)+['monthly_amount'=>'1.001'])->assertSessionHasErrors('monthly_amount');
         $this->assertDatabaseCount('project_subscription_terms',1);
     }
 

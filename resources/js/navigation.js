@@ -38,6 +38,7 @@ export function initializeNavigation() {
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
         $(this).text(show ? 'Hide' : 'Show').attr('aria-pressed', String(show));
+        if (this.hasAttribute('aria-label')) this.setAttribute('aria-label', `${show ? 'Hide' : 'Show'} password`);
     });
 
     $('[data-dropdown]').each(function bindDropdown() {

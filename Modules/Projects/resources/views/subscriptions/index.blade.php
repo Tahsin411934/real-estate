@@ -5,7 +5,10 @@
     <x-admin.data-table id="subscription-projects-table" title="Project subscriptions" :source="route('platform.projects.data')" :export-buttons="true" scroll-height="60vh" :order="[[1,'asc']]" :columns="[
         ['label'=>'Code','data'=>'code','name'=>'p.code'],
         ['label'=>'Project','data'=>'name','name'=>'p.name'],
-        ['label'=>'Location','data'=>'district','name'=>'p.district','defaultContent'=>'—'],
+        ['label'=>'Location','data'=>'address','name'=>'p.address','defaultContent'=>'—'],
+        ['label'=>'Shares','data'=>'total_land_shares','name'=>'p.total_land_shares','defaultContent'=>'—'],
+        ['label'=>'Mobile','data'=>'phone','name'=>'s.phone','defaultContent'=>'Update required'],
+        ['label'=>'Free demo up to','data'=>'free_demo_until','name'=>'s.free_demo_until','defaultContent'=>'—'],
         ['label'=>'Project Admin','data'=>'email','name'=>'u.email'],
         ['label'=>'Plan','data'=>'plan_name','name'=>'s.plan_name','defaultContent'=>'—'],
         ['label'=>'Monthly subscription','data'=>'monthly_subscription','orderable'=>false,'searchable'=>false],

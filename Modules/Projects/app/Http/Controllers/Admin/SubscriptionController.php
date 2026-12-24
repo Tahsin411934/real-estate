@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Modules\Projects\Services\ProjectSubscription;
+use Modules\Projects\Services\SubscriptionRate;
+use Modules\Ownership\Services\PropertyOwnership;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Yajra\DataTables\Facades\DataTables;
 
 class SubscriptionController
@@ -27,12 +31,12 @@ class SubscriptionController
             foreach($rows as $row) $subscriptions->accrue($row->project_id);
         });
         $due=DB::table('project_subscription_invoices')->whereNull('paid_at')->where('due_on','<=',today('Asia/Dhaka')->toDateString())->groupBy('subscription_id')->select('subscription_id')->selectRaw('SUM(amount_minor) as due_minor');
-        $query=DB::table('projects as p')->leftJoin('project_subscriptions as s','s.project_id','=','p.id')->leftJoin('users as u','u.id','=','s.admin_user_id')->leftJoinSub($due,'dues',fn ($join)=>$join->on('dues.subscription_id','=','s.id'))->select('p.id','p.code','p.name','p.district','u.email','s.starts_on','s.monthly_amount_minor','s.plan_name')->selectRaw('COALESCE(dues.due_minor,0) as due_minor');
+        $query=DB::table('projects as p')->leftJoin('project_subscriptions as s','s.project_id','=','p.id')->leftJoin('users as u','u.id','=','s.admin_user_id')->leftJoinSub($due,'dues',fn ($join)=>$join->on('dues.subscription_id','=','s.id'))->select('p.id','p.code','p.name','p.district','p.address','p.total_land_shares','u.email','s.starts_on','s.free_demo_until','s.phone','s.monthly_amount_minor','s.plan_name')->selectRaw('COALESCE(dues.due_minor,0) as due_minor');
         return DataTables::of($query)
             ->addColumn('monthly_subscription',fn ($row)=>$row->monthly_amount_minor!==null ? 'BDT '.number_format($row->monthly_amount_minor/100,2) : 'Not configured')
             ->editColumn('email',fn ($row)=>$row->email ?: 'Not onboarded')
             ->editColumn('due_minor',fn ($row)=>'BDT '.number_format($row->due_minor/100,2))
-            ->addColumn('actions',fn ($row)=>view('components.action-btn',['viewUrl'=>route('platform.projects.show',$row->id),'viewLabel'=>'View project subscription','editUrl'=>route('platform.projects.edit',$row->id),'editLabel'=>'Edit project'])->render())
+            ->addColumn('actions',fn ($row)=>view('projects::subscriptions.actions',['project'=>$row])->render())
             ->rawColumns(['actions'])->toJson();
     }
 
@@ -63,14 +67,17 @@ class SubscriptionController
             'name'=>'required|string|max:160','code'=>'required|alpha_dash:ascii|max:32|unique:projects,code',
             'slug'=>['required','string','max:180','regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/','unique:projects,slug','not_in:create'],
             'district'=>'nullable|string|max:100','first_name'=>'required|string|max:80','last_name'=>'required|string|max:80',
+            'location'=>'required|string|max:255','share_number'=>'required|integer|min:1|max:9999999999',
             'email'=>['required','email','max:255',Rule::unique('users','email')],
             'password'=>['required','confirmed',Password::min(12)->letters()->numbers()],
-            'phone'=>['nullable','regex:/^\+?[0-9]{10,15}$/'],
+            'phone'=>['required','regex:/^\+?[0-9]{10,15}$/'],
             'plan_id'=>['required','integer',Rule::exists('subscription_plans','id')->where('is_active',true)],
-            'monthly_amount'=>['prohibited'],
+            'monthly_amount'=>['nullable',SubscriptionRate::RULE],
             'starts_on'=>'required|date_format:Y-m-d|after_or_equal:2026-01-01',
-            'first_due_on'=>[Rule::requiredIf(!$trial),'nullable','date_format:Y-m-d','after_or_equal:starts_on'],
+            'free_demo_until'=>[Rule::requiredIf($trial),'nullable','date_format:Y-m-d','before:starts_on'],
+            'first_due_on'=>['nullable','date_format:Y-m-d','after_or_equal:starts_on'],
         ]);
+        $data['first_due_on'] ??= $data['starts_on'];
         try {
             $project = $subscriptions->create($data, $request->user());
         } catch (\Illuminate\Database\UniqueConstraintViolationException) {
@@ -100,16 +107,16 @@ class SubscriptionController
         $billing->accrue($project);
         $record=DB::table('projects')->where('id',$project)->first();abort_unless($record,404);
         $subscription=DB::table('project_subscriptions')->where('project_id',$project)->first();abort_unless($subscription,404);
-        $pending=DB::table('project_subscription_terms')->where('subscription_id',$subscription->id)->whereNull('cancelled_at')->where('starts_on','>',today('Asia/Dhaka')->toDateString())->orderByDesc('id')->first();
+        $pending=DB::table('project_subscription_terms')->where('subscription_id',$subscription->id)->whereNull('cancelled_at')->whereNotNull('created_by')->where('starts_on','>',today('Asia/Dhaka')->toDateString())->orderByDesc('id')->first();
         return view('projects::subscriptions.change',[
-            'project'=>$record,'subscription'=>$subscription,'pending'=>$pending,'effectiveOn'=>$billing->nextChangeDate($subscription),
+            'project'=>$record,'subscription'=>$subscription,'pending'=>$pending,'effectiveOn'=>$billing->nextChangeDate($subscription),'selectedPlanId'=>$subscription->plan_id,
             'plans'=>DB::table('subscription_plans')->where('is_active',true)->where('monthly_amount_minor','>',0)->orderBy('monthly_amount_minor')->get(),
         ]);
     }
 
     public function changePlan(int $project, Request $request, ProjectSubscription $billing)
     {
-        $data=$request->validate(['version'=>'required|integer|min:1','plan_id'=>'required|integer','timing'=>'required|in:now,next_cycle','reason'=>'required|string|max:500','monthly_amount'=>'prohibited','effective_on'=>'prohibited']);
+        $data=$request->validate(['version'=>'required|integer|min:1','plan_id'=>'required|integer','timing'=>'required|in:now,next_cycle','reason'=>'required|string|max:500','monthly_amount'=>['nullable',SubscriptionRate::RULE],'effective_on'=>'prohibited']);
         $billing->changePlan($project,$data,$request->user());
         return redirect()->route('platform.projects.show',$project)->with('status','Subscription plan change saved. The effective date and agreed rate are recorded in plan history.');
     }
@@ -150,19 +157,22 @@ class SubscriptionController
             'name'=>'required|string|max:160',
             'code'=>['required','alpha_dash:ascii','max:32',Rule::unique('projects','code')->ignore($project)],
             'district'=>'nullable|string|max:100',
+            'location'=>'required|string|max:255','share_number'=>'required|integer|min:1|max:9999999999',
             'plan_id'=>'prohibited','monthly_amount'=>'prohibited','starts_on'=>'prohibited','first_due_on'=>'prohibited',
         ];
         if($subscription) $rules += [
             'first_name'=>'required|string|max:80','last_name'=>'required|string|max:80',
             'email'=>['required','email','max:255',Rule::unique('users','email')->ignore($subscription->admin_user_id)],
-            'phone'=>['nullable','regex:/^\+?[0-9]{10,15}$/'],
+            'phone'=>['required','regex:/^\+?[0-9]{10,15}$/'],
         ];
         $data=$request->validate($rules);
         try {
             DB::transaction(function () use ($project,$request,$subscriptions,$data) {
                 DB::table('projects')->where('id',$project)->lockForUpdate()->first();
                 $subscription=DB::table('project_subscriptions')->where('project_id',$project)->lockForUpdate()->first();
-                DB::table('projects')->where('id',$project)->update(['name'=>$data['name'],'code'=>$data['code'],'district'=>$data['district'] ?? null,'updated_at'=>now()]);
+                $allocated=DB::table('land_share_allocations as a')->join('property_sales as s','s.id','=','a.sale_id')->where('s.project_id',$project)->sum('a.quantity');
+                if(PropertyOwnership::units((string)$allocated)>PropertyOwnership::units((string)$data['share_number'])) throw \Illuminate\Validation\ValidationException::withMessages(['share_number'=>'Share number cannot be less than already allocated shares.']);
+                DB::table('projects')->where('id',$project)->update(['name'=>$data['name'],'code'=>$data['code'],'district'=>$data['district'] ?? null,'address'=>$data['location'],'total_land_shares'=>$data['share_number'],'updated_at'=>now()]);
                 if($subscription) {
                     DB::table('project_subscriptions')->where('id',$subscription->id)->update(['admin_first_name'=>$data['first_name'],'admin_last_name'=>$data['last_name'],'phone'=>$data['phone'] ?? null,'updated_at'=>now()]);
                     $admin=DB::table('users')->where('id',$subscription->admin_user_id)->lockForUpdate()->first();
@@ -176,6 +186,36 @@ class SubscriptionController
             throw \Illuminate\Validation\ValidationException::withMessages(['code'=>'The project code or admin email is already in use.']);
         }
         return redirect()->route('platform.projects.show',$project)->with('status','Project details updated successfully.');
+    }
+
+    public function passwordForm(int $project)
+    {
+        $record=DB::table('projects')->where('id',$project)->first();abort_unless($record,404);
+        $subscription=DB::table('project_subscriptions')->where('project_id',$project)->first();abort_unless($subscription,404);
+        $admin=DB::table('users')->where('id',$subscription->admin_user_id)->first();abort_unless($admin,404);
+        return view('projects::subscriptions.password',['project'=>$record,'admin'=>$admin,'version'=>hash('sha256',$admin->password)]);
+    }
+
+    public function reminder(int $project, Request $request, \Modules\Projects\Services\SubscriptionReminder $reminder)
+    {
+        $reminder->send($project,$request->user());
+        return redirect()->route('platform.projects.show',$project)->with('status','The SMS gateway accepted the due-payment reminder. Delivery is subject to the provider.');
+    }
+
+    public function resetPassword(int $project, Request $request, ProjectSubscription $subscriptions)
+    {
+        $data=$request->validate(['version'=>'required|string|size:64','password'=>['required','confirmed',Password::min(12)->letters()->numbers()]]);
+        DB::transaction(function () use ($project,$request,$subscriptions,$data) {
+            $subscription=DB::table('project_subscriptions')->where('project_id',$project)->lockForUpdate()->first();abort_unless($subscription,404);
+            $admin=DB::table('users')->where('id',$subscription->admin_user_id)->lockForUpdate()->first();abort_unless($admin,404);
+            abort_if($admin->id===$request->user()->id || DB::table('user_global_roles')->where('user_id',$admin->id)->exists(),403);
+            if(!hash_equals(hash('sha256',$admin->password),$data['version'])) throw \Illuminate\Validation\ValidationException::withMessages(['version'=>'The password changed in another session. Reload before resetting it.']);
+            DB::table('users')->where('id',$admin->id)->update(['password'=>Hash::make($data['password']),'remember_token'=>Str::random(60),'updated_at'=>now()]);
+            DB::table('sessions')->where('user_id',$admin->id)->delete();
+            DB::table('password_reset_tokens')->where('email',$admin->email)->delete();
+            $subscriptions->audit($request->user(),$project,'tenant.admin_password_reset',['admin_user_id'=>$admin->id]);
+        },3);
+        return redirect()->route('platform.projects.show',$project)->with('status','Project Admin password reset. Existing sessions have been signed out. Share the new password securely.');
     }
 
     public function paid(int $project, int $invoice, Request $request, ProjectSubscription $subscriptions)

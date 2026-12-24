@@ -29,7 +29,7 @@ class ProjectSubscriptionTest extends TestCase
     private function payload(): array
     {
         $plan=DB::table('subscription_plans')->value('id') ?? DB::table('subscription_plans')->insertGetId(['name'=>'Standard','monthly_amount_minor'=>150025,'is_active'=>true]);
-        return ['name'=>'Tenant One','code'=>'TENANT-ONE','slug'=>'tenant-one','first_name'=>'Project','last_name'=>'Owner','email'=>'owner@example.com','password'=>'InitialPassword123','password_confirmation'=>'InitialPassword123','plan_id'=>$plan,'starts_on'=>'2026-12-20','first_due_on'=>'2026-12-25'];
+        return ['name'=>'Tenant One','location'=>'Khulshi, Chattogram','share_number'=>24,'phone'=>'01711796046','code'=>'TENANT-ONE','slug'=>'tenant-one','first_name'=>'Project','last_name'=>'Owner','email'=>'owner@example.com','password'=>'InitialPassword123','password_confirmation'=>'InitialPassword123','plan_id'=>$plan,'starts_on'=>'2026-12-20','first_due_on'=>'2026-12-25'];
     }
 
     public function test_platform_project_edit_updates_contacts_without_changing_billing_or_password(): void
@@ -45,7 +45,7 @@ class ProjectSubscriptionTest extends TestCase
         $this->assertStringContainsString(route('platform.projects.edit',$project),$response->json('data.0.actions'));
         $this->get(route('platform.projects.show',$project))->assertOk()->assertSee('Edit project');
         $this->get(route('platform.projects.edit',$project))->assertOk()->assertSee('Save changes')->assertSee('owner@example.com');
-        $data=['name'=>'Updated project','code'=>'UPDATED','district'=>'Chattogram','first_name'=>'Updated','last_name'=>'Admin','email'=>'NEW@example.com','phone'=>'01711796046'];
+        $data=['name'=>'Updated project','location'=>'Khulshi, Chattogram','share_number'=>24,'code'=>'UPDATED','district'=>'Chattogram','first_name'=>'Updated','last_name'=>'Admin','email'=>'NEW@example.com','phone'=>'01711796046'];
         $this->put(route('platform.projects.update',$project),$data)->assertRedirect(route('platform.projects.show',$project));
         $this->assertDatabaseHas('projects',['id'=>$project,'name'=>'Updated project','code'=>'UPDATED','district'=>'Chattogram','slug'=>'tenant-one']);
         $this->assertDatabaseHas('users',['id'=>$admin->id,'name'=>'Updated Admin','email'=>'new@example.com','password'=>$password]);
@@ -148,7 +148,7 @@ class ProjectSubscriptionTest extends TestCase
     public function test_inactive_or_forged_plan_pricing_is_rejected_and_tenant_cannot_manage_plans(): void
     {
         $operator=$this->operator();$data=$this->payload();$plan=$data['plan_id'];
-        $this->actingAs($operator)->post(route('platform.projects.store'),$data+['monthly_amount'=>'0.01'])->assertSessionHasErrors('monthly_amount');
+        $this->actingAs($operator)->post(route('platform.projects.store'),$data+['monthly_amount'=>'0'])->assertSessionHasErrors('monthly_amount');
         $this->assertDatabaseCount('projects',0);
         DB::table('subscription_plans')->where('id',$plan)->update(['is_active'=>false]);
         $this->post(route('platform.projects.store'),$data)->assertSessionHasErrors('plan_id');
@@ -197,7 +197,7 @@ class ProjectSubscriptionTest extends TestCase
     {
         $operator=$this->operator();$this->actingAs($operator);
         $this->postJson(route('platform.plans.store'),['name'=>'Free month','monthly_amount'=>'0','one_month_free'=>1,'is_active'=>1,'features'=>['Explore the workspace']])->assertOk();
-        $data=$this->payload();$data['starts_on']='2027-01-31';unset($data['first_due_on']);
+        $data=$this->payload();$data['starts_on']='2027-02-28';$data['free_demo_until']='2027-02-27';unset($data['first_due_on']);
         $this->post(route('platform.projects.store'),$data)->assertRedirect();
         $project=DB::table('projects')->where('code',$data['code'])->value('id');
         $this->assertDatabaseHas('project_subscriptions',['project_id'=>$project,'monthly_amount_minor'=>0,'ends_on'=>'2027-02-28']);

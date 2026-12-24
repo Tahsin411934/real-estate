@@ -36,6 +36,9 @@ Route::prefix('platform/projects')->name('platform.projects.')->middleware(['aut
     Route::post('/', [SubscriptionController::class,'store'])->name('store');
     Route::get('/{project}/edit', [SubscriptionController::class,'edit'])->whereNumber('project')->name('edit');
     Route::put('/{project}', [SubscriptionController::class,'update'])->whereNumber('project')->name('update');
+    Route::get('/{project}/admin/password', [SubscriptionController::class,'passwordForm'])->whereNumber('project')->name('password');
+    Route::post('/{project}/admin/password', [SubscriptionController::class,'resetPassword'])->whereNumber('project')->middleware('throttle:10,1')->name('password.reset');
+    Route::post('/{project}/subscription/reminder', [SubscriptionController::class,'reminder'])->whereNumber('project')->middleware('throttle:10,1')->name('reminder');
     Route::get('/{project}/subscription/change', [SubscriptionController::class,'changeForm'])->whereNumber('project')->name('change');
     Route::post('/{project}/subscription/change', [SubscriptionController::class,'changePlan'])->whereNumber('project')->name('change.store');
     Route::delete('/{project}/subscription/change', [SubscriptionController::class,'cancelPlan'])->whereNumber('project')->name('change.cancel');

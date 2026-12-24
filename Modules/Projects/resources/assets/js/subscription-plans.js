@@ -4,12 +4,32 @@ export function initializeSubscriptionPlans() {
 
     const plans = document.querySelectorAll('[data-plan-option]');
     if (plans.length) {
-        const update = () => {
+        const rate = document.querySelector('[data-agreed-rate]');
+        const editRate = document.querySelector('[data-edit-subscription-rate]');
+        const demo = document.querySelector('[data-demo-until]');
+        const billingStart = document.querySelector('[data-billing-start]');
+        const initialRate = rate?.value;
+        let previousPlan;
+        const update = (initial = false) => {
             const selected = [...plans].find(plan => plan.checked);
             const name = document.querySelector('[data-plan-selection-name]');
             const price = document.querySelector('[data-plan-selection-price]');
             if (name) name.textContent = selected?.dataset.planName || 'Choose a plan above';
             if (price) price.textContent = selected?.dataset.planPrice || 'Monthly billing · BDT';
+            const free = selected?.dataset.planFree === '1';
+            if (rate) {
+                if (selected?.value !== previousPlan) {
+                    rate.value = initial && initialRate && selected ? initialRate : selected?.dataset.planAmount || '';
+                    rate.readOnly = true;
+                }
+                if (free) rate.value = '0.00';
+                rate.disabled = !selected;
+                rate.min = free ? '0' : '0.01';
+                previousPlan = selected?.value;
+                if (price && selected && !free && rate.value) price.textContent = `BDT ${Number(rate.value).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} / month`;
+            }
+            if (editRate) editRate.disabled = !selected || free;
+            if (demo) demo.required = free;
             const due = document.querySelector('[data-first-payment-due]');
             if (due) {
                 const free = selected?.dataset.planFree === '1';
@@ -18,8 +38,21 @@ export function initializeSubscriptionPlans() {
                 due.querySelector('input').required = !free;
             }
         };
-        plans.forEach(plan => plan.addEventListener('change', update));
-        update();
+        plans.forEach(plan => plan.addEventListener('change', () => update()));
+        editRate?.addEventListener('click', () => { if (rate && !rate.disabled) { rate.readOnly = false; rate.focus(); rate.select(); } });
+        rate?.addEventListener('input', () => update());
+        const updateDate = () => {
+            if (!demo || !billingStart) return;
+            if (!demo.value) { billingStart.min = '2026-01-01'; return; }
+            const next = new Date(`${demo.value}T00:00:00Z`);
+            next.setUTCDate(next.getUTCDate() + 1);
+            const minimum = next.toISOString().slice(0, 10);
+            billingStart.min = minimum;
+            if (!billingStart.value || billingStart.value < minimum) billingStart.value = minimum;
+        };
+        demo?.addEventListener('change', updateDate);
+        update(true);
+        updateDate();
     }
 }
 

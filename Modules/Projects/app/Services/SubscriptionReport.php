@@ -32,12 +32,12 @@ class SubscriptionReport
             ->join('projects as p', 'p.id', '=', 's.project_id')
             ->join('users as u', 'u.id', '=', 's.admin_user_id')
             ->leftJoinSub($charges, 'charges', fn ($join) => $join->on('charges.subscription_id', '=', 's.id'))
-            ->where('s.starts_on', '<=', $filters['to'])
+            ->where(fn ($q)=>$q->where('s.starts_on', '<=', $filters['to'])->orWhereNotNull('s.free_demo_until'))
             ->where(fn ($q) => $q->whereNull('s.ends_on')->orWhere('s.ends_on', '>', $filters['from'])->orWhere('charges.charged_minor','>',0))
             ->select('s.project_id', 'p.code', 'p.name as project_name', 'u.email', 's.plan_name', 's.monthly_amount_minor', 's.starts_on', 's.ends_on')
             ->selectRaw('COALESCE(charges.charged_minor, 0) as charged_minor, COALESCE(charges.collected_minor, 0) as collected_minor, COALESCE(charges.overdue_minor, 0) as overdue_minor')
             ->selectRaw('COALESCE(charges.charged_minor, 0) - COALESCE(charges.collected_minor, 0) as outstanding_minor')
-            ->selectRaw("CASE WHEN s.is_suspended = 1 THEN 'Suspended' WHEN s.starts_on > ? THEN 'Scheduled' WHEN s.ends_on IS NOT NULL AND s.ends_on <= ? THEN 'Expired' ELSE 'Active' END as subscription_status", [$today, $today]);
+            ->selectRaw("CASE WHEN s.is_suspended = 1 THEN 'Suspended' WHEN s.free_demo_until >= ? THEN 'Active' WHEN s.ends_on IS NOT NULL AND s.ends_on <= ? THEN 'Expired' WHEN s.starts_on > ? THEN 'Scheduled' ELSE 'Active' END as subscription_status", [$today, $today, $today]);
         if(!empty($filters['plan_id'])) $query->where(function ($q) use ($filters) {
             $q->whereExists(function ($terms) use ($filters) {
                 $terms->selectRaw('1')->from('project_subscription_terms as pt')->whereColumn('pt.subscription_id','s.id')->whereNull('pt.cancelled_at')->where('pt.plan_id',$filters['plan_id'])->where('pt.starts_on','<=',$filters['to'])
@@ -100,10 +100,10 @@ class SubscriptionReport
         if (!empty($filters['plan_id'])) $query->where('s.plan_id', $filters['plan_id']);
         $today = today('Asia/Dhaka')->toDateString();
         return match ($filters['status']) {
-            'active' => $query->where('s.is_suspended',false)->where('s.starts_on', '<=', $today)->where(fn ($q) => $q->whereNull('s.ends_on')->orWhere('s.ends_on', '>', $today)),
+            'active' => $query->where('s.is_suspended',false)->where(fn ($q)=>$q->where('s.free_demo_until','>=',$today)->orWhere(fn ($paid)=>$paid->where('s.starts_on','<=',$today)->where(fn ($end)=>$end->whereNull('s.ends_on')->orWhere('s.ends_on','>',$today)))),
             'suspended' => $query->where('s.is_suspended',true),
             'expired' => $query->whereNotNull('s.ends_on')->where('s.ends_on', '<=', $today),
-            'scheduled' => $query->where('s.starts_on', '>', $today),
+            'scheduled' => $query->where('s.starts_on', '>', $today)->where(fn ($q)=>$q->whereNull('s.free_demo_until')->orWhere('s.free_demo_until','<',$today))->where(fn ($q)=>$q->whereNull('s.ends_on')->orWhere('s.ends_on','>',$today)),
             default => $query,
         };
     }

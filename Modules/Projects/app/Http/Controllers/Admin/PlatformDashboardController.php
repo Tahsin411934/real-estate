@@ -19,7 +19,7 @@ class PlatformDashboardController
         return view('projects::platform.dashboard',[
             'projectCount'=>DB::table('projects')->count(),
             'runningCount'=>DB::table('projects')->where('status','active')->count(),
-            'subscriptionCount'=>DB::table('project_subscriptions')->where('is_suspended',false)->where('starts_on','<=',$today)->where(fn ($q)=>$q->whereNull('ends_on')->orWhere('ends_on','>',$today))->count(),
+            'subscriptionCount'=>DB::table('project_subscriptions')->where('is_suspended',false)->where(fn ($q)=>$q->where('free_demo_until','>=',$today)->orWhere(fn ($paid)=>$paid->where('starts_on','<=',$today)->where(fn ($end)=>$end->whereNull('ends_on')->orWhere('ends_on','>',$today))))->count(),
             'planCount'=>DB::table('subscription_plans')->where('is_active',true)->count(),
             'dueMinor'=>(clone $due)->sum('amount_minor'),
             'dueProjects'=>(clone $due)->distinct()->count('subscription_id'),
