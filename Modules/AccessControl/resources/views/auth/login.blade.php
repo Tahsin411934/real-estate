@@ -63,8 +63,7 @@
                             <input id="password" class="sign-in-input pr-[4.3rem] pl-11" type="password"
                                    name="password" placeholder="Enter your password" autocomplete="current-password" required
                                    @if ($errors->has('password')) aria-invalid="true" aria-describedby="password-error" @endif>
-                            <button type="button" class="absolute top-1/2 right-2 min-h-9 -translate-y-1/2 cursor-pointer rounded-md px-2 text-sm font-semibold text-[#152f54]"
-                                    data-password-toggle aria-controls="password" aria-pressed="false">Show</button>
+                            <x-admin.password-toggle controls="password" class="absolute top-1/2 right-1 -translate-y-1/2" />
                         </div>
                         <x-input-error id="password-error" :messages="$errors->get('password')" />
                     </div>

@@ -37,7 +37,9 @@ export function initializeNavigation() {
         if (!input) return;
         const show = input.type === 'password';
         input.type = show ? 'text' : 'password';
-        $(this).text(show ? 'Hide' : 'Show').attr('aria-pressed', String(show));
+        $(this).attr('aria-pressed', String(show));
+        $(this).find('[data-password-icon="show"]').toggleClass('hidden', show);
+        $(this).find('[data-password-icon="hide"]').toggleClass('hidden', !show);
         if (this.hasAttribute('aria-label')) this.setAttribute('aria-label', `${show ? 'Hide' : 'Show'} password`);
     });
 
