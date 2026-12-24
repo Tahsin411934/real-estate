@@ -21,8 +21,8 @@ class ProjectCatalogBackfill
                     $copy=DB::table('materials')->insertGetId($fields);
                     $stock=DB::table('project_material_stocks')->where('project_id',$project)->where('material_id',$material->id)->lockForUpdate()->first();
                     if($stock)DB::table('project_material_stocks')->insert(['project_id'=>$project,'material_id'=>$copy,'on_hand_qty'=>$stock->on_hand_qty,'updated_at'=>$stock->updated_at]);
-                    // The movement-to-item FK cascades this identity change; item/movement IDs,
-                    // timestamps, quantities and recorded actors remain intact.
+                    // The migration temporarily removes the movement-to-item FK while both
+                    // identities change; IDs, timestamps, quantities and actors stay intact.
                     DB::table('material_requisition_items')->where('project_id',$project)->where('material_id',$material->id)->update(['material_id'=>$copy]);
                     DB::table('material_stock_movements')->where('project_id',$project)->where('material_id',$material->id)->update(['material_id'=>$copy]);
                     if($stock)DB::table('project_material_stocks')->where('project_id',$project)->where('material_id',$material->id)->delete();

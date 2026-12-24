@@ -23,6 +23,7 @@ class ProjectCatalogMigrationTest extends TestCase
         // Reproduce the pre-ownership schema and a material shared by both stores.
         Schema::table('project_material_stocks',fn (Blueprint $t)=>$t->dropForeign(DB::getDriverName()==='sqlite' ? ['project_id','material_id'] : 'material_stock_catalog_project_fk'));
         Schema::table('material_requisition_items',fn (Blueprint $t)=>$t->dropForeign(DB::getDriverName()==='sqlite' ? ['project_id','material_id'] : 'material_item_catalog_project_fk'));
+        Schema::table('material_stock_movements',fn (Blueprint $t)=>$t->dropForeign(DB::getDriverName()==='sqlite' ? ['project_id','material_id','requisition_item_id'] : 'material_movement_item_fk'));
         $material=DB::table('materials')->insertGetId(['code'=>'LEGACY-CEM','name'=>'Legacy cement','unit_code'=>'bag','created_at'=>'2026-01-01 00:00:00']);
         foreach([[$a,'8.000'],[$b,'5.000']] as [$project,$quantity])DB::table('project_material_stocks')->insert(['project_id'=>$project,'material_id'=>$material,'on_hand_qty'=>$quantity,'updated_at'=>'2026-01-02 10:00:00']);
         $request=DB::table('material_requisitions')->insertGetId(['project_id'=>$b,'requisition_number'=>'OLD-REQ','status'=>'partially_issued']);
@@ -39,6 +40,7 @@ class ProjectCatalogMigrationTest extends TestCase
         $after=DB::table('material_stock_movements')->orderBy('id')->get()->map(fn ($r)=>collect((array)$r)->except('material_id')->all())->all();
         $this->assertSame($before,$after);
         $this->assertSame(0,DB::table('material_stock_movements')->where('project_id',$b)->where('material_id',$material)->count());
+        Schema::table('material_stock_movements',fn (Blueprint $t)=>$t->foreign(['project_id','material_id','requisition_item_id'],'material_movement_item_fk')->references(['project_id','material_id','id'])->on('material_requisition_items')->restrictOnDelete());
         Schema::table('project_material_stocks',fn (Blueprint $t)=>$t->foreign(['project_id','material_id'],'material_stock_catalog_project_fk')->references(['project_id','id'])->on('materials')->restrictOnDelete());
         Schema::table('material_requisition_items',fn (Blueprint $t)=>$t->foreign(['project_id','material_id'],'material_item_catalog_project_fk')->references(['project_id','id'])->on('materials')->restrictOnDelete());
         Schema::enableForeignKeyConstraints();

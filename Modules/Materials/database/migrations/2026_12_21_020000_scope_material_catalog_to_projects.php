@@ -16,9 +16,11 @@ return new class extends Migration {
         });
         Schema::table('material_stock_movements',function (Blueprint $t) {
             $t->dropForeign(DB::getDriverName()==='sqlite' ? ['project_id','material_id','requisition_item_id'] : 'material_movement_item_fk');
-            $t->foreign(['project_id','material_id','requisition_item_id'],'material_movement_item_fk')->references(['project_id','material_id','id'])->on('material_requisition_items')->restrictOnDelete()->cascadeOnUpdate();
         });
         ProjectCatalogBackfill::run();
+        // MySQL does not allow cascading updates on columns used by material_valid_movement.
+        // Restore the restrictive FK after both item and movement identities have been reassigned.
+        Schema::table('material_stock_movements',fn (Blueprint $t)=>$t->foreign(['project_id','material_id','requisition_item_id'],'material_movement_item_fk')->references(['project_id','material_id','id'])->on('material_requisition_items')->restrictOnDelete());
         Schema::table('project_material_stocks',fn (Blueprint $t)=>$t->foreign(['project_id','material_id'],'material_stock_catalog_project_fk')->references(['project_id','id'])->on('materials')->restrictOnDelete());
         Schema::table('material_requisition_items',fn (Blueprint $t)=>$t->foreign(['project_id','material_id'],'material_item_catalog_project_fk')->references(['project_id','id'])->on('materials')->restrictOnDelete());
         $permission=DB::table('permissions')->where('code','materials.catalog')->value('id');
