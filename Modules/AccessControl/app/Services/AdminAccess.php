@@ -21,6 +21,7 @@ class AdminAccess
     public function hasGlobal(User $user, string $permission): bool
     {
         if (!in_array($permission, ['admin.access', 'access.manage'], true) && $this->workspaceProjectId($user) !== null) return false;
+        if(!in_array($permission,['admin.access','access.manage'],true) && !$this->grants($user)->contains(fn ($g)=>$g->project_id===null && $g->code==='access.manage'))return false;
         return $this->grants($user)->contains(
             fn ($grant) => $grant->project_id === null && $grant->code === $permission
         );
@@ -43,16 +44,9 @@ class AdminAccess
             return $granted ? [$workspace] : [];
         }
         $hasGlobalEntry = $this->hasGlobal($user, 'admin.access');
-        $hasGlobalPermission = $this->hasGlobal($user, $permission);
+        $hasGlobalPermission = $this->grants($user)->contains(fn ($g)=>$g->project_id===null && $g->code===$permission);
 
-        if ($hasGlobalEntry && $hasGlobalPermission) {
-            if($this->hasGlobal($user,'access.manage')) return null;
-            $all=DB::table('projects')->pluck('id')->map(fn ($id)=>(int)$id)->all();
-            $blocked=app(\Modules\Projects\Services\SubscriptionAccess::class)->blockedProjectIds($all);
-            $context=request()->user()?->getKey()===$user->getKey() ? request()->attributes->get('buildself.project_id') : null;
-            if($context) return in_array((int)$context,$blocked,true) ? [] : [(int)$context];
-            return $blocked ? array_values(array_diff($all,$blocked)) : null;
-        }
+        if ($hasGlobalEntry && $hasGlobalPermission && $this->hasGlobal($user,'access.manage')) return null;
 
         $ids = $this->grants($user)
             ->whereNotNull('project_id')

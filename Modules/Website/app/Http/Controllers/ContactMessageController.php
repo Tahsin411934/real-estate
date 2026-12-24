@@ -20,6 +20,7 @@ class ContactMessageController extends Controller
             'phone' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9][0-9\s().-]{6,28}$/'],
             'email' => ['nullable', 'email', 'max:255'],
             'message' => ['nullable', 'string', 'max:5000'],
+            'project_id'=>['nullable','integer',\Illuminate\Validation\Rule::exists('projects','id')->where(fn ($q)=>$q->whereNotNull('published_at')->whereIn('status',['active','upcoming','completed']))],
         ]);
 
         PropertyInquiry::create($data);

@@ -22,6 +22,7 @@ class MaterialInventoryTest extends TestCase
     {
         $user = User::factory()->create();
         $role = DB::table('roles')->insertGetId(['code' => 'mat-'.$user->id, 'name' => 'Material operator', 'scope' => $project ? 'project' : 'global']);
+        if($project===null) $permissions=array_values(array_unique([...($permissions ?? ['admin.access','materials.view','materials.catalog','materials.request','materials.approve','materials.receive','materials.issue']),'access.manage']));
         foreach ($permissions ?? ['admin.access', 'materials.view', 'materials.catalog', 'materials.request', 'materials.approve', 'materials.receive', 'materials.issue'] as $permission) {
             DB::table('role_permissions')->insert(['role_id' => $role, 'permission_id' => DB::table('permissions')->where('code', $permission)->value('id')]);
         }

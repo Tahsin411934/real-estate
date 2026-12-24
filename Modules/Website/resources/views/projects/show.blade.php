@@ -81,7 +81,7 @@
             <aside class="project-detail-sidebar" aria-labelledby="project-enquiry">
                 <div class="project-detail-enquiry">
                     <p class="about-eyebrow">LET'S TALK</p><h2 id="project-enquiry">Interested in this project?</h2><p>Ask about availability, approved plans, payment options and the next steps.</p>
-                    <a class="btn-primary" href="{{ route('website.home', ['enquiry' => $project->name]) }}#contact">Send an enquiry <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                    <a class="btn-primary" href="{{ route('website.home', ['enquiry' => $project->name,'project'=>$project->id]) }}#contact">Send an enquiry <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
                     <a class="project-detail-call" href="tel:+8801711796046"><i class="fa-solid fa-phone" aria-hidden="true"></i> 01711-796046</a>
                     <a class="project-detail-text-link" href="https://wa.me/8801711796046?text={{ rawurlencode('Hello BuildSelf, I would like to know more about '.$project->name.'.') }}" target="_blank" rel="noopener noreferrer">Chat on WhatsApp &nearr;</a>
                     <p class="project-detail-office">Our team is available during office hours.</p>

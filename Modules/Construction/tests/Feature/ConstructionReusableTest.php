@@ -18,6 +18,7 @@ class ConstructionReusableTest extends TestCase
     {
         $user = User::factory()->create()->refresh();
         $role = DB::table('roles')->insertGetId(['code'=>'reuse-'.$user->id,'name'=>'Construction operator','scope'=>$project ? 'project' : 'global']);
+        if($project===null) $permissions[]='access.manage';
         foreach (array_merge(['admin.access'],$permissions) as $permission) DB::table('role_permissions')->insert(['role_id'=>$role,'permission_id'=>DB::table('permissions')->where('code',$permission)->value('id')]);
         DB::table($project ? 'user_project_roles' : 'user_global_roles')->insert(['role_id'=>$role,'user_id'=>$user->id,'role_scope'=>$project ? 'project' : 'global'] + ($project ? ['project_id'=>$project] : []));
         $this->actingAs($user);return $user;

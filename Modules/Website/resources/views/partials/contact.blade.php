@@ -27,6 +27,7 @@
                 </div>
                 <form action="{{ route('website.contact.store') }}" method="POST" data-contact-form>
                     @csrf
+            @if(request()->integer('project')>0)<input type="hidden" name="project_id" value="{{ request()->integer('project') }}">@endif
                     <div class="contact-field">
                         <label for="contact-name">Name <span aria-hidden="true">*</span></label>
                         <input id="contact-name" name="name" type="text" autocomplete="name" placeholder="Your full name" maxlength="120" required value="{{ old('name') }}" @error('name', 'contact') aria-invalid="true" aria-describedby="contact-name-error" @enderror>

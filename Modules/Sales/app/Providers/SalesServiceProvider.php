@@ -14,7 +14,7 @@ class SalesServiceProvider extends ModuleServiceProvider
     public function boot(): void
     {
         parent::boot();
-        Gate::define('view-contact-messages', fn (User $user) => app(AdminAccess::class)->hasGlobal($user, 'admin.access'));
+        Gate::define('view-contact-messages', fn (User $user) => (app(AdminAccess::class)->hasGlobal($user,'access.manage') && app(AdminAccess::class)->workspaceProjectId($user)===null) || app(AdminAccess::class)->projectIds($user,'bookings.view') !== []);
 
         Gate::define('view-bookings', fn (User $user) => app(AdminAccess::class)->projectIds($user, 'bookings.view') !== []);
         Gate::define('view-agreements', fn (User $user) => app(AdminAccess::class)->projectIds($user, 'sales.view') !== []);

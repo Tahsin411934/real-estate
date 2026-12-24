@@ -72,11 +72,12 @@ class ProjectTeam
             }
             $ids=array_map('intval',$data['permissions'] ?? []);
             $codes=DB::table('permissions')->whereIn('id',$ids)->pluck('code')->all();
+            $dependencies=['admin.access','projects.view'];
             foreach($codes as $code) {
                 $view=explode('.',$code)[0].'.view';
-                if(in_array($view,AccessManagement::PROJECT_PERMISSIONS,true))$codes[]=$view;
+                if(in_array($view,AccessManagement::PROJECT_PERMISSIONS,true))$dependencies[]=$view;
             }
-            $ids=array_values(array_unique([...$ids,...DB::table('permissions')->whereIn('code',[...$codes,'admin.access','projects.view'])->pluck('id')->map(fn ($id)=>(int)$id)->all()]));
+            $ids=array_values(array_unique([...$ids,...DB::table('permissions')->whereIn('code',$dependencies)->pluck('id')->map(fn ($id)=>(int)$id)->all()]));
             if(array_diff($ids,$this->permissions($actor,$project)))throw ValidationException::withMessages(['permissions'=>'You can only grant project permissions that you hold yourself.']);
             if(DB::table('roles')->where('project_id',$project)->where('name',$data['name'])->when($id,fn ($q)=>$q->where('id','<>',$id))->exists())throw ValidationException::withMessages(['name'=>'A role with this name already exists in this project.']);
             $id=$id ?? DB::table('roles')->insertGetId(['project_id'=>$project,'code'=>'project_'.$project.'_'.Str::lower(Str::random(16)),'name'=>$data['name'],'scope'=>'project']);

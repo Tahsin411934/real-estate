@@ -5,6 +5,7 @@ namespace Modules\Sales\Tests\Feature;
 use Modules\AccessControl\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ContactMessageTest extends TestCase
@@ -57,6 +58,9 @@ class ContactMessageTest extends TestCase
     {
         $this->post(route('website.contact.store'), ['name' => 'Visitor', 'phone' => '01711796046', 'message' => '<script>alert(1)</script>']);
         $admin = User::factory()->create();
+        $role=DB::table('roles')->insertGetId(['code'=>'inquiry_root','name'=>'Inquiry root','scope'=>'global']);
+        foreach(['admin.access','access.manage'] as $code)DB::table('role_permissions')->insert(['role_id'=>$role,'permission_id'=>DB::table('permissions')->where('code',$code)->value('id')]);
+        DB::table('user_global_roles')->insert(['user_id'=>$admin->id,'role_id'=>$role,'role_scope'=>'global']);
         Gate::before(fn ($user) => $user->id === $admin->id ? true : null);
         $this->actingAs($admin)->get(route('admin.property-inquiries.index'))
             ->assertOk()->assertSee('Property Inquiries')->assertSee('property-inquiries-table');
@@ -73,7 +77,7 @@ class ContactMessageTest extends TestCase
         $this->actingAs($member)->getJson(route('admin.property-inquiries.data'))->assertForbidden();
         $this->post(route('website.contact.store'), ['name' => 'Searchable Buyer', 'phone' => '01711796046']);
         Gate::before(fn ($user) => $user->id === $member->id ? true : null);
-        $this->getJson(route('admin.property-inquiries.data', ['draw' => 2, 'start' => 0, 'length' => 10, 'search' => ['value' => 'missing-buyer'], 'columns' => [['data' => 'name', 'name' => 'name', 'searchable' => 'true', 'orderable' => 'true']]]))
+        $this->getJson(route('admin.property-inquiries.data', ['draw' => 2, 'start' => 0, 'length' => 10, 'search' => ['value' => 'missing-buyer'], 'columns' => [['data' => 'name', 'name' => 'contact_messages.name', 'searchable' => 'true', 'orderable' => 'true']]]))
             ->assertOk()->assertJsonPath('recordsFiltered', 0);
     }
 

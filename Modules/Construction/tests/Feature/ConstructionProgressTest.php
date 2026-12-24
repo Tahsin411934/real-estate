@@ -22,6 +22,7 @@ class ConstructionProgressTest extends TestCase
     {
         $user = User::factory()->create();
         $role = DB::table('roles')->insertGetId(['code'=>'build-'.$user->id,'name'=>'Construction staff','scope'=>$project ? 'project' : 'global']);
+        if($project===null) $permissions[]='access.manage';
         foreach (array_merge(['admin.access'], $permissions) as $permission) DB::table('role_permissions')->insert([
             'role_id'=>$role, 'permission_id'=>DB::table('permissions')->where('code',$permission)->value('id'),
         ]);

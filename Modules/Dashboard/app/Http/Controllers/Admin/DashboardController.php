@@ -17,6 +17,7 @@ class DashboardController
         $bookingIds = $access->projectIds($request->user(), 'bookings.view');
         $bookings = DB::table('property_bookings');
         if ($bookingIds !== null) $bookings->whereIn('project_id', $bookingIds);
+        $inquiries=app(\Modules\Sales\Services\InquiryVisibility::class)->query();
 
         return view('dashboard::index', [
             'projectCount' => (clone $projects)->count(),
@@ -24,9 +25,9 @@ class DashboardController
             'recentProjects' => (clone $projects)->orderByDesc('id')->limit(5)->get(['id', 'name', 'district', 'status']),
             'memberCount' => Gate::allows('view-members') ? app(\Modules\Members\Services\MemberVisibility::class)->query()->count() : null,
             'bookingCount' => Gate::allows('view-bookings') ? $bookings->count() : null,
-            'inquiryCount' => Gate::allows('view-contact-messages') ? DB::table('contact_messages')->count() : null,
+            'inquiryCount' => Gate::allows('view-contact-messages') ? (clone $inquiries)->count() : null,
             'recentInquiries' => Gate::allows('view-contact-messages')
-                ? DB::table('contact_messages')->latest('id')->limit(4)->get(['name', 'phone', 'created_at']) : collect(),
+                ? (clone $inquiries)->latest('id')->limit(4)->get(['name', 'phone', 'created_at']) : collect(),
         ]);
     }
 }

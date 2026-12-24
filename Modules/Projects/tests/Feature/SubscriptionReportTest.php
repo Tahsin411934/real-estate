@@ -38,7 +38,7 @@ class SubscriptionReportTest extends TestCase
     {
         [$operator,$projects] = $this->fixture();
         $january = ['from'=>'2026-01-01','to'=>'2026-01-31','status'=>'all'];
-        $response = $this->get(route('platform.subscription-report',$january))->assertOk()->assertSee('subscription-report-projects')->assertSee('subscription-report-payments');
+        $response = $this->get(route('platform.subscription-report',$january))->assertOk()->assertSee('subscription-report-projects')->assertDontSee('id="subscription-report-payments"',false)->assertDontSee('id="subscription-report-invoices"',false);
         $totals = $response->viewData('totals');
         $this->assertSame(10000,(int)$totals->charged_minor);
         $this->assertSame(10000,(int)$totals->collected_minor);

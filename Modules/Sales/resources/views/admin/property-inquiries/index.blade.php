@@ -4,6 +4,7 @@
         :source="route('admin.property-inquiries.data')" :export-buttons="true" :order="[[0, 'desc']]"
         :columns="[
             ['label' => 'Inquiry ID', 'data' => 'id'],
+            ['label'=>'Project','data'=>'project_name','name'=>'p.name','defaultContent'=>'General enquiry'],
             ['label' => 'Name', 'data' => 'name'],
             ['label' => 'Phone', 'data' => 'phone'],
             ['label' => 'Email', 'data' => 'email', 'defaultContent' => 'Not provided'],

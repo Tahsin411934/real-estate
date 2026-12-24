@@ -17,7 +17,7 @@ class MaterialsSampleSeederTest extends TestCase
     {
         $user = User::factory()->create()->refresh();
         $role = DB::table('roles')->insertGetId(['code' => 'sample-admin', 'name' => 'Sample administrator', 'scope' => 'global']);
-        foreach (['admin.access','projects.view','materials.view','materials.catalog','materials.request','materials.approve','materials.receive','materials.issue'] as $permission) {
+        foreach (['admin.access','access.manage','projects.view','materials.view','materials.catalog','materials.request','materials.approve','materials.receive','materials.issue'] as $permission) {
             DB::table('role_permissions')->insert(['role_id' => $role, 'permission_id' => DB::table('permissions')->where('code', $permission)->value('id')]);
         }
         DB::table('user_global_roles')->insert(['user_id' => $user->id, 'role_id' => $role, 'role_scope' => 'global']);

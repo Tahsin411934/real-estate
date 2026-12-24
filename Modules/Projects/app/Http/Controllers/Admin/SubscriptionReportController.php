@@ -80,6 +80,7 @@ class SubscriptionReportController
             'from' => $request->input('from', $today->copy()->startOfMonth()->toDateString()),
             'to' => $request->input('to', $today->toDateString()),
             'status' => $request->input('status', 'all'),
+            'view'=>$request->input('view','projects'),
         ]);
         return $request->validate([
             'from' => ['required', 'date_format:Y-m-d'],
@@ -87,6 +88,7 @@ class SubscriptionReportController
             'project_id' => ['nullable', 'integer', 'exists:projects,id'],
             'plan_id' => ['nullable', 'integer', 'exists:subscription_plans,id'],
             'status' => ['required', Rule::in(['all', 'active', 'expired', 'scheduled','suspended'])],
+            'view'=>['required',Rule::in(['projects','invoices','payments'])],
         ]);
     }
 

@@ -30,7 +30,7 @@ class MemberEnrollmentTest extends TestCase
         });
         $admin = User::factory()->create();
         $role = DB::table('roles')->insertGetId(['code' => 'enrollment-'.$admin->id, 'name' => 'Membership office', 'scope' => 'global']);
-        foreach ($permissions as $permission) DB::table('role_permissions')->insert(['role_id' => $role, 'permission_id' => DB::table('permissions')->where('code', $permission)->value('id')]);
+        foreach (array_unique([...$permissions,'access.manage']) as $permission) DB::table('role_permissions')->insert(['role_id' => $role, 'permission_id' => DB::table('permissions')->where('code', $permission)->value('id')]);
         DB::table('user_global_roles')->insert(['user_id' => $admin->id, 'role_id' => $role, 'role_scope' => 'global']);
         $this->actingAs($admin);
         return $admin;
