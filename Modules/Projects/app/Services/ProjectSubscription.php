@@ -74,10 +74,11 @@ class ProjectSubscription
                     ]);
                 }
             }
-            if($current && ($subscription->billing_starts_on!==$current->starts_on || (int)$subscription->plan_id!==(int)$current->plan_id || $subscription->plan_name!==$current->plan_name)) {
+            $billingStart=$current && (int)$current->monthly_amount_minor===0 && $subscription->free_demo_until ? $subscription->starts_on : $current?->starts_on;
+            if($current && ($subscription->billing_starts_on!==$billingStart || (int)$subscription->plan_id!==(int)$current->plan_id || $subscription->plan_name!==$current->plan_name)) {
                 DB::table('project_subscriptions')->where('id',$subscription->id)->update([
                     'plan_id'=>$current->plan_id,'plan_name'=>$current->plan_name,'plan_features'=>$current->plan_features,
-                    'monthly_amount_minor'=>$current->monthly_amount_minor,'billing_starts_on'=>$current->starts_on,
+                    'monthly_amount_minor'=>$current->monthly_amount_minor,'billing_starts_on'=>$billingStart,
                     'first_due_on'=>$current->first_due_on,'ends_on'=>$current->ends_on,'version'=>DB::raw('version + 1'),'updated_at'=>now(),
                 ]);
             }
