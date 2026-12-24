@@ -24,6 +24,7 @@ export function initializeSubscriptionPlans() {
                 }
                 if (free) rate.value = '0.00';
                 rate.disabled = !selected;
+                rate.required = Boolean(selected);
                 rate.min = free ? '0' : '0.01';
                 previousPlan = selected?.value;
                 if (price && selected && !free && rate.value) price.textContent = `BDT ${Number(rate.value).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} / month`;

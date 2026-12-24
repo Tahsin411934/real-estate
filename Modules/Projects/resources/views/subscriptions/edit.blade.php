@@ -10,8 +10,8 @@
                 <header class="onboarding-section-header"><div><h2>Project details</h2><p>Project code must be unique.</p></div></header>
                 <div class="onboarding-fields">
                     @foreach(['name'=>['Project name',160],'location'=>['Location',255],'code'=>['Project code',32],'share_number'=>['Share number',10],'district'=>['District (optional)',100]] as $key=>[$label,$max])
-                        @php($value=match($key){'location'=>$project->address,'share_number'=>$project->total_land_shares ? (int)$project->total_land_shares : '',default=>$project->$key})
-                        <div @class(['sm:col-span-2'=>in_array($key,['name','location'])])><label class="onboarding-label" for="edit-{{ $key }}">{{ $label }}</label><input class="admin-form-input" id="edit-{{ $key }}" name="{{ $key }}" maxlength="{{ $max }}" value="{{ old($key,$value) }}" @required($key!=='district') @if($key==='share_number') type="number" min="1" max="9999999999" step="1" @endif>@error($key)<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror</div>
+                        @php($value=match($key){'location'=>$project->address,'share_number'=>$project->total_land_shares ?? '',default=>$project->$key})
+                        <div @class(['sm:col-span-2'=>in_array($key,['name','location'])])><label class="onboarding-label" for="edit-{{ $key }}">{{ $label }}</label><input class="admin-form-input" id="edit-{{ $key }}" name="{{ $key }}" maxlength="{{ $max }}" value="{{ old($key,$value) }}" @required($key!=='district') @if($key==='share_number') type="number" min="0.0001" max="9999999999.9999" step="0.0001" @endif>@error($key)<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror</div>
                     @endforeach
                 </div>
             </fieldset>

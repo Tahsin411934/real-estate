@@ -22,6 +22,7 @@ class ProjectSubscription
             $amount=SubscriptionRate::agreed($plan,$data['monthly_amount'] ?? null);
             $demoUntil=$data['free_demo_until'] ?? null;
             if($demoUntil && $demoUntil >= $data['starts_on']) throw ValidationException::withMessages(['starts_on'=>'Subscription billing must start after the free demo ends.']);
+            if($demoUntil && CarbonImmutable::parse($demoUntil)->addDay()->toDateString()!==$data['starts_on']) throw ValidationException::withMessages(['starts_on'=>'Set subscription billing to the day immediately after the free demo ends.']);
             $firstDue=$trial ? $data['starts_on'] : ($data['first_due_on'] ?? null);
             if(!$firstDue) throw \Illuminate\Validation\ValidationException::withMessages(['first_due_on'=>'Choose the first payment due date for this paid plan.']);
             $project = DB::table('projects')->insertGetId([

@@ -144,4 +144,27 @@ class PlatformOnboardingTest extends TestCase
         $this->postJson(route('platform.projects.reminder',$project))->assertUnprocessable()->assertJsonValidationErrors('sms');
         Http::assertSentCount(1);
     }
+
+    public function test_failed_sms_is_not_reported_or_audited_as_sent_and_tenant_cannot_send_it(): void
+    {
+        [$root,,$payload]=$this->setupPlatform();$payload['free_demo_until']=null;$payload['starts_on']='2027-01-01';
+        $project=$this->createProject($payload);
+        config(['projects.subscription_sms'=>['endpoint'=>'https://sms.example.test/messages','token'=>'test-token','sender'=>'BuildSelf']]);
+        Http::fake(['sms.example.test/*'=>Http::response(['error'=>'Gateway unavailable'],503)]);
+        $this->actingAs(User::where('email',$payload['email'])->firstOrFail())->postJson(route('platform.projects.reminder',$project))->assertForbidden();
+        Http::assertNothingSent();
+        $this->actingAs($root)->postJson(route('platform.projects.reminder',$project))->assertUnprocessable()->assertJsonValidationErrors('sms');
+        $this->assertDatabaseMissing('access_activity_logs',['action'=>'subscription.reminder_accepted']);
+    }
+
+    public function test_demo_dates_cannot_leave_an_access_gap_and_fractional_shares_are_preserved(): void
+    {
+        [,, $payload]=$this->setupPlatform();
+        $this->postJson(route('platform.projects.store'),array_replace($payload,['starts_on'=>'2027-02-03']))->assertUnprocessable()->assertJsonValidationErrors('starts_on');
+        $this->assertDatabaseCount('projects',0);
+        $project=$this->createProject(array_replace($payload,['share_number'=>'24.1250']));
+        $this->assertDatabaseHas('projects',['id'=>$project,'total_land_shares'=>'24.1250']);
+        $this->get(route('platform.projects.edit',$project))->assertOk()->assertSee('24.125');
+        $this->getJson(route('platform.projects.data'))->assertOk()->assertJsonPath('data.0.total_land_shares','24.125');
+    }
 }

@@ -7,7 +7,7 @@
             @foreach(['name'=>['Project name','text',160],'location'=>['Location','text',255],'code'=>['Project code','text',32],'share_number'=>['Share number','number',10],'slug'=>['URL slug','text',180],'district'=>['District (optional)','text',100]] as $key=>[$label,$type,$max])
                 <div @class(['sm:col-span-2'=>in_array($key,['name','location'])])>
                     <label class="onboarding-label" for="tenant-{{ $key }}">{{ $label }}</label>
-                    <input class="admin-form-input" id="tenant-{{ $key }}" type="{{ $type }}" name="{{ $key }}" value="{{ old($key) }}" maxlength="{{ $max }}" @required($key!=='district') @if($key==='share_number') min="1" max="9999999999" step="1" @endif>
+                    <input class="admin-form-input" id="tenant-{{ $key }}" type="{{ $type }}" name="{{ $key }}" value="{{ old($key) }}" maxlength="{{ $max }}" @required($key!=='district') @if($key==='share_number') min="0.0001" max="9999999999.9999" step="0.0001" @endif>
                     @error($key)<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
                 </div>
             @endforeach

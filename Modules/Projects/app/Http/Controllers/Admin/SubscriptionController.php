@@ -35,6 +35,7 @@ class SubscriptionController
         return DataTables::of($query)
             ->addColumn('monthly_subscription',fn ($row)=>$row->monthly_amount_minor!==null ? 'BDT '.number_format($row->monthly_amount_minor/100,2) : 'Not configured')
             ->editColumn('email',fn ($row)=>$row->email ?: 'Not onboarded')
+            ->editColumn('total_land_shares',fn ($row)=>$row->total_land_shares===null ? 'Not configured' : rtrim(rtrim(number_format((float)$row->total_land_shares,4,'.',','),'0'),'.'))
             ->editColumn('due_minor',fn ($row)=>'BDT '.number_format($row->due_minor/100,2))
             ->addColumn('actions',fn ($row)=>view('projects::subscriptions.actions',['project'=>$row])->render())
             ->rawColumns(['actions'])->toJson();
@@ -67,7 +68,7 @@ class SubscriptionController
             'name'=>'required|string|max:160','code'=>'required|alpha_dash:ascii|max:32|unique:projects,code',
             'slug'=>['required','string','max:180','regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/','unique:projects,slug','not_in:create'],
             'district'=>'nullable|string|max:100','first_name'=>'required|string|max:80','last_name'=>'required|string|max:80',
-            'location'=>'required|string|max:255','share_number'=>'required|integer|min:1|max:9999999999',
+            'location'=>'required|string|max:255','share_number'=>'required|numeric|decimal:0,4|min:0.0001|max:9999999999.9999',
             'email'=>['required','email','max:255',Rule::unique('users','email')],
             'password'=>['required','confirmed',Password::min(12)->letters()->numbers()],
             'phone'=>['required','regex:/^\+?[0-9]{10,15}$/'],
@@ -157,7 +158,7 @@ class SubscriptionController
             'name'=>'required|string|max:160',
             'code'=>['required','alpha_dash:ascii','max:32',Rule::unique('projects','code')->ignore($project)],
             'district'=>'nullable|string|max:100',
-            'location'=>'required|string|max:255','share_number'=>'required|integer|min:1|max:9999999999',
+            'location'=>'required|string|max:255','share_number'=>'required|numeric|decimal:0,4|min:0.0001|max:9999999999.9999',
             'plan_id'=>'prohibited','monthly_amount'=>'prohibited','starts_on'=>'prohibited','first_due_on'=>'prohibited',
         ];
         if($subscription) $rules += [
