@@ -115,7 +115,7 @@ class ProjectOverviewTest extends TestCase
         [,$projects,$owners]=$this->fixture();$project=$projects[0];
         $member=DB::table('member_profiles')->insertGetId(['project_id'=>$project,'member_code'=>'OV-M1','full_name'=>'Member receipt party','status'=>'active']);
         $property=DB::table('properties')->insertGetId(['project_id'=>$project,'code'=>'OV-F1','type'=>'flat','area_sqft'=>1000]);
-        $booking=DB::table('property_bookings')->insertGetId(['project_id'=>$project,'property_id'=>$property,'customer_profile_id'=>$member,'booking_number'=>'OV-B1','agreed_price'=>1000,'booking_date'=>'2026-01-01','status'=>'converted']);
+        $booking=DB::table('property_bookings')->insertGetId(['project_id'=>$project,'property_id'=>$property,'customer_profile_id'=>$member,'booking_number'=>'OV-B1','agreed_price'=>1000,'booked_at'=>'2026-01-01 00:00:00','status'=>'converted']);
         $sale=DB::table('property_sales')->insertGetId(['project_id'=>$project,'property_id'=>$property,'customer_profile_id'=>$member,'booking_id'=>$booking,'sale_number'=>'OV-S1','sale_price'=>1000]);
         $payment=DB::table('sale_payments')->insertGetId(['sale_id'=>$sale,'payment_number'=>'OV-P1','amount'=>'100.50','method'=>'cash','received_on'=>'2026-12-20']);
         $ledger=app(ProjectCashLedger::class);

@@ -34,7 +34,7 @@ if (root) {
         form.addEventListener('submit', async event => {
             event.preventDefault();
             if (saving) return;
-            saving = true; button.disabled = true; error.hidden = true; dialog.setAttribute('aria-busy', 'true');
+            saving = true; button.disabled = true; error.hidden = true; form.inert = true; dialog.setAttribute('aria-busy', 'true');
             dialog.querySelectorAll('[data-dialog-close]').forEach(item => { item.disabled = true; });
             try {
                 const response = await fetch(form.action, {method: 'POST', body: new FormData(form), headers: {Accept: 'application/json'}});
@@ -60,7 +60,7 @@ if (root) {
                 } catch { notice.textContent += ' Refresh the page to update the dashboard totals.'; }
             } catch (failure) { error.textContent = failure.message; error.hidden = false; }
             finally {
-                saving = false; button.disabled = false; dialog.setAttribute('aria-busy', 'false');
+                saving = false; button.disabled = false; form.inert = false; dialog.setAttribute('aria-busy', 'false');
                 dialog.querySelectorAll('[data-dialog-close]').forEach(item => { item.disabled = false; });
             }
         });

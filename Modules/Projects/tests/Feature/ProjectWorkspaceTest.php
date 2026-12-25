@@ -37,7 +37,7 @@ class ProjectWorkspaceTest extends TestCase
         $this->get(route('platform.dashboard'))->assertOk()->assertSee('platform-project-selector')->assertSee('data-sidebar-default-collapsed',false)->assertSee('aria-controls="platform-super-admin-menu" aria-expanded="false"',false);
         $this->post(route('platform.workspace.select'),['project_id'=>$projects['ONE']])->assertRedirect(route('admin.dashboard'))->assertSessionHas('platform.workspace_project_id',$projects['ONE']);
         $this->assertAuthenticatedAs($operator);
-        $this->get(route('admin.dashboard'))->assertOk()->assertViewHas('projectCount',1)->assertViewHas('memberCount',1)->assertSee('Exit workspace');
+        $this->get(route('admin.dashboard'))->assertOk()->assertViewIs('dashboard::project')->assertViewHas('project',fn($project)=>(int)$project->id===$projects['ONE'])->assertSee('Exit workspace')->assertDontSee('Private member TWO');
         $this->getJson('/admin/projects/data')->assertOk()->assertJsonPath('recordsTotal',1)->assertJsonPath('data.0.id',$projects['ONE']);
         $this->getJson('/admin/inventory/buildings/data')->assertOk()->assertJsonPath('recordsTotal',1)->assertSee('Building ONE')->assertDontSee('Building TWO');
         $this->getJson('/admin/inventory/history/data')->assertOk()->assertJsonPath('recordsTotal',1)->assertSee('History ONE')->assertDontSee('History TWO');

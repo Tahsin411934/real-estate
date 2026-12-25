@@ -14,10 +14,13 @@ class ProjectOverview
         $totals=$ledger->rows($project)->selectRaw("COALESCE(SUM(CASE WHEN type='income' THEN amount_minor ELSE 0 END),0) as income, COALESCE(SUM(CASE WHEN type='expense' THEN amount_minor ELSE 0 END),0) as expense")->first();
         $heads=$ledger->rows($project)->where('type','expense')->groupBy('category')->select('category')->selectRaw('SUM(amount_minor) as amount')->get();
         $months=[];$start=CarbonImmutable::today('Asia/Dhaka')->startOfMonth()->subMonths(5);
+        $monthly=$ledger->rows($project)->where('entry_on','>=',$start->toDateString())
+            ->selectRaw("SUBSTR(entry_on,1,7) as month, SUM(CASE WHEN type='income' THEN amount_minor ELSE 0 END) as income, SUM(CASE WHEN type='expense' THEN amount_minor ELSE 0 END) as expense")
+            ->groupByRaw('SUBSTR(entry_on,1,7)')->get()->keyBy('month');
         for($i=0;$i<6;$i++) {
             $month=$start->addMonths($i);
-            $values=$ledger->rows($project)->whereBetween('entry_on',[$month->toDateString(),$month->endOfMonth()->toDateString()])->selectRaw("COALESCE(SUM(CASE WHEN type='income' THEN amount_minor ELSE 0 END),0) as income, COALESCE(SUM(CASE WHEN type='expense' THEN amount_minor ELSE 0 END),0) as expense")->first();
-            $months[]=['label'=>['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টে','অক্টো','নভে','ডিসে'][$month->month-1].' '.$month->format('y'),'income'=>(int)$values->income,'expense'=>(int)$values->expense];
+            $values=$monthly->get($month->format('Y-m'));
+            $months[]=['label'=>['জানু','ফেব্রু','মার্চ','এপ্রিল','মে','জুন','জুলাই','আগস্ট','সেপ্টে','অক্টো','নভে','ডিসে'][$month->month-1].' '.$month->format('y'),'income'=>(int)($values->income ?? 0),'expense'=>(int)($values->expense ?? 0)];
         }
         return ['income'=>(int)$totals->income,'expense'=>(int)$totals->expense,'balance'=>(int)$totals->income-(int)$totals->expense,'heads'=>$heads,'months'=>$months];
     }
