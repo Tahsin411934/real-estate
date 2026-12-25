@@ -29,7 +29,7 @@ class SuperAdminOnlyResetTest extends TestCase
         $this->assertDatabaseCount('permissions',$permissions);$this->assertDatabaseCount('migrations',$migrations);
         $this->assertTrue(Hash::check('ResetTestPassword123',$user->password));
         $this->assertTrue(app(AdminAccess::class)->hasGlobal($user,'access.manage'));
-        $this->actingAs($user)->get(route('platform.dashboard'))->assertOk()->assertViewHas('projectCount',0);
+        $this->withoutVite()->actingAs($user)->get(route('platform.dashboard'))->assertOk()->assertViewHas('projectCount',0);
         $enabled=DB::getDriverName()==='sqlite' ? DB::selectOne('PRAGMA foreign_keys')->foreign_keys : DB::selectOne('SELECT @@FOREIGN_KEY_CHECKS AS enabled')->enabled;
         $this->assertSame(1,(int)$enabled);
     }
