@@ -9,7 +9,7 @@
             @include('dashboard::partials.panels')
         </div>
         @if($finance)
-            <x-admin.data-table id="project-transactions-table" title="সাম্প্রতিক লেনদেন · Recent Transactions" :source="route('admin.dashboard.transactions',request()->only('category'))" :export-buttons="true" scroll-height="50vh" :order="[[0,'desc']]" :columns="[
+            <x-admin.data-table id="project-transactions-table" title="সাম্প্রতিক লেনদেন · Recent Transactions" :source="route('admin.dashboard.transactions',['project_id'=>$project->id]+request()->only('category'))" :export-buttons="true" scroll-height="50vh" :order="[[0,'desc']]" :columns="[
                 ['label'=>'তারিখ','data'=>'entry_on'],['label'=>'ধরণ','data'=>'type','searchable'=>false],
                 ['label'=>'খাত','data'=>'category','searchable'=>false],['label'=>'পার্টি / ব্যক্তি / ভেন্ডর','data'=>'party'],
                 ['label'=>'বিবরণ','data'=>'description'],['label'=>'রেফারেন্স / ভাউচার','data'=>'reference'],

@@ -10,7 +10,9 @@ class ProjectContext
 {
     public function current(User $user): ?object
     {
-        $projects=app(AdminAccess::class)->visibleProjects($user)->limit(2)->get();
+        $access=app(AdminAccess::class);
+        if($access->hasGlobal($user,'access.manage') && $access->workspaceProjectId($user)===null)return null;
+        $projects=$access->visibleProjects($user)->limit(2)->get();
         return $projects->count()===1 ? $projects->first() : null;
     }
 

@@ -20,7 +20,7 @@
     </figure>
     <figure class="min-w-0 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <figcaption class="flex flex-wrap items-start justify-between gap-3"><div><h2 class="font-bold text-[#102b50]">মাসিক জমা ও খরচের তুলনা</h2><p class="mt-1 text-xs text-slate-500">Last six months · BDT · Asia/Dhaka</p></div><div class="flex gap-4 text-xs"><span class="text-emerald-600">● জমা</span><span class="text-rose-600">● খরচ</span></div></figcaption>
-        @php($maximum=max(1,...array_column($finance['months'],'income'),...array_column($finance['months'],'expense')))
+        @php($maximum=max(100,...array_column($finance['months'],'income'),...array_column($finance['months'],'expense')))
         <div class="mt-6 overflow-x-auto"><svg viewBox="0 0 660 300" class="min-w-120 w-full" role="img" aria-label="Monthly income versus expense chart">
             @for($i=0;$i<=4;$i++)<line x1="105" x2="645" y1="{{ 240-$i*50 }}" y2="{{ 240-$i*50 }}" stroke="#e2e8f0"/><text x="94" y="{{ 244-$i*50 }}" text-anchor="end" fill="#94a3b8" font-size="10">{{ $money((int)round($maximum*$i/4)) }}</text>@endfor
             @foreach($finance['months'] as $month)
