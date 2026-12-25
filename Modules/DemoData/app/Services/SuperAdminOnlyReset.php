@@ -15,6 +15,7 @@ class SuperAdminOnlyReset
     {
         $email=strtolower(trim($email));
         Validator::make(compact('email','password'),['email'=>'required|email|max:255','password'=>'required|string|min:12'])->validate();
+        if(DB::table('permissions')->whereIn('code',['admin.access','access.manage'])->count()!==2)throw new RuntimeException('Required administrator permissions are missing. Reset stopped before deleting data.');
         $tables=collect(Schema::getTables());
         if(DB::getDriverName()==='mysql' && $tables->contains(fn($table)=>strtolower($table['engine'] ?? '')!=='innodb'))throw new RuntimeException('Reset requires transactional InnoDB tables.');
         $remaining=$tables->pluck('name')->reject(fn($name)=>in_array($name,['migrations','permissions'],true))->values()->all();

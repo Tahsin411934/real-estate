@@ -51,4 +51,11 @@ class SuperAdminOnlyResetTest extends TestCase
         $this->seed(\Database\Seeders\DatabaseSeeder::class);
         $this->assertDatabaseCount('users',1);
     }
+
+    public function test_missing_access_definitions_stop_reset_before_any_user_is_deleted(): void
+    {
+        $user=User::factory()->create();DB::table('permissions')->where('code','access.manage')->delete();
+        try {app(SuperAdminOnlyReset::class)->run('fresh-admin@example.test','ResetTestPassword123');$this->fail('Missing administrator access must stop the reset');}
+        catch(\RuntimeException){$this->assertDatabaseHas('users',['id'=>$user->id]);$this->assertDatabaseCount('users',1);}
+    }
 }
