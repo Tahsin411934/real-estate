@@ -42,4 +42,13 @@ class SuperAdminOnlyResetTest extends TestCase
         try {app(SuperAdminOnlyReset::class)->run('invalid-address','short');$this->fail('Invalid credentials must be rejected');}
         catch(\Illuminate\Validation\ValidationException){$this->assertDatabaseCount('users',1);}
     }
+
+    public function test_default_seed_does_not_recreate_demo_users_or_business_data(): void
+    {
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+        $this->assertDatabaseCount('users',0);$this->assertDatabaseCount('projects',0);
+        User::factory()->create();
+        $this->seed(\Database\Seeders\DatabaseSeeder::class);
+        $this->assertDatabaseCount('users',1);
+    }
 }

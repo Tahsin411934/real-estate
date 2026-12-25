@@ -15,11 +15,7 @@ class DemoDataDatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        // Default seeding must not recreate demo accounts or business records.
+        // Provision an administrator explicitly with buildself:reset-superadmin.
     }
 }
