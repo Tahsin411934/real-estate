@@ -2,6 +2,10 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Dashboard\Http\Controllers\Admin\DashboardController;
 
+Route::get('/admin/workspace/{section}',\Modules\Dashboard\Http\Controllers\Admin\WorkspaceSectionController::class)
+    ->where('section','finance|reports|inventory|requisitions|buildings|construction')
+    ->middleware(['auth','can:access-admin'])->name('admin.workspace.section');
+
 Route::get('/admin/dashboard', DashboardController::class)
     ->middleware(['auth', 'can:access-admin'])
     ->name('admin.dashboard');

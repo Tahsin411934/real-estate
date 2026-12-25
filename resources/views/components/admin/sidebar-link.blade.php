@@ -1,4 +1,4 @@
-@props(['href' => null, 'label', 'icon' => null, 'active' => false])
+@props(['href' => null, 'label', 'icon' => null, 'active' => false, 'planned' => false])
 
 @php($tag = $href ? 'a' : 'span')
 
@@ -27,6 +27,10 @@
             <path d="M7 3v4m10-4v4M3 10h18m-14 5h4m2 0h4" />
         @elseif ($icon === 'wallet')
             <path d="M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h14a1 1 0 0 1 1 1v8H6a3 3 0 0 1-3-3V7m18 6h-4a2 2 0 0 0 0 4h4" />
+        @elseif ($icon === 'shield')
+            <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z" /><path d="m8 12 3 3 5-6" />
+        @elseif ($icon === 'folder')
+            <path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11H3V7Z" />
         @elseif ($icon === 'box')
             <path d="m3 7 9-4 9 4v10l-9 4-9-4V7Zm0 0 9 4 9-4m-9 4v10M7.5 5l9 4" />
         @else
@@ -34,4 +38,5 @@
         @endif
     </svg>
     <span data-sidebar-label>{{ $label }}</span>
+    @if($planned)<span data-sidebar-label class="ml-auto shrink-0 rounded bg-white/5 px-1.5 py-0.5 text-[9px] font-medium text-slate-400" aria-label="Coming soon">Soon</span>@endif
 </{{ $tag }}>

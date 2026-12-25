@@ -176,4 +176,5 @@ document.querySelectorAll('[data-materials-page]').forEach((root) => {
         const edit = event.target.closest('[data-action-edit][aria-controls]');
         if (edit) editors.get(edit.getAttribute('aria-controls'))?.open(edit, edit.dataset.actionEdit);
     });
+    if (new URLSearchParams(location.search).get('create') === '1') root.querySelector('[data-material-add="requisition"]:not(:disabled)')?.click();
 });

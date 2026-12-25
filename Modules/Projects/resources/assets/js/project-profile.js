@@ -71,7 +71,11 @@ export function initializeProjectProfile() {
         } catch (failure) { error.textContent = failure.message;error.hidden = false; }
         finally {
             busy = false;setState();
-            if (editing) form.elements.namedItem('name').focus();
+            if (editing) {
+                const target = new URLSearchParams(location.search).get('focus') === 'photo' ? files : form.elements.namedItem('name');
+                target.focus();
+                if (target === files) target.scrollIntoView({block:'center',behavior:'smooth'});
+            }
         }
     });
     cancel.addEventListener('click', () => {
@@ -103,9 +107,13 @@ export function initializeProjectProfile() {
             try {
                 const refreshed = await fetch(location.href,{headers:{Accept:'text/html'},credentials:'same-origin'});
                 if (!refreshed.ok) throw new Error('Refresh failed');
-                const updated = new DOMParser().parseFromString(await refreshed.text(),'text/html').querySelector('[data-project-profile]');
+                const html = new DOMParser().parseFromString(await refreshed.text(),'text/html');
+                const updated = html.querySelector('[data-project-profile]');
                 if (!updated?.querySelector('[data-profile-form]')) throw new Error('Profile unavailable');
                 root.replaceWith(updated);initializeProjectProfile();
+                const projectCard = document.querySelector('[aria-label="Active project"]');
+                const refreshedCard = html.querySelector('[aria-label="Active project"]');
+                if (projectCard && refreshedCard) projectCard.replaceWith(refreshedCard);
                 const saved = updated.querySelector('[data-project-notice]');saved.textContent = result?.message || 'Project updated.';saved.hidden = false;
                 return;
             } catch {
@@ -114,4 +122,10 @@ export function initializeProjectProfile() {
         } catch (failure) { error.textContent = failure.message || 'Unable to save. Please try again.';error.hidden = false;error.focus(); }
         finally { busy = false;setState(); }
     });
+    const params = new URL(location.href);
+    if (params.searchParams.get('edit') === '1') {
+        params.searchParams.delete('edit');
+        history.replaceState(null, '', params);
+        edit.click();
+    }
 }

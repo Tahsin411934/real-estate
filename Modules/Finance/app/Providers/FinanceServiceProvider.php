@@ -16,6 +16,7 @@ class FinanceServiceProvider extends ModuleServiceProvider
         parent::boot();
         \Illuminate\Support\Facades\Blade::componentNamespace('Modules\\Finance\\View\\Components', 'finance');
         Gate::define('view-installments', fn (User $user) => app(AdminAccess::class)->projectIds($user, 'installments.view') !== []);
+        Gate::define('view-project-finance', fn (User $user) => app(AdminAccess::class)->projectIds($user, 'finance.view') !== []);
         Gate::define('view-payments', fn (User $user) => app(AdminAccess::class)->projectIds($user, 'payments.view') !== []);
         Gate::define('view-ledger', fn (User $user) => app(AdminAccess::class)->projectIds($user, 'ledger.view') !== []);
     }

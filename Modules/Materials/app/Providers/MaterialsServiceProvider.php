@@ -17,6 +17,7 @@ class MaterialsServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
         Gate::define('view-materials', fn (User $user) => app(AdminAccess::class)->projectIds($user, 'materials.view') !== []);
+        Gate::define('request-materials', fn (User $user) => app(AdminAccess::class)->projectIds($user, 'materials.request') !== []);
         Gate::define('approve-materials', fn (User $user) => app(AdminAccess::class)->projectIds($user, 'materials.approve') !== []);
     }
 }
