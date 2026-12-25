@@ -43,7 +43,7 @@ jobs:
           composer install --prefer-dist --no-interaction --no-progress
           cp .env.example .env
           php artisan key:generate
-          php artisan test --no-ansi --filter=ProjectCatalogMigrationTest
+          php artisan test --no-ansi --filter='ProjectCatalogMigrationTest|SuperAdminOnlyResetTest'
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
