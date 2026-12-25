@@ -36,7 +36,6 @@
                     <p class="min-w-0 truncate text-xs font-semibold text-amber-300" title="{{ auth()->user()->name }}">{{ auth()->user()->name }}</p>
                     <span class="shrink-0 whitespace-nowrap text-[11px] text-slate-400">{{ $activeDashboardRole==='Project Administrator' ? 'Admin' : $activeDashboardRole }}</span>
                 </div>
-                @can('update-admin-project',$activeDashboardProject->id)<a class="mt-2 inline-flex min-h-8 items-center gap-2 text-[11px] font-semibold text-sky-300 hover:text-white" href="{{ route('admin.projects.index',['edit'=>1,'focus'=>'photo']) }}#project-images"><i class="fa-solid fa-camera" aria-hidden="true"></i>{{ ($sidebarProjectPhoto ?? null) ? 'Change project photo' : 'Attach project photo' }}</a>@endcan
             </section>
         @endif
         <nav aria-label="Admin navigation" class="space-y-4">
@@ -99,5 +98,12 @@
             <span aria-hidden="true">←</span>
             <span data-sidebar-label>Public Showcase</span>
         </a>
+        @if($activeDashboardProject ?? null)
+            @can('update-admin-project',$activeDashboardProject->id)
+                <a href="{{ route('admin.projects.index',['edit'=>1,'focus'=>'photo']) }}#project-images" aria-label="{{ ($sidebarProjectPhoto ?? null) ? 'Change project photo' : 'Attach project photo' }}" title="{{ ($sidebarProjectPhoto ?? null) ? 'Change project photo' : 'Attach project photo' }}" class="mt-2 flex min-h-9 items-center justify-center gap-2 rounded-xl px-2 text-xs font-semibold text-sky-300 hover:bg-white/5 hover:text-white">
+                    <i class="fa-solid fa-camera" aria-hidden="true"></i><span data-sidebar-label>{{ ($sidebarProjectPhoto ?? null) ? 'Change project photo' : 'Attach project photo' }}</span>
+                </a>
+            @endcan
+        @endif
     </footer>
 </aside>
