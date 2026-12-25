@@ -20,7 +20,8 @@ if (root) {
             const source = new URL(table.dataset.source, location.origin);
             if (event.target.value) source.searchParams.set('category', event.target.value);
             else source.searchParams.delete('category');
-            $(table).DataTable().ajax.url(source.toString()).load();
+            table.dataset.source = source.toString();
+            $(table).DataTable().ajax.reload(null, true);
             history.replaceState(null, '', url);
         } else event.target.form.requestSubmit();
     });
