@@ -26,7 +26,7 @@
         @isset($platformProjects) @include('projects::workspace.switcher') @endisset
         @if($activeDashboardProject ?? null)
             <section data-sidebar-expanded class="mb-5 rounded-xl border border-white/10 bg-white/5 p-3.5" aria-label="Active project">
-                @if($sidebarProjectPhoto ?? null)<img src="{{ route('admin.projects.image',[$activeDashboardProject->id,$sidebarProjectPhoto]) }}" alt="{{ $activeDashboardProject->name }}" class="mb-3 aspect-[16/8] w-full rounded-lg object-cover" loading="lazy">@else<div class="mb-3 flex aspect-[16/6] items-center justify-center rounded-lg bg-gradient-to-br from-slate-700 to-slate-800 text-2xl text-amber-300" aria-hidden="true"><i class="fa-solid fa-building"></i></div>@endif
+                @if($sidebarProjectPhoto ?? null)<img src="{{ route('admin.projects.image',[$activeDashboardProject->id,$sidebarProjectPhoto]) }}" alt="{{ $activeDashboardProject->name }}" class="mb-3 aspect-[16/8] w-full rounded-lg object-cover" loading="lazy">@endif
                 <div class="mb-3 flex items-center justify-between gap-2"><span class="text-[11px] font-medium text-slate-400">Active project</span><span class="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] font-semibold text-emerald-300">{{ ucfirst($activeDashboardProject->status) }}</span></div>
                 <p class="break-words text-sm font-bold text-white">{{ $activeDashboardProject->name }}</p>
                 <p class="mt-1 text-xs text-slate-400">{{ $activeDashboardProject->code }}</p>
