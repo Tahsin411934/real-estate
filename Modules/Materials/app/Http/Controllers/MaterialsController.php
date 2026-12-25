@@ -113,7 +113,7 @@ class MaterialsController
         abort_unless($this->access->projectIds($request->user(),'materials.catalog')!==[],403);
         $data = $this->scope(DB::table('materials'),$request,'project_id','catalog')->where('id', $material)->first();
         abort_unless($data, 404);
-        return response()->json(['data' => $data, 'version' => hash('sha256', json_encode($data, JSON_THROW_ON_ERROR)),
+        return response()->json(['data' => (array)$data+['valuation_rate'=>$data->valuation_rate_minor===null ? null : number_format($data->valuation_rate_minor/100,2,'.','')], 'version' => hash('sha256', json_encode($data, JSON_THROW_ON_ERROR)),
             'unit_locked' => DB::table('project_material_stocks')->where('material_id', $material)->exists() || DB::table('material_requisition_items')->where('material_id', $material)->exists(),
             'update_url' => route('admin.materials.catalog.update', $material)]);
     }
@@ -135,9 +135,15 @@ class MaterialsController
             'code' => ['required', 'string', 'max:40', 'regex:/^[A-Za-z0-9_-]+$/', Rule::unique('materials')->where('project_id',$project)->ignore($material)],
             'name' => ['required', 'string', 'max:160'], 'unit_code' => ['required', Rule::in(['bag', 'kg', 'ton', 'cft', 'sqft', 'pcs', 'litre', 'm', 'm3'])],
             'is_active' => ['required', 'boolean'],
+            'valuation_rate'=>['nullable','regex:/^[0-9]{1,7}(?:\.[0-9]{1,2})?$/'],
+            'reorder_level'=>['nullable','numeric','decimal:0,3','min:0','max:9999999999999.999'],
             'version' => [$material ? 'required' : 'prohibited', 'string', 'size:64'],
         ]);
         $version = $data['version'] ?? null;
+        if(array_key_exists('valuation_rate',$data)) {
+            $data['valuation_rate_minor']=$data['valuation_rate']===null ? null : app(\Modules\Finance\Services\InstallmentSchedule::class)->cents($data['valuation_rate']);
+            unset($data['valuation_rate']);
+        }
         unset($data['version']);
         try { DB::transaction(function () use ($data, $material, $version) {
             if ($material) {

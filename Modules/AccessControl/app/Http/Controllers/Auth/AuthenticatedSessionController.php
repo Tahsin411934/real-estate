@@ -34,6 +34,10 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('platform.dashboard');
         }
 
+        if (\Illuminate\Support\Facades\DB::table('project_subscriptions')->where('admin_user_id',$request->user()->id)->exists()) {
+            $request->session()->forget('url.intended');
+            return redirect()->route('admin.dashboard');
+        }
         return redirect()->intended(route('dashboard', absolute: false));
     }
 

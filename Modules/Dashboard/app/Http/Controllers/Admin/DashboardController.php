@@ -13,6 +13,18 @@ class DashboardController
     public function __invoke(Request $request, AdminAccess $access): View|\Illuminate\Http\RedirectResponse
     {
         if ($access->hasGlobal($request->user(), 'access.manage') && $access->workspaceProjectId($request->user()) === null) return redirect()->route('platform.dashboard');
+        $context=app(\Modules\Dashboard\Services\ProjectContext::class);
+        $project=$context->current($request->user());
+        if($project) {
+            $overview=app(\Modules\Dashboard\Services\ProjectOverview::class);
+            return view('dashboard::project',[
+                'project'=>$project,'projectRole'=>$context->role($request->user(),$project->id),
+                'finance'=>$context->allows($request->user(),$project->id,'finance.view') ? $overview->finance($project->id) : null,
+                'stock'=>$context->allows($request->user(),$project->id,'materials.view') ? $overview->stock($project->id) : null,
+                'canManageFinance'=>$context->allows($request->user(),$project->id,'finance.manage'),
+                'settingsVersion'=>ProjectOverviewController::version($project),
+            ]);
+        }
         $projects = $access->visibleProjects($request->user());
         $bookingIds = $access->projectIds($request->user(), 'bookings.view');
         $bookings = DB::table('property_bookings');

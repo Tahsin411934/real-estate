@@ -9,7 +9,7 @@ use Illuminate\Validation\ValidationException;
 
 class AccessManagement
 {
-    public const PROJECT_PERMISSIONS = ['admin.access', 'team.manage', 'projects.view', 'projects.manage', 'inventory.view', 'inventory.manage', 'members.view', 'members.manage', 'bookings.view', 'bookings.manage', 'sales.view', 'sales.manage', 'installments.view', 'installments.manage', 'payments.view', 'payments.manage', 'payments.reverse', 'ledger.view', 'ledger.export', 'ownership.view', 'ownership.manage', 'materials.view', 'materials.catalog', 'materials.request', 'materials.approve', 'materials.receive', 'materials.issue', 'construction.view', 'construction.manage', 'construction.publish'];
+    public const PROJECT_PERMISSIONS = ['admin.access', 'team.manage', 'projects.view', 'projects.manage', 'inventory.view', 'inventory.manage', 'members.view', 'members.manage', 'bookings.view', 'bookings.manage', 'sales.view', 'sales.manage', 'installments.view', 'installments.manage', 'finance.view', 'finance.manage', 'payments.view', 'payments.manage', 'payments.reverse', 'ledger.view', 'ledger.export', 'ownership.view', 'ownership.manage', 'materials.view', 'materials.catalog', 'materials.request', 'materials.approve', 'materials.receive', 'materials.issue', 'construction.view', 'construction.manage', 'construction.publish'];
 
     public function change(User $actor, string $action, string $type, int $id, Closure $change): mixed
     {
