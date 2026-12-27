@@ -25,16 +25,16 @@
 
         @isset($platformProjects) @include('projects::workspace.switcher') @endisset
         @if($activeDashboardProject ?? null)
-            <section data-sidebar-expanded class="mb-5 rounded-xl border border-white/10 bg-white/5 p-3.5" aria-label="Active project">
-                @if($sidebarProjectPhoto ?? null)<img src="{{ route('admin.projects.image',[$activeDashboardProject->id,$sidebarProjectPhoto]) }}" alt="{{ $activeDashboardProject->name }}" class="mb-3 aspect-[16/8] w-full rounded-lg object-cover" loading="lazy">@endif
-                <div class="mb-3 flex items-center justify-between gap-2"><span class="text-[11px] font-medium text-slate-400">Active project</span><span class="rounded-full bg-emerald-400/10 px-2 py-1 text-[10px] font-semibold text-emerald-300">{{ ucfirst($activeDashboardProject->status) }}</span></div>
-                <div class="flex min-w-0 items-center justify-between gap-2">
-                    <p class="min-w-0 truncate text-sm font-bold text-white" title="{{ $activeDashboardProject->name }}">{{ $activeDashboardProject->name }}</p>
-                    <span class="shrink-0 whitespace-nowrap rounded-md bg-white/5 px-2 py-1 text-[10px] font-semibold text-slate-300">{{ $activeDashboardProject->code }}</span>
+            <section data-sidebar-expanded class="mb-3 rounded-lg border border-white/10 bg-white/5 p-2.5" aria-label="Active project">
+                @if($sidebarProjectPhoto ?? null)<img src="{{ route('admin.projects.image',[$activeDashboardProject->id,$sidebarProjectPhoto]) }}" alt="{{ $activeDashboardProject->name }}" class="mb-2 aspect-[16/6] w-full rounded-md object-cover" loading="lazy">@endif
+                <div class="mb-1.5 flex items-center justify-between gap-1.5"><span class="text-[10px] leading-4 font-medium text-slate-400">Project status</span><span @class(['rounded-full px-1.5 py-0.5 text-[9px] font-semibold','bg-emerald-400/10 text-emerald-300'=>$activeDashboardProject->status==='active','bg-amber-400/10 text-amber-300'=>$activeDashboardProject->status!=='active'])>{{ ucfirst($activeDashboardProject->status) }}</span></div>
+                <div class="flex min-w-0 items-center justify-between gap-1.5">
+                    <p class="min-w-0 truncate text-xs leading-5 font-bold text-white" title="{{ $activeDashboardProject->name }}">{{ $activeDashboardProject->name }}</p>
+                    <span class="shrink-0 whitespace-nowrap rounded bg-white/5 px-1.5 py-0.5 text-[9px] font-semibold text-slate-300">{{ $activeDashboardProject->code }}</span>
                 </div>
-                <div class="mt-3 flex min-w-0 items-center justify-between gap-2 border-t border-white/10 pt-3">
-                    <p class="min-w-0 truncate text-xs font-semibold text-amber-300" title="{{ auth()->user()->name }}">{{ auth()->user()->name }}</p>
-                    <span class="shrink-0 whitespace-nowrap text-[11px] text-slate-400">{{ $activeDashboardRole==='Project Administrator' ? 'Admin' : $activeDashboardRole }}</span>
+                <div class="mt-1.5 flex min-w-0 items-center justify-between gap-1.5 border-t border-white/10 pt-1.5">
+                    <p class="min-w-0 truncate text-[11px] leading-4 font-semibold text-amber-300" title="{{ auth()->user()->name }}">{{ auth()->user()->name }}</p>
+                    <span class="shrink-0 whitespace-nowrap text-[10px] text-slate-400">{{ $activeDashboardRole==='Project Administrator' ? 'Admin' : $activeDashboardRole }}</span>
                 </div>
             </section>
         @endif
